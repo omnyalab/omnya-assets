@@ -187,6 +187,7 @@ const SVG = Object.fromEntries(BADGES.map(([k]) => [k, badgeB2(k)]));
   .blog .bb { justify-self: start; background: #fff; color: #0b1534; border-bottom-left-radius: 6px } .blog .bu { justify-self: end; background: #1d5bd6; color: #fff; border-bottom-right-radius: 6px }
   .blog .wait { animation: bwait 1s ease-in-out infinite }
   .bsug { display: flex; flex-wrap: wrap; gap: 8px } .bsug:empty { display: none }
+  .bsug .btut { display: inline-flex; align-items: center; gap: 6px; background: #2f6bff; border-color: #5a8cff; font-weight: 700 } .bsug .btut .ic { width: 14px; height: 14px }
   .bsug button { min-height: 40px; padding: 0 14px; border-radius: 999px; border: 1px solid rgba(255,255,255,.2); background: rgba(255,255,255,.07); color: #fff; font: 600 14px/1.2 var(--f-sf); cursor: pointer; text-align: left }
   .bform { display: flex; gap: 8px } .bform input { flex: 1; min-width: 0; min-height: 50px; padding: 0 16px; border-radius: 16px; border: 1px solid rgba(255,255,255,.22); background: rgba(255,255,255,.08); color: #fff; font: 500 17px var(--f-sf) }
   .bform input::placeholder { color: rgba(255,255,255,.5) } .bform input:focus { outline: none; border-color: #8cc4ff }
@@ -886,10 +887,11 @@ const P = {
   const BUD = {
     home: [first => `Hey ${first}, want me to show you where to start?`, ['Where do I start?', 'What will I build?', 'How does the club work?']],
     course: [() => `Stuck on step ${nn(SEL || 1)}? Tell me where and I'll get you moving.`, ['What do I need before I start?', 'How do I open the kit with Claude?', "My tower doesn't match the photo"]],
-    vault: [() => 'Not sure which build to open first? I can help you pick.', ['Which build should I start with?', "What's inside a build?"]],
-    feed: [() => "About to post? I'll tell you what makes a build stand out.", ['What makes a good post?', 'When does Nico comment?']],
-    me: [() => 'Need a hand with your profile or the app?', ['How do I put the club on my phone?', 'How do I change my background?']],
-    gifts: [() => 'Want to know which gift to open first?', ['Which gift should I start with?']],
+    vault: [() => 'Not sure which build to open first? I can help you pick.', ['Which build should I start with?', "What's inside a build?", 'How do I use the files with Claude?']],
+    feed: [() => "About to post? I'll tell you what makes a build stand out.", ['How do I post my build?', 'What makes a good post?', 'When does Nico comment?']],
+    me: [() => 'Need a hand with your profile or the app?', ['How do I show a badge on my photo?', 'How do I change my background?', 'How do I put the club on my phone?']],
+    gifts: [() => 'Want to know which gift to open first?', ['Which gift should I start with?', "What's inside the gifts?", 'How do I download them?']],
+    user: [() => 'Want a profile like this one? I can show you how.', ['How do I earn badges?', 'What do the fires mean?', 'How do I post my own build?']],
   }
   /* 28/11: what Buddy shows the first time you open each screen (one device, once per screen; «Show me this page» plays it again) */
   const TOUR = {
@@ -974,7 +976,7 @@ const P = {
       </section>`)
     const fab = $('[data-bfab]'), pan = $('[data-bpan]'), scrim = $('[data-bscrim]'), pop = $('[data-bpop]'), f = $('[data-bform]'), log = $('[data-blog]')
     const add = (cls, text) => { const p = document.createElement('p'); p.className = cls; p.textContent = text; log.appendChild(p); log.scrollTop = log.scrollHeight; return p }
-    const chips = () => { const k = app.dataset.screen || 'home', q = (BUD[k] || BUD.home)[1]; $('[data-bsug]').innerHTML = (TOUR[k] ? `<button type="button" data-btour>Show me this page</button>` : '') + q.map(x => `<button type="button" data-bq>${esc(x)}</button>`).join('') }
+    const chips = () => { const k = app.dataset.screen || 'home', q = (BUD[k] || BUD.home)[1]; $('[data-bsug]').innerHTML = (TOUR[k] ? `<button type="button" class="btut" data-btour>${ic('play')}Tutorial</button>` : '') + q.slice(0, 3).map(x => `<button type="button" data-bq>${esc(x)}</button>`).join('') }
     const open = opener => {
       hidePop(); if (!pan.hidden) return
       if (!log.children.length || opener) add('bb', opener || (BUD[app.dataset.screen] || BUD.home)[0](CTX.first))
