@@ -113,7 +113,8 @@
     try { history.pushState({ t3f: ov.dataset.ov }, ''); } catch (e) {}
   }
   function hideOv(fromPop) {
-    if (!cur) return; closeSheet(); cur.hidden = true; cur = null; h.classList.remove('lock');
+    if (!cur) return; closeSheet(); cur.hidden = true; cur = null; h.classList.remove('lock', 'jfirst');
+    if (window.__hv) { var hv = window.__hv; window.__hv = null; hv(); }
     if (!fromPop && history.state && history.state.t3f) history.back();
     if (back && back.focus) back.focus({ preventScroll: true });
   }
@@ -234,91 +235,165 @@
       .then(function () { checking = false; R.removeAttribute('aria-busy'); });
   });
 
-  /* ---------- the join in four cards that change (25/11 Nico): 01-03 a question each, a tap answers and the next card
-     comes in; 04 name and email, «Join», then the Stripe fields of api/club.js (ui 'elements') in the same card ---------- */
-  var P = $('[data-ov="pay"]'), cardsJ = $$('.jc', P), bgs = $$('[data-bg]', P);
+  /* ---------- 28/11 (Nico, board «Funnel col Buddy», B2): the join as 14 stories (components/club/FunnelB2.astro). You move
+     on only with the green button; a card comes in only when its pictures are ready (it fades in, the one before fades out),
+     so nothing shows twice; questions 3, 4 and 7 take more than one answer; the plan is written from every answer (nothing
+     invented: what the club has for that answer); the last card keeps the Stripe payment below, unchanged ---------- */
+  var P = $('[data-ov="pay"]'), cardsJ = $$('.b2s', P), col = $('.b2col', P), NC = cardsJ.length;
   var pf = $('[data-payform]', P), stage = $('[data-paystage]', P), pbox = $('[data-paybox]', P), perr = $('[data-perr]', P);
-  var payBtn = $('[data-pay]', P), goBtn = $('[data-go]', P), actions = null, pel = null, cel = null, cbox = null, opening = false, step = 1, nextT = null;
+  var payBtn = $('[data-pay]', P), goBtn = $('[data-go]', P), actions = null, pel = null, cel = null, cbox = null, opening = false, step = 0, offC = null;
   var DEMO = !!q.get('demo');
   var LOOK = { theme: 'night', labels: 'above', variables: { colorPrimary: '#0071e3', colorBackground: '#16234d', colorText: '#ffffff', colorTextSecondary: '#c9d4ea', colorTextPlaceholder: '#8e9bbb', colorDanger: '#ff8a7a', fontFamily: '-apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif', fontSizeBase: '17px', borderRadius: '16px', spacingUnit: '4px' },
     rules: { '.Input': { border: '1px solid #44527a', boxShadow: 'none' }, '.Input:focus': { border: '1px solid #ffffff', boxShadow: 'none' }, '.Label': { color: '#c9d4ea', fontWeight: '600', fontSize: '13px' }, '.Tab': { border: '1px solid #44527a' } } };
   function loadStripe() { return window.Stripe ? Promise.resolve() : new Promise(function (ok, no) { var sc = document.createElement('script'); sc.src = 'https://js.stripe.com/endive/stripe.js'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); }); }
-  function go(n, focus) {
-    clearTimeout(nextT); step = n; P.dataset.step = String(n);
-    cardsJ.forEach(function (c) { var k = +c.dataset.c; c.classList.toggle('cur', k === n); c.classList.toggle('past', k < n); c.setAttribute('aria-hidden', k === n ? 'false' : 'true'); c.inert = k !== n; });
-    bgs.forEach(function (b) { b.classList.toggle('on', +b.dataset.bg === n); });
-    // 27/11 (Nico, board «Buddy»): one green bar that fills (nine cards since 28/11)
-    var NC = cardsJ.length, bar = $('[data-jbar]', P); if (bar) bar.style.width = (n / NC * 100).toFixed(1) + '%';
-    var pr = $('[data-jprog]', P); pr.setAttribute('aria-valuenow', String(n)); pr.setAttribute('aria-label', 'Card ' + n + ' of ' + NC);
-    if (cardsJ[n - 1] && cardsJ[n - 1].classList.contains('jplan')) { plan(); burst(); }
-    fleft();
-    P.setAttribute('aria-labelledby', 't3f-c' + n); P.scrollTop = 0;
-    if (focus !== false) focusHead($('#t3f-c' + n));
+  var IOS = 'cubic-bezier(.32,.72,0,1)', SPR = 'cubic-bezier(.34,1.42,.64,1)';
+  function an(el, kf, o) { if (!el || RM || !el.animate) return null; var opt = { duration: 320, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'backwards' }; for (var k in o) opt[k] = o[k]; return el.animate(kf, opt); }
+  function ready(el) {
+    var imgs = $$('img', el).filter(function (i) { return !i.closest('.scrn') || i.classList.contains('on'); });
+    return Promise.race([Promise.all(imgs.map(function (i) { if (i.loading === 'lazy') i.loading = 'eager'; return (i.complete && i.naturalWidth) ? 0 : (i.decode ? i.decode().catch(function () {}) : 0); })), new Promise(function (r) { setTimeout(r, 500); })]);
   }
-  /* the answers: a tap picks and, a moment later, the next card comes in (nothing is required: every question has an
-     answer for everyone) */
-  var ans = { build: 'tower' };
-  /* 27/11 (Nico, T2): card 4 is one big photo at a time; the one in front is the answer, the pills jump to the others */
-  (function () {
-    var t = $('[data-tbt]', P); if (!t) return;
-    var cs = $$('[data-tbk]', t), ps = $$('[data-tbgo]', P);
-    function mark(k) { ans.build = k; cs.forEach(function (x) { x.setAttribute('aria-checked', x.dataset.tbk === k ? 'true' : 'false'); }); ps.forEach(function (x) { x.setAttribute('aria-pressed', x.dataset.tbgo === k ? 'true' : 'false'); }); }
-    function front() { var w = cs[0].offsetWidth || 1, gap = cs.length > 1 ? cs[1].offsetLeft - cs[0].offsetLeft : w; return cs[Math.max(0, Math.min(cs.length - 1, Math.round(t.scrollLeft / gap)))]; }
-    function to(k) { var el = cs.filter(function (x) { return x.dataset.tbk === k; })[0]; if (!el) return; t.scrollTo({ left: el.offsetLeft - cs[0].offsetLeft, behavior: RM ? 'auto' : 'smooth' }); mark(k); }
-    t.addEventListener('scroll', function () { var f = front(); if (f && f.dataset.tbk !== ans.build) mark(f.dataset.tbk); }, { passive: true });
-    /* 28/11 Nico («devono schiacciare su uno senza pulsante»): no button on this card, a tap on a pill or on a photo picks
-       that build, the photo slides in front, and a moment later the plan comes in; swiping only browses */
-    function pick(k) { var n = step; to(k); clearTimeout(nextT); nextT = setTimeout(function () { if (step === n) { mark(k); go(Math.min(cardsJ.length, n + 1)); } }, RM ? 0 : 650); }
-    ps.forEach(function (p) { p.addEventListener('click', function () { pick(p.dataset.tbgo); }); });
-    cs.forEach(function (x) { x.addEventListener('click', function () { pick(x.dataset.tbk); }); });
-  })();
-  $$('[data-ask]', P).forEach(function (g) {
-    var bs = $$('[data-pick]', g);
-    bs.forEach(function (b) { b.addEventListener('click', function () {
-      bs.forEach(function (o) { o.setAttribute('aria-checked', o === b ? 'true' : 'false'); });
-      ans[g.dataset.ask] = b.dataset.pick;
-      var n = +g.dataset.c; clearTimeout(nextT); nextT = setTimeout(function () { if (step === n) go(n + 1); }, RM ? 0 : 380);
-    }); });
-  });
-  /* card 5: the plan, written from the answers (nothing invented: what the club has for that answer) */
-  var PLAN = {
-    build: { tower: 'SAMAR, floor by floor · the 11\u2011step course', stadium: 'The Stadium · its build is in the Vault', house: 'The House Builder skill · yours to keep', own: 'SAMAR, floor by floor · the 11\u2011step course' },
-    now: { new: 'You start from step 01, nothing skipped', images: 'Your images become a page buyers use', sell: 'Faster builds, with Claude doing the work' }
-  };
-  /* 28/11 (Nico): card 5 says what you get to do, from the two answers: the build you picked as the picture and the title,
-     what you will use it for, then what the club gives you for it */
-  var PLANE = { clients: '🤝', projects: '🏗️', service: '🚀', learn: '🎓' };
+  /* the next card's pictures start loading while you read this one */
+  function warm(n) { var c = cardsJ[n - 1]; if (c) $$('img[loading="lazy"]', c).forEach(function (i) { i.loading = 'eager'; }); }
+  var ans = {};
+  var arr = function (v) { return Array.isArray(v) ? v : v ? [v] : []; };
+  var and = function (l) { return l.length < 2 ? (l[0] || '') : l.slice(0, -1).join(', ') + ' and ' + l[l.length - 1]; };
   var PT = { tower: 'A tower where buyers choose their floor', stadium: 'A stadium where fans choose their seat', house: 'A house that builds itself on scroll', own: 'Your own idea, with the same method' };
+  var PF = { tower: 'A tower page where buyers choose their floor', stadium: 'A stadium page where fans choose their seat', house: 'A house that builds itself on scroll', own: 'Your own idea, with the same method' };
   var PG = { clients: 'for your clients', projects: 'to sell your own projects', service: 'to start your own 3D service', learn: 'just for you, at your pace' };
-  function plan() {
-    var b = PT[ans.build] ? ans.build : 'tower', u = PG[ans.use] ? ans.use : 'learn';
-    function put(k, v) { var el = $('[data-plan="' + k + '"]', P); if (el) el.textContent = v; }
-    put('title', PT[b]); put('goal', PG[u]); put('build', PLAN.build[b]);
-    var e = $('[data-plan-e="use"]', P); if (e) e.textContent = PLANE[u];
-    var im = $('[data-plan-img]', P); if (im) im.src = '/club/join/t-' + b + '.webp';
+  var PE = { clients: '🤝', projects: '🏗️', service: '🚀', learn: '🎓' };
+  var PB = { tower: 'SAMAR, the tower course · 11 steps', stadium: 'The Stadium · its build is in the Vault', house: 'The House Builder skill · yours to keep', own: 'SAMAR, the tower course · 11 steps' };
+  var PN = { 'new': 'You start from step 01, nothing skipped', images: 'Your images become a page buyers use', sell: 'Faster builds, with Claude doing the work' };
+  var WHO = { developers: 'real estate developers', architects: 'architects', interiors: 'interior designers', hotels: 'hotels and resorts' };
+  var BT = { tower: 'Tower', stadium: 'Stadium', house: 'House', own: 'Your own idea' };
+  function A2() {
+    var kit = arr(ans.kit), use = arr(ans.use);
+    return { use: use.length ? use : ['clients'], who: arr(ans.who).filter(function (w) { return w !== 'me'; }), build: ans.build || 'tower', now: ans.now || 'new', claude: kit.indexOf('claude') >= 0 || kit.indexOf('code') >= 0, higgs: kit.indexOf('higgs') >= 0 };
   }
+  function kitLine(a) {
+    if (a.claude && a.higgs) return ["You're ready: Claude and Higgsfield", 'Step 02 checks your setup (4:31)'];
+    if (a.claude) return ['Claude ✓ · Higgsfield next', 'Step 02 shows you Higgsfield, for the photos (4:31)'];
+    if (a.higgs) return ['Higgsfield ✓ · Claude next', 'Step 02 shows you Claude Pro, for the skills (4:31)'];
+    return ['Step 02 sets up your kit', 'Claude Pro for the skills, Higgsfield for the photos (4:31)'];
+  }
+  function put(c, k, v) { var el = $('[data-p="' + k + '"]', c); if (el) el.textContent = v; return el; }
+  function fill(c) {
+    var a = A2(), k = c.dataset.k, kl = kitLine(a);
+    if (k === 'load') { var b = $('[data-l="build"]', c), t = $('[data-l="kit"]', c); if (b) b.textContent = BT[a.build]; if (t) t.textContent = kl[0]; }
+    if (k === 'plan') {
+      var im = $('[data-p="img"]', c); if (im) im.src = '/club/join/t-' + a.build + '.webp';
+      put(c, 'title', PT[a.build]); put(c, 'now', PN[a.now]); put(c, 'kit1', kl[0]); put(c, 'kit2', kl[1]); put(c, 'pb', PB[a.build]);
+      put(c, 'page', PF[a.build] + (a.who.length ? ', for ' + and(a.who.map(function (w) { return WHO[w]; })) : ''));
+      var u = $('[data-p="uses"]', c); if (u) { u.textContent = ''; a.use.forEach(function (x) { var s = document.createElement('span'); s.textContent = PE[x] + ' ' + PG[x]; u.appendChild(s); }); }
+      var f = put(c, 'for', 'For ' + and(a.who.map(function (w) { return WHO[w]; }))); if (f) f.hidden = !a.who.length;
+    }
+    if (k === 'course') {
+      var n = put(c, 'cnote', a.build === 'stadium' ? 'SAMAR teaches the method on a tower. Your stadium build is in the Vault.' : a.build === 'house' ? 'SAMAR teaches the method on a tower. Your House Builder skill is in the Vault.' : '');
+      if (n) n.hidden = !n.textContent; var kt = $('[data-p="kittag"]', c); if (kt) kt.hidden = a.claude && a.higgs;
+    }
+    if (k === 'vault') { var mine = { stadium: 'stadium', house: 'house' }[a.build]; $$('[data-vk]', c).forEach(function (v) { var on = v.dataset.vk === mine, tag = $('.vn', v); v.classList.toggle('mine', on); tag.textContent = on ? 'Yours' : tag.dataset.vn; }); }
+  }
+  /* what a card does once it is in front: the video, the loader, the confetti, the app screens, the countdown */
+  function activate(c) {
+    var k = c.dataset.k, off = [];
+    var v = $('video', c); if (v && !RM) { var pp = v.play(); if (pp && pp.catch) pp.catch(function () {}); off.push(function () { v.pause(); }); }
+    if (k === 'load') {
+      var pr = $('.pr', c), pct = $('[data-pct]', c), li = $$('[data-chk] li', c), T = RM ? 900 : 2700, t0 = performance.now(), raf = 0, n = step;
+      var tick = function (t) { var p = Math.min(1, (t - t0) / T), e = 1 - Math.pow(1 - p, 2.2); pr.style.strokeDashoffset = 100 - e * 100; pct.textContent = Math.round(e * 100) + '%'; li.forEach(function (x, j) { x.classList.toggle('on', e > .16 + j * (.78 / li.length)); }); if (p < 1) raf = requestAnimationFrame(tick); };
+      raf = requestAnimationFrame(tick); var to = setTimeout(function () { if (step === n) go(n + 1); }, T + 550);
+      off.push(function () { cancelAnimationFrame(raf); clearTimeout(to); });
+    }
+    if (k === 'plan') burst($('[data-burst]', c));
+    if (k === 'app') {
+      var sc = $$('[data-sc]', c), ft = $$('[data-ft]', c), cap = $('[data-fcap]', c), CAP = ['Your course, one tap away', 'Every step, in order', "Post your builds, see everyone's", 'Your badges and your certificate'];
+      var cur = 0, i = 0, rm = 0, t = 0, live = true;
+      var show = function (n) {
+        if (n === cur) return; var prev = sc[cur], nx = sc[n]; clearTimeout(rm);
+        sc.forEach(function (x) { x.style.zIndex = ''; if (x !== prev && x !== nx) x.classList.remove('on'); });
+        prev.style.zIndex = 1; nx.style.zIndex = 2; nx.classList.add('on'); cur = n;
+        rm = setTimeout(function () { if (prev !== sc[cur]) prev.classList.remove('on'); }, 560);
+        ft.forEach(function (x, j) { x.classList.toggle('on', j === n); x.setAttribute('aria-selected', j === n ? 'true' : 'false'); });
+        cap.textContent = CAP[n]; an(cap, [{ opacity: 0, transform: 'translateY(4px)' }, { opacity: 1, transform: 'none' }], { duration: 300 });
+      };
+      var run = function () { clearInterval(t); if (live && !RM) t = setInterval(function () { i = (i + 1) % sc.length; show(i); }, 2400); };
+      var tap = function (e) { var b = e.target.closest('[data-ft]'); if (!b) return; i = +b.dataset.ft; show(i); run(); };
+      c.addEventListener('click', tap);
+      Promise.all(sc.map(function (x) { x.loading = 'eager'; return x.decode ? x.decode().catch(function () {}) : 0; })).then(function () { if (live) run(); });
+      off.push(function () { live = false; clearInterval(t); clearTimeout(rm); c.removeEventListener('click', tap); });
+    }
+    if (k === 'offer') { fleft(); }
+    return function () { off.forEach(function (f) { f(); }); };
+  }
+  function go(n, d, focus) {
+    n = Math.max(1, Math.min(NC, n)); if (n === step) return;
+    if (offC) { offC(); offC = null; }
+    var old = step ? cardsJ[step - 1] : null, el = cardsJ[n - 1], first = !old && h.classList.contains('jfirst');
+    d = d || (n > step ? 1 : -1); step = n;
+    cardsJ.forEach(function (c) { if (c !== el && c !== old) { c.classList.remove('cur', 'out'); c.style.opacity = ''; } c.inert = c !== el; c.setAttribute('aria-hidden', c === el ? 'false' : 'true'); });
+    fill(el); el.scrollTop = 0; col.classList.remove('scrolled');
+    $$('[data-segs] b', P).forEach(function (b, i) { b.classList.toggle('on', i < n); });
+    P.setAttribute('aria-labelledby', 't3f-c' + n);
+    if (old) { old.classList.remove('cur'); old.classList.add('out'); }
+    el.classList.add('cur'); if (!first) el.style.opacity = '0';
+    var k = el.dataset.k; if ((k === 'offer' || k === 'join' || k === 'vault') && !DEMO) loadStripe().catch(function () {}); // 28/11: Stripe only near the end
+    warm(n + 1);
+    ready(el).then(function () {
+      if (step !== n) return;
+      if (old) {
+        var a = an(old, [{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'scale(.985)' }], { duration: 220, easing: 'ease-in', fill: 'forwards' });
+        var done = function () { if (a) a.cancel(); old.classList.remove('out'); old.style.opacity = ''; };
+        if (a) a.finished.then(done, done); else done();
+      }
+      var d0 = old ? 140 : 0;
+      el.style.opacity = '';
+      if (!first) {
+        an(el, [{ opacity: 0, transform: 'translateY(' + (d > 0 ? 14 : -14) + 'px)' }, { opacity: 1, transform: 'none' }], { duration: 440, delay: d0, easing: IOS });
+        [$('.q', el)].concat($$('.st', el)).slice(0, 8).forEach(function (x, i) { an(x, [{ opacity: 0, transform: 'translateY(14px)' }, { opacity: 1, transform: 'none' }], { duration: 420, delay: d0 + 40 + i * 42, easing: IOS }); });
+      }
+      var bd = $('.b2bud', el); if (bd) an(bd, [{ opacity: 0, transform: 'translateY(10px) scale(.94)' }, { opacity: 1, transform: 'none' }], { duration: 520, delay: first ? 300 : 650, easing: SPR });
+      if (k === 'plan') $$('.chips2 span', el).forEach(function (s, i) { an(s, [{ opacity: 0, transform: 'scale(.6)' }, { opacity: 1, transform: 'none' }], { duration: 420, delay: 520 + i * 110, easing: SPR }); });
+      offC = activate(el);
+      if (focus !== false && !first) focusHead($('#t3f-c' + n));
+    });
+  }
+  /* the answers: one (a radio) or more (a checkbox, «Nothing yet» alone); «Continue» rises when there is one */
+  function pickAns(o) {
+    var k = o.dataset.ask, v = o.dataset.v, g = o.closest('[role="group"],[role="radiogroup"]'), cur;
+    if (o.hasAttribute('data-multi')) {
+      cur = arr(ans[k]);
+      if (v === 'none') cur = cur.indexOf('none') >= 0 ? [] : ['none'];
+      else { cur = cur.filter(function (x) { return x !== 'none'; }); cur = cur.indexOf(v) >= 0 ? cur.filter(function (x) { return x !== v; }) : cur.concat([v]); }
+      ans[k] = cur;
+    } else { ans[k] = v; cur = [v]; }
+    $$('[data-ask]', g).forEach(function (b) { b.setAttribute('aria-checked', cur.indexOf(b.dataset.v) >= 0 ? 'true' : 'false'); });
+    an(o, [{ transform: 'scale(1)' }, { transform: 'scale(.97)' }, { transform: 'scale(1)' }], { duration: 240, fill: 'none' });
+    var b = $('[data-cont]', o.closest('.b2s')), on = cur.length > 0;
+    if (b && b.classList.contains('on') !== on) { b.classList.toggle('on', on); if (on) an(b, [{ transform: 'translateY(150%)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 520, easing: SPR, fill: 'none' }); }
+  }
+  P.addEventListener('click', function (e) {
+    var o = e.target.closest('[data-ask]'); if (o) { pickAns(o); return; }
+    if (e.target.closest('[data-next],[data-cont]')) { e.preventDefault(); go(step + 1, 1); }
+  });
+  /* the cookie bar (public/consent.js, #ocb, fixed at the bottom) must not cover the green button: the funnel sits above it */
+  function cbFit() { var cb = document.getElementById('ocb'), hgt = cb && getComputedStyle(cb).display !== 'none' ? Math.round(cb.getBoundingClientRect().height) : 0; col.style.bottom = hgt ? hgt + 'px' : ''; }
+  cbFit(); new MutationObserver(cbFit).observe(document.body, { childList: true }); addEventListener('resize', cbFit);
+  document.addEventListener('click', function () { setTimeout(cbFit, 60); }, true);
+  $('[data-deck]', P).addEventListener('scroll', function (e) { if (e.target === cardsJ[step - 1]) col.classList.toggle('scrolled', e.target.scrollTop > 6); }, true);
   /* the confetti come out of the plan in one burst, then fall (none with Reduce Motion) */
-  function burst() {
-    var box = $('[data-burst]', P); if (!box || RM || !box.animate) return;
+  function burst(box) {
+    if (!box || RM || !box.animate) return;
     box.textContent = '';
     var C = ['#58cc6a', '#ffc800', '#5aa8ff', '#ff5f8f', '#9b6bff', '#ff9f43'], W = box.offsetWidth || 360;
-    for (var i = 0; i < 110; i++) {
-      var c = document.createElement('i'), a = (-90 + (Math.random() * 140 - 70)) * Math.PI / 180, v = 260 + Math.random() * 320;
-      var dx = Math.cos(a) * v, dy = Math.sin(a) * v, r = Math.random() * 720 - 360, d = 1500 + Math.random() * 1100;
-      c.style.background = C[i % C.length]; c.style.left = (W / 2 + (Math.random() * 60 - 30)) + 'px';
+    for (var i = 0; i < 72; i++) {
+      var c = document.createElement('i'), a = (-90 + (Math.random() * 130 - 65)) * Math.PI / 180, v = 220 + Math.random() * 300;
+      var dx = Math.cos(a) * v, dy = Math.sin(a) * v, r = Math.random() * 720 - 360, d = 1500 + Math.random() * 900;
+      c.style.background = C[i % C.length]; c.style.left = (W / 2 + (Math.random() * 50 - 25)) + 'px';
       if (i % 3 === 0) c.style.borderRadius = '50%';
       box.appendChild(c);
-      c.animate([
-        { transform: 'translate(0,0) rotate(0deg) scale(.6)', opacity: 1 },
-        { transform: 'translate(' + dx + 'px,' + dy + 'px) rotate(' + r + 'deg) scale(1)', opacity: 1, offset: .32 },
-        { transform: 'translate(' + dx * 1.25 + 'px,' + (dy + 620) + 'px) rotate(' + r * 2.5 + 'deg) scale(1)', opacity: 0 }
-      ], { duration: d, delay: Math.random() * 120, easing: 'cubic-bezier(.15,.75,.35,1)', fill: 'forwards' });
+      c.animate([{ transform: 'translate(0,0) rotate(0deg) scale(.6)', opacity: 1 }, { transform: 'translate(' + dx + 'px,' + dy + 'px) rotate(' + r + 'deg) scale(1)', opacity: 1, offset: .32 }, { transform: 'translate(' + dx * 1.2 + 'px,' + (dy + 560) + 'px) rotate(' + r * 2.4 + 'deg) scale(1)', opacity: 0 }], { duration: d, delay: Math.random() * 100, easing: 'cubic-bezier(.15,.75,.35,1)', fill: 'forwards' });
     }
   }
-  /* card 1: the loop of the carousel cover; with Reduce Motion it stays on its first frame */
-  (function () { var v = $('[data-hero-v]', P); if (v && RM) { v.removeAttribute('autoplay'); try { v.pause(); } catch (e) {} } })();
 
-  /* card 6: the founders' price ends on Fri 4/12 23:59 Rome (FOUNDERS_END = Sat 5/12 00:00) */
+  /* the founders' price ends on Fri 4/12 23:59 Rome (FOUNDERS_END = Sat 5/12 00:00) */
   var FEND = Date.parse('2026-12-05T00:00:00+01:00'), fT = null;
   function fleft() {
     var el = $('[data-fleft]', P); if (!el) return;
@@ -327,7 +402,7 @@
     el.textContent = Math.floor(s / 86400) + 'd ' + ('0' + Math.floor(s % 86400 / 3600)).slice(-2) + 'h ' + ('0' + Math.floor(s % 3600 / 60)).slice(-2) + 'm';
     if (!fT) fT = setInterval(fleft, 30000);
   }
-  P.addEventListener('click', function (e) { if (e.target.closest('[data-jnext]')) { e.preventDefault(); go(Math.min(cardsJ.length, step + 1)); } });
+
   function setStage(st) { P.dataset.stage = st; pf.hidden = st !== 'ask'; stage.hidden = st !== 'card'; }
   function payReset() {
     if (pel) { try { pel.destroy(); } catch (e) {} pel = null; }
@@ -340,25 +415,24 @@
   }
   /* 27/11 (Nico, E1): whoever arrives from a link (the sticker, a reel, a funnel) lands on Buddy's cards; «See the whole page»
      closes them. Once per visit, never for a member this phone knows, never with ?page=1 */
-  setTimeout(function () {
+  (function () {
     if (!P || !P.hidden) return;
     if (q.get('join') === '1') { openPay(); return; }
     var member = false; try { member = !!localStorage.getItem('t3f-m'); } catch (e) {}
-    if (q.get('page') === '1' || member || ss.get('t3f-e1')) return;
+    if (q.get('page') === '1' || member || ss.get('t3f-e1')) { h.classList.remove('jfirst'); return; }
     ss.set('t3f-e1', 1); openPay('auto');
-  }, 300);
+  })();
   function openPay(from) {
     payReset();
     $('[data-paid]', P).hidden = !proof;
     var who = ss.get('t3f-who') || {};
     if (!pf.elements.name.value && who.name) pf.elements.name.value = who.name;
     if (!pf.elements.email.value) pf.elements.email.value = (proof && proof.email) || who.email || '';
-    showOv(P, from); go(1);
-    if (!DEMO) loadStripe().catch(function () {});
+    showOv(P, from); go(1, 1, from !== 'auto'); h.classList.remove('jfirst');
   }
   $('[data-jback]', P).addEventListener('click', function () {
-    if (step === cardsJ.length && P.dataset.stage === 'card') { payReset(); focusHead($('#t3f-c' + step)); return; }
-    if (step > 1) go(step - 1); else hideOv();
+    if (step === NC && P.dataset.stage === 'card') { payReset(); focusHead($('#t3f-c' + step)); return; }
+    if (step > 1) go(step - 1, -1); else hideOv();
   });
   $('[data-jedit]', P).addEventListener('click', function () { payReset(); pf.elements.name.focus(); });
   /* ?demo=1: the card step with a stand-in of the Stripe fields, for the board (no call to Stripe, nothing is charged) */
@@ -375,7 +449,7 @@
     $('[data-me]', P).textContent = name + ' · ' + email;
     if (DEMO) { setStage('card'); demoCard(); return; }
     opening = true; goBtn.disabled = true; goBtn.textContent = 'Opening…'; perr.textContent = ''; $('[data-early]', P).hidden = true;
-    var body = { name: name, email: email, plan: 'month', v: T.v, company: pf.elements.company.value, q: [ans.build || '', ans.use || '', ans.now || ''].join('|') };
+    var body = { name: name, email: email, plan: 'month', v: T.v, company: pf.elements.company.value, q: [ans.build || '', arr(ans.use)[0] || '', ans.now || ''].join('|') }; // the API keeps three answers: the build, the first use, the level
     if (proof && proof.token) body.token = proof.token;
     if (/^[A-Za-z0-9._]{1,30}$/.test(ig)) body.ig = ig; // api/club.js takes an Instagram-like code only
     Promise.all([post('/api/club/checkout' + atQ, body), loadStripe().catch(function () { return null; })])

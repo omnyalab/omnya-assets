@@ -1,0 +1,167 @@
+/* 28/11 (Nico, board «Funnel col Buddy», B2): the join as 14 stories (FunnelB2.astro). One column the width of a phone;
+   every card fades in only when its pictures are ready (club-client.js); only transform and opacity move. */
+.jov.b2 { background: #070d22; overflow: hidden }
+.b2col { position: fixed; inset: 0; max-width: 480px; margin: 0 auto; overflow: hidden; color: #fff; font-family: var(--f-sf);
+  --st: max(14px, env(safe-area-inset-top, 0px)); --sb: max(12px, env(safe-area-inset-bottom, 0px)); --bl: linear-gradient(165deg, #1d3fa8, #0b1534 62%) }
+@media (min-width: 600px) { .b2col { box-shadow: 0 0 0 1px rgba(255,255,255,.06), 0 0 90px rgba(0,0,0,.55) } }
+.b2deck { position: absolute; inset: 0; background: #0b1534 }
+.b2s { position: absolute; inset: 0; display: flex; flex-direction: column; gap: 12px; padding: calc(var(--st) + 72px) 18px calc(var(--sb) + 18px);
+  background: var(--bl); overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; scrollbar-width: none; -webkit-overflow-scrolling: touch;
+  visibility: hidden; opacity: 0 }
+.b2s::-webkit-scrollbar { display: none }
+.b2s.cur, .b2s.out { visibility: visible; opacity: 1 }
+.b2s.out { pointer-events: none }
+.b2s > :not(.bgv):not(.burst):not(.ft) { position: relative; z-index: 1; flex: none }
+.b2 .q { margin: 0; font: 800 31px/1.07 var(--f-sfd); letter-spacing: -.03em; text-wrap: balance }
+.b2 .q em { font-style: normal; color: #8fc1ff }
+.b2 .q:focus { outline: none }
+.b2 .hint { margin: -4px 0 0; font: 600 15px/1.3 var(--f-sf); color: rgba(255,255,255,.72) }
+.b2 .cap { margin: 0; font: 600 18px/1.3 var(--f-sf); color: rgba(255,255,255,.92) }
+/* the green button, 3D: shine on top, thickness under, it goes down when pressed */
+.b2s > .ft { position: sticky; z-index: 3; bottom: calc(-1 * (var(--sb) + 18px)); margin: auto -18px calc(-1 * (var(--sb) + 18px)); padding: 26px 18px calc(var(--sb) + 18px);
+  display: grid; gap: 4px; background: linear-gradient(180deg, rgba(11,21,52,0), #0b1534 30%) }
+.b2s.hk > .ft { margin-top: 8px; background: none }
+.b2 .b2f .ft, .b2 .b2-jpay .ft { margin-top: 6px; display: grid }
+.b2 .b2-go { position: relative; overflow: hidden; width: 100%; min-height: 58px; border: 0; border-radius: 18px; cursor: pointer; color: #05300f; font: 800 18px/1 var(--f-sf); letter-spacing: -.01em;
+  background: linear-gradient(180deg, #86e894 0%, #5fd170 48%, #47bb5b 100%);
+  box-shadow: 0 6px 0 #2c8a3e, 0 14px 28px rgba(20,120,50,.38), inset 0 1px 0 rgba(255,255,255,.7), inset 0 -2px 0 rgba(0,0,0,.08);
+  transition: transform .09s, box-shadow .09s, opacity .25s; -webkit-tap-highlight-color: transparent; touch-action: manipulation }
+.b2 .b2-go::before { content: ""; position: absolute; left: 8px; right: 8px; top: 3px; height: 46%; border-radius: 15px 15px 50% 50% / 15px 15px 10px 10px; background: linear-gradient(180deg, rgba(255,255,255,.5), rgba(255,255,255,0)); pointer-events: none }
+.b2 .b2-go:active { transform: translateY(6px); box-shadow: 0 0 0 #2c8a3e, 0 6px 14px rgba(20,120,50,.3), inset 0 1px 0 rgba(255,255,255,.7) }
+.b2 .b2-go:disabled { opacity: .7 }
+.b2 .b2s.ask .b2-go[data-cont]:not(.on) { opacity: 0; transform: translateY(150%); pointer-events: none }
+.b2 .alt { min-height: 44px; border: 0; background: none; color: rgba(255,255,255,.8); font: 600 15px/1 var(--f-sf); cursor: pointer }
+/* the top: progress, Buddy, back and close; a band behind them once you scroll */
+.b2segs { position: absolute; z-index: 6; left: 10px; right: 10px; top: calc(var(--st) + 4px); display: grid; grid-template-columns: repeat(14, 1fr); gap: 4px }
+.b2segs i { height: 3px; border-radius: 2px; background: rgba(255,255,255,.32); overflow: hidden }
+.b2segs b { display: block; height: 100%; background: #fff; transform-origin: 0 50%; transform: scaleX(0); transition: transform .45s cubic-bezier(.32,.72,0,1) }
+.b2segs b.on { transform: scaleX(1) }
+.b2who { position: absolute; z-index: 6; left: 0; right: 6px; top: calc(var(--st) + 14px); display: flex; align-items: center; gap: 9px; font: 700 15px/1.2 var(--f-sf); text-shadow: 0 1px 8px rgba(0,0,0,.35) }
+.b2who img { width: 34px; height: 34px; border-radius: 50%; background: #0b1534; box-shadow: 0 0 0 2px #fff; padding: 2px }
+.b2who small { display: block; font: 500 13px/1.2 var(--f-sf); opacity: .8 }
+.b2who .sp { flex: 1 }
+.rb2 { width: 44px; height: 44px; flex: none; display: grid; place-items: center; border: 0; background: none; color: #fff; cursor: pointer }
+.rb2 .ic { width: 24px; height: 24px }
+.b2who [data-jback] { margin-right: -6px }
+.b2band { position: absolute; z-index: 5; left: 0; right: 0; top: 0; height: calc(var(--st) + 66px); background: linear-gradient(180deg, #1a379a 0, #1a379a 74%, rgba(26,55,154,0)); opacity: 0; transition: opacity .2s; pointer-events: none }
+.b2col.scrolled .b2band { opacity: 1 }
+/* 1 · the video on top, the words under it */
+.b2s.hk { background: #0b1534 }
+.b2 .bgv { position: absolute; z-index: 0; left: 0; right: 0; top: 0; aspect-ratio: 4 / 5 }
+.b2 .bgv .pv, .b2 .bgv video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 0 }
+.b2 .bgv::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,.72), rgba(0,0,0,.2) 22%, rgba(11,21,52,0) 62%, #0b1534 100%) }
+.b2s.hk > .q { margin-top: auto }
+/* Buddy explains */
+.b2bud { display: flex; align-items: center; gap: 10px; margin: 2px 0 }
+.b2bud img { width: 46px; height: 46px; flex: none; filter: drop-shadow(0 6px 12px rgba(40,110,255,.55)); animation: b2bob 3s ease-in-out infinite }
+.b2bud p { position: relative; margin: 0; padding: 10px 14px; border-radius: 16px; background: #fff; color: #0b1534; font: 600 15px/1.35 var(--f-sf) }
+.b2bud p::before { content: ""; position: absolute; left: -5px; top: 50%; margin-top: -6px; width: 12px; height: 12px; background: #fff; transform: rotate(45deg); border-radius: 2px }
+@keyframes b2bob { 50% { transform: translateY(-4px) } }
+/* 2 · how */
+.b2 .how { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none }
+.b2 .how li { display: grid; grid-template-columns: 84px 1fr; gap: 14px; align-items: center; padding: 12px; border-radius: 20px; background: rgba(255,255,255,.1) }
+.b2 .how .hi { position: relative } .b2 .how img { display: block; width: 84px; height: 84px; border-radius: 16px; object-fit: cover }
+.b2 .how .hi i { position: absolute; top: -6px; left: -6px; width: 26px; height: 26px; border-radius: 50%; background: #58cc6a; color: #06260d; font: 800 14px/26px var(--f-sf); text-align: center; font-style: normal; box-shadow: 0 0 0 3px #0b1534 }
+.b2 .how b { display: block; font: 800 18px/1.2 var(--f-sf) } .b2 .how small { display: block; margin-top: 4px; font: 500 15px/1.35 var(--f-sf); color: rgba(255,255,255,.78) }
+/* the answers: a round check for one, a square for many */
+.b2 .b2-opts { display: grid; gap: 10px; margin-top: 2px }
+.b2 .o { position: relative; display: grid; grid-template-columns: 52px 1fr 26px; align-items: center; gap: 12px; min-height: 62px; padding: 8px 14px 8px 8px; border: 0; border-radius: 18px; text-align: left; cursor: pointer;
+  color: #fff; font: 700 17px/1.25 var(--f-sf); background: rgba(255,255,255,.1); box-shadow: inset 0 0 0 1.5px rgba(255,255,255,.22); transition: background .2s, box-shadow .2s; -webkit-tap-highlight-color: transparent }
+.b2 .o .e { width: 46px; height: 46px; border-radius: 14px; display: grid; place-items: center; font-size: 26px; line-height: 1; background: rgba(255,255,255,.1) }
+.b2 .o .ck { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; background: #fff; color: #2f6bff; opacity: 0; transform: scale(.4); transition: opacity .2s, transform .3s cubic-bezier(.34,1.5,.64,1) }
+.b2 .o .ck .ic { width: 16px; height: 16px }
+.b2 .o[aria-checked="true"] { background: #2f6bff; box-shadow: inset 0 0 0 1.5px #8fc1ff }
+.b2 .o[aria-checked="true"] .ck { opacity: 1; transform: none }
+.b2 .o[role="checkbox"] .ck { opacity: 1; transform: none; border-radius: 8px; background: transparent; box-shadow: inset 0 0 0 2px rgba(255,255,255,.5); color: transparent }
+.b2 .o[role="checkbox"][aria-checked="true"] .ck { background: #fff; color: #2f6bff; box-shadow: none }
+.b2 .b2-opts.im { grid-template-columns: 1fr 1fr; gap: 8px }
+.b2 .b2-opts.im .o { display: block; padding: 0; min-height: 0; aspect-ratio: 3 / 4; overflow: hidden; background: #0b1534 }
+.b2 .b2-opts.im .o img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover }
+.b2 .b2-opts.im .t { position: absolute; left: 0; right: 0; bottom: 0; padding: 40px 12px 12px; background: linear-gradient(180deg, transparent, rgba(3,8,26,.95) 62%) }
+.b2 .b2-opts.im .t b { display: block; font: 800 17px/1.2 var(--f-sf) } .b2 .b2-opts.im .t small { display: block; margin-top: 3px; font: 500 13.5px/1.3 var(--f-sf); color: rgba(255,255,255,.8) }
+.b2 .b2-opts.im .ck { position: absolute; top: 10px; right: 10px }
+.b2 .b2-opts.im .o[aria-checked="true"] { box-shadow: 0 0 0 3px #fff }
+/* 8 · the loader */
+.b2s.mid > .q { margin-top: 0 }
+.b2 .load { display: grid; justify-items: center; gap: 26px; padding-top: 6px }
+.b2 .b2-ring { position: relative; width: 220px; height: 220px } .b2 .b2-ring svg { position: absolute; inset: 0; transform: rotate(-90deg) }
+.b2 .b2-ring circle { fill: none; stroke-width: 7 } .b2 .b2-ring .tr { stroke: rgba(255,255,255,.12) } .b2 .b2-ring .pr { stroke: #58cc6a; stroke-linecap: round; stroke-dasharray: 100; stroke-dashoffset: 100 }
+.b2 .b2-ring img { position: absolute; inset: 34px; width: 152px; height: 152px; filter: drop-shadow(0 14px 30px rgba(40,110,255,.55)); animation: b2spin 2.8s cubic-bezier(.45,0,.2,1) infinite }
+.b2 .b2-ring .pct { position: absolute; left: 0; right: 0; bottom: -34px; text-align: center; font: 800 20px/1 var(--f-sf); font-variant-numeric: tabular-nums }
+@keyframes b2spin { to { transform: rotate(360deg) } }
+.b2 .b2-chk { display: grid; gap: 12px; width: 100%; margin: 20px 0 0; padding: 0; list-style: none }
+.b2 .b2-chk li { display: grid; grid-template-columns: 28px 1fr; gap: 12px; align-items: center; font: 500 16px/1.35 var(--f-sf); color: rgba(255,255,255,.78); opacity: .35; transition: opacity .35s }
+.b2 .b2-chk li i { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: rgba(255,255,255,.1); color: transparent; transition: background .3s, color .3s; font-style: normal }
+.b2 .b2-chk li i .ic { width: 16px; height: 16px } .b2 .b2-chk li.on { opacity: 1; color: #fff } .b2 .b2-chk li.on i { background: #58cc6a; color: #06260d } .b2 .b2-chk b { font-weight: 700 }
+/* 9 · the plan */
+.b2 .burst { position: absolute; left: 0; right: 0; top: 160px; height: 0; z-index: 7; pointer-events: none } .b2 .burst i { position: absolute; top: 0; width: 9px; height: 13px; border-radius: 2px }
+.b2 .pc { border-radius: 22px; overflow: hidden; background: rgba(9,17,45,.78); box-shadow: inset 0 0 0 1px rgba(255,255,255,.12), 0 20px 50px rgba(0,0,0,.35) }
+.b2 .b2-pimg { position: relative; aspect-ratio: 16 / 5 } .b2 .b2-pimg img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover }
+.b2 .pk { position: absolute; left: 12px; top: 12px; padding: 5px 9px; border-radius: 7px; background: #ffc800; color: #2a2000; font: 800 13px/1 var(--f-sf) }
+.b2 .pb { display: grid; gap: 6px; padding: 10px 14px 12px } .b2 .pt { font: 800 20px/1.2 var(--f-sf); letter-spacing: -.015em }
+.b2 .chips2 { display: flex; flex-wrap: wrap; gap: 6px } .b2 .chips2 span { padding: 7px 10px; border-radius: 999px; background: rgba(255,255,255,.12); font: 600 14px/1 var(--f-sf) }
+.b2 .for { margin: 0; font: 500 14px/1.35 var(--f-sf); color: rgba(255,255,255,.75) }
+.b2 .tl2 { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none }
+.b2 .tl2 li { display: grid; grid-template-columns: 30px 1fr; gap: 10px; align-items: start; padding: 9px 12px; border-radius: 16px; background: rgba(255,255,255,.08) }
+.b2 .tl2 i { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: #58cc6a; color: #06260d; font: 800 14px/1 var(--f-sf); font-style: normal }
+.b2 .tl2 small { display: block; font: 700 12px/1 var(--f-sf); letter-spacing: .05em; text-transform: uppercase; color: rgba(255,255,255,.6) }
+.b2 .tl2 b { display: block; margin-top: 4px; font: 700 16px/1.3 var(--f-sf); text-wrap: pretty } .b2 .tl2 span { display: block; margin-top: 2px; font: 500 14px/1.35 var(--f-sf); color: rgba(255,255,255,.75) }
+/* 10 · the course */
+.b2 .b2-sub2 { margin: 0; font: 500 15px/1.4 var(--f-sf); color: rgba(255,255,255,.8) }
+.b2 .pst { position: relative; border-radius: 20px; overflow: hidden } .b2 .pst img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover }
+.b2 .pst .chip { position: absolute; left: 10px; top: 10px; padding: 7px 11px; border-radius: 999px; background: rgba(4,8,26,.72); font: 700 13px/1 var(--f-sf) }
+.b2 .pst .play { position: absolute; right: 12px; bottom: 12px; width: 46px; height: 46px; border-radius: 50%; background: rgba(255,255,255,.92) }
+.b2 .pst .play::after { content: ""; position: absolute; left: 18px; top: 14px; border-left: 14px solid #0b1534; border-top: 9px solid transparent; border-bottom: 9px solid transparent }
+.b2 .cl { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none }
+.b2 .cl li { display: grid; grid-template-columns: 64px 1fr auto; gap: 12px; align-items: center; padding: 6px; border-radius: 14px; background: rgba(255,255,255,.1) }
+.b2 .cl img { width: 64px; height: 36px; border-radius: 8px; object-fit: cover }
+.b2 .cl b { font: 600 15px/1.25 var(--f-sf) } .b2 .cl b span { color: #5aa8ff; margin-right: 8px; font-variant-numeric: tabular-nums }
+.b2 .cl em { font: 500 14px/1 var(--f-sf); font-style: normal; color: rgba(255,255,255,.75); padding-right: 6px; font-variant-numeric: tabular-nums }
+.b2 .tg { display: block; margin-top: 3px; font: 700 13px/1.2 var(--f-sf); color: #7fe08a }
+.b2 .more { margin: 0; font: 600 15px/1.3 var(--f-sf); color: rgba(255,255,255,.78); text-align: center }
+/* 11 · the club in your pocket: the next screen fades in over the one before */
+.b2 .b2-app { display: grid; gap: 10px; justify-items: center; --pw: 270px }
+.b2 .ph3 { width: var(--pw); padding: 8px 8px 0; border-radius: 42px 42px 0 0; background: #0a0c12; box-shadow: inset 0 0 0 1.5px #3a3f4c; -webkit-mask: linear-gradient(180deg, #000 72%, transparent); mask: linear-gradient(180deg, #000 72%, transparent) }
+.b2 .scrn { position: relative; aspect-ratio: 600 / 760; border-radius: 34px 34px 0 0; overflow: hidden; background: #0b1534 }
+.b2 .scrn img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 0; opacity: 0; transition: opacity .5s ease }
+.b2 .scrn img.on { opacity: 1 }
+.b2 .feat { display: grid; grid-template-columns: repeat(4, 1fr); gap: 2px; width: var(--pw); padding: 3px; border-radius: 14px; background: rgba(255,255,255,.1) }
+.b2 .feat button { min-height: 38px; border: 0; border-radius: 11px; background: none; color: rgba(255,255,255,.75); font: 600 13px/1 var(--f-sf); cursor: pointer; transition: background .3s, color .3s }
+.b2 .feat button.on { background: #fff; color: #0b1534 }
+.b2 .fcap { margin: 0; font: 600 16px/1.3 var(--f-sf); text-align: center }
+/* 12 · the Vault, big cards you swipe */
+.b2 .vc { display: flex; gap: 12px; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; scroll-padding: 0 18px; margin: 4px -18px 0; padding: 4px 18px 14px; scrollbar-width: none; overscroll-behavior-x: contain }
+.b2 .vc::-webkit-scrollbar { display: none }
+.b2 .b2-vcard { position: relative; flex: none; width: 72%; aspect-ratio: 3 / 4.5; border-radius: 22px; overflow: hidden; scroll-snap-align: start; background: #0b1534; box-shadow: 0 18px 40px rgba(0,0,0,.4), inset 0 0 0 1px rgba(255,255,255,.12) }
+.b2 .b2-vcard img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover }
+.b2 .b2-vcard::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(3,8,26,.35), rgba(3,8,26,0) 26%, rgba(3,8,26,0) 48%, rgba(3,8,26,.92)) }
+.b2 .b2-vcard .vn { position: absolute; z-index: 1; left: 12px; top: 12px; padding: 6px 9px; border-radius: 8px; background: rgba(255,255,255,.92); color: #0b1534; font: 800 12px/1 var(--f-sf) }
+.b2 .b2-vcard b { position: absolute; z-index: 1; left: 14px; right: 14px; bottom: 14px; font: 800 22px/1.12 var(--f-sf); letter-spacing: -.02em; text-wrap: balance }
+.b2 .b2-vcard.mine { box-shadow: 0 0 0 3px #ffc800, 0 18px 40px rgba(0,0,0,.4) } .b2 .b2-vcard.mine .vn { background: #ffc800; color: #2a2000 }
+/* 13 · everything you get */
+.b2 .b2-stack { display: grid; gap: 2px; padding: 8px 14px; border-radius: 20px; background: rgba(9,17,45,.72) }
+.b2 .b2-stack .b2-row { display: grid; grid-template-columns: 24px 1fr auto; gap: 10px; align-items: center; padding: 8px 0; font: 500 15px/1.3 var(--f-sf) }
+.b2 .b2-stack .b2-row + .b2-row { box-shadow: inset 0 1px 0 rgba(255,255,255,.07) }
+.b2 .b2-stack .b2-row i, .b2 .now i { width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; background: #58cc6a; color: #06260d; font-style: normal }
+.b2 .b2-stack .b2-row i .ic, .b2 .now i .ic { width: 14px; height: 14px }
+.b2 .b2-stack s { color: rgba(255,255,255,.7); font: 500 15px/1 var(--f-sf) } .b2 .b2-stack em { font-style: normal; color: #7fe08a; font: 600 13px/1 var(--f-sf) }
+.b2 .tot { display: flex; justify-content: space-between; padding: 12px 0 4px; box-shadow: inset 0 1px 0 rgba(255,255,255,.12); font: 600 16px/1 var(--f-sf); color: rgba(255,255,255,.75) }
+.b2 .you { display: flex; justify-content: space-between; align-items: baseline; padding: 6px 0; font: 700 17px/1 var(--f-sf) }
+.b2 .you b { font: 800 40px/1 var(--f-sfd); letter-spacing: -.03em } .b2 .you small { font: 600 15px/1 var(--f-sf); color: rgba(255,255,255,.75) }
+.b2 .note { display: grid; gap: 4px; text-align: center; font: 500 14px/1.4 var(--f-sf); color: rgba(255,255,255,.75) } .b2 .note p { margin: 0 } .b2 .note .hot { color: #ffe28a } .b2 .note b { font-variant-numeric: tabular-nums }
+/* 14 · join */
+.b2 .now { display: grid; gap: 8px; padding: 14px; border-radius: 18px; background: rgba(9,17,45,.72) }
+.b2 .now p { margin: 0 } .b2 .now .k { font: 700 12px/1 var(--f-sf); letter-spacing: .06em; text-transform: uppercase; color: rgba(255,255,255,.7); margin-bottom: 2px }
+.b2 .now p:not(.k) { display: grid; grid-template-columns: 24px 1fr; gap: 10px; align-items: center; font: 500 15px/1.3 var(--f-sf) }
+.b2 .b2f { display: grid; gap: 10px }
+.b2 .b2f .field input { height: 52px; border-radius: 14px; background: rgba(255,255,255,.07) }
+.b2 .b2-jpay { display: grid; gap: 10px }
+.b2 .b2-jme { display: flex; justify-content: space-between; gap: 10px; margin: 0; font: 600 14px/1.3 var(--f-sf); color: rgba(255,255,255,.8) }
+.b2 .b2-jme button { border: 0; background: none; color: #8fc1ff; font: 600 14px/1 var(--f-sf); min-height: 32px; cursor: pointer }
+.b2 .b2-jsafe { margin: 0; text-align: center; font: 500 14px/1.4 var(--f-sf); color: rgba(255,255,255,.75) }
+.b2 .lock { display: flex; justify-content: center; gap: 6px; align-items: center; margin: 0; font: 500 13px/1 var(--f-sf); color: rgba(255,255,255,.7) }
+.b2 .lock .ic { width: 14px; height: 14px } .b2 .lock a { color: inherit; padding: 10px 0 }
+/* the first paint: whoever arrives from a link sees card 1 at once, the long page waits (the head script sets jfirst) */
+html.jfirst body > main { visibility: hidden }
+html.jfirst .ov[data-ov="pay"][hidden] { display: block !important }
+@media (prefers-reduced-motion: reduce) { .b2bud img, .b2 .b2-ring img { animation: none } .b2 .b2-go, .b2segs b, .b2 .scrn img { transition: none } }

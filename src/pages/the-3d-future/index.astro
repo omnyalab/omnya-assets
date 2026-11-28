@@ -14,6 +14,7 @@
 // the page shows), the name is always THE 3D FUTURE (the 50/50 test with 3D THAT SELLS closed 24/11; ?v=b previews it).
 // The behaviour is in components/club/club-client.js, the look in components/club/club.css.
 import '../../components/club/club.css';
+import '../../components/club/funnel-b2.css';
 import Icon from '../../components/club/Icon.astro';
 import ClubPanels from '../../components/club/ClubPanels.astro';
 import { EARLY, OPEN, FOUNDERS_END, SUB, DROPS, INSIDE, VALUE, FAQ, vImg, vSet, kw } from '../../components/club/data';
@@ -48,6 +49,8 @@ const cdParts = [['d', 'days'], ['h', 'hours'], ['m', 'min'], ['s', 'sec']];
   h.setAttribute('data-v', v);
   if (v === 'b') document.title = document.title.replace('THE 3D FUTURE', '3D THAT SELLS');
   window.__t3f = { off: off, v: v };
+  // 28/11 (Nico, B2): whoever arrives from a link sees Buddy's card 1 at the first paint, not the long page for a moment
+  try { if (q.get('join') === '1' || (q.get('page') !== '1' && !localStorage.getItem('t3f-m') && !sessionStorage.getItem('t3f-e1'))) h.classList.add('jfirst'); } catch (e) {}
   try { var c = q.get('ig') || q.get('reel') || (location.hash.match(/[#&]ig=([^&]+)/) || [])[1] || ''; c = c.replace(/[^A-Za-z0-9_-]/g, '').slice(0, 60); if (c) { localStorage.setItem('omnya-ig', c); localStorage.setItem('omnya-ig-at', String(Date.now())); } } catch (e) {}
 })();
 </script>
@@ -82,6 +85,8 @@ const cdParts = [['d', 'days'], ['h', 'hours'], ['m', 'min'], ['s', 'sec']];
       <script is:inline>
         (function () { var v = document.querySelector('[data-hv]'); if (!v) return;
           if (matchMedia('(prefers-reduced-motion: reduce)').matches || (navigator.connection && navigator.connection.saveData)) return;
+          // 28/11: while Buddy's cards are open the hero video waits (club-client.js starts it when they close)
+          if (document.documentElement.classList.contains('jfirst')) { var self = arguments.callee; window.__hv = function () { document.documentElement.classList.remove('jfirst'); self(); }; return; }
           var d = matchMedia('(min-width: 900px)').matches;
           v.poster = d ? '/club/burj-1080.webp' : '/club/burj-phone.webp'; v.src = d ? '/club/burj-1080.mp4' : '/club/burj-phone.mp4';
           v.addEventListener('playing', function () { v.classList.add('on'); }, { once: true });

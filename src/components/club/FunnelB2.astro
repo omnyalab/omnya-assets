@@ -1,0 +1,147 @@
+---
+/* 28/11 (Nico, board «Funnel col Buddy», B2: «B2 è il migliore … vai»): the join as 14 stories. You move on only with the
+   green button; questions 3, 4 and 7 take more than one answer and «Continue» rises when one is picked; a plan built from every
+   answer; «Show me how I'll do it» into the course; Buddy speaks on 7 cards. The last card keeps the payment of before
+   (the same data-* the Stripe code of club-client.js uses). Driven by club-client.js, looks in funnel-b2.css. */
+import Icon from './Icon.astro';
+import { VALUE } from './data';
+const nn = (i: number) => String(i + 1).padStart(2, '0');
+const COURSE: [string, string][] = [["What you'll build", '2:38'], ['Set up your kit', '4:31'], ['Inside the engine', '3:12'], ['References and real measures', '2:20']];
+const HOW = [['how-3d', 'The 3D', 'You tell Claude what you want, it builds the 3D'], ['how-photo', 'The photos', 'Your 3D turns into real photos and video'], ['how-page', 'The page', 'One link your clients open on their phone']];
+const Q = {
+  use: { q: 'What will you <em>use it</em> for?', sub: 'Pick all that fit', multi: true, bud: 'I use your answers to build your plan.', o: [['clients', 'For my clients', '🤝'], ['projects', 'To sell my own projects', '🏗️'], ['service', 'To start a 3D service', '🚀'], ['learn', 'Just to learn', '🎓']] },
+  who: { q: 'Who do you <em>build</em> for?', sub: 'Pick all that fit', multi: true, bud: '', o: [['developers', 'Real estate developers', '🏙️'], ['architects', 'Architects', '📐'], ['interiors', 'Interior designers', '🛋️'], ['hotels', 'Hotels and resorts', '🏨'], ['me', 'Just me, for now', '🙋']] },
+  now: { q: 'Where are you with <em>3D</em> today?', sub: 'Pick one', multi: false, bud: '', o: [['new', 'Never tried it', '🌱'], ['images', 'I make images, not 3D', '🖼️'], ['sell', 'I already sell 3D', '💼']] },
+  kit: { q: 'What do you <em>already</em> have?', sub: 'Pick all that fit', multi: true, bud: 'Nothing yet? No problem: step 02 shows you how to set it up.', o: [['claude', 'Claude Pro', '💬'], ['code', 'Claude Code', '⌨️'], ['higgs', 'Higgsfield', '📸'], ['none', 'Nothing yet', '🆕']] },
+} as Record<string, { q: string; sub: string; multi: boolean; bud: string; o: string[][] }>;
+const BUILD = [['tower', 'Tower', 'Buyers choose their floor in 3D'], ['stadium', 'Stadium', 'Fans choose their seat in 3D'], ['house', 'House', 'A house that builds itself on scroll'], ['own', 'My own idea', 'Anything you want, the same method']];
+const VAULT = [['towers', 'Three towers, you choose the view'], ['riyadh', 'The Riyadh mega tower'], ['stadium', 'A stadium where you pick your seat'], ['house', 'A house that builds itself'], ['plane', 'A plane where you pick your seat'], ['miami', 'Miami, from the real map']];
+const APP = [['home', 'Home'], ['course', 'Courses'], ['feed', 'Feed'], ['me', 'Profile']];
+const N = 14;
+const bud = (t: string) => t ? `<div class="b2bud st"><img src="/club/knot-96.webp" alt="" width="46" height="46"><p>${t}</p></div>` : '';
+const check = '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+const ask = (k: string, n: number) => { const a = Q[k]; return `<section class="b2s ask" data-c="${n}" data-k="${k}" aria-labelledby="t3f-c${n}"><h2 class="q" id="t3f-c${n}" tabindex="-1">${a.q}</h2><p class="hint st">${a.sub}</p>${bud(a.bud)}<div class="b2-opts" role="${a.multi ? 'group' : 'radiogroup'}" aria-labelledby="t3f-c${n}">${a.o.map(([v, t, e]) => `<button type="button" class="o st" role="${a.multi ? 'checkbox' : 'radio'}" aria-checked="false" data-ask="${k}" data-v="${v}"${a.multi ? ' data-multi' : ''}><span class="e" aria-hidden="true">${e}</span><span class="t">${t}</span><span class="ck">${check}</span></button>`).join('')}</div><div class="ft"><button type="button" class="b2-go" data-cont>Continue</button></div></section>`; };
+---
+<div class="ov jov b2" data-ov="pay" data-stage="ask" role="dialog" aria-modal="true" aria-labelledby="t3f-c1" hidden>
+  <div class="b2col">
+    <div class="b2deck" data-deck>
+      {/* 1 · what you'll build */}
+      <section class="b2s hk cur" data-c="1" data-k="hook" aria-labelledby="t3f-c1">
+        <div class="bgv"><img class="pv" src="/club/join/hero-loop.webp" alt="" decoding="async" fetchpriority="high"><video src="/club/join/hero-loop.mp4" poster="/club/join/hero-loop.webp" muted loop playsinline preload="auto" aria-label="Burj Al Waha: a buyer picks floor 11B and flies inside" data-hero-v></video></div><div class="shade" aria-hidden="true"></div>
+        <h2 class="q" id="t3f-c1" tabindex="-1">Look what you'll learn to <em>build</em></h2>
+        <p class="cap st">A tower where buyers choose their floor, then fly inside</p>
+        <Fragment set:html={bud("Hi, I'm Buddy. I'll show you everything, one card at a time.")} />
+        <div class="ft"><button type="button" class="b2-go" data-next>Show me how</button><button type="button" class="alt" data-close>See the whole page</button></div>
+      </section>
+      {/* 2 · how, in 3 steps */}
+      <section class="b2s" data-c="2" data-k="how" aria-labelledby="t3f-c2">
+        <h2 class="q" id="t3f-c2" tabindex="-1">Here's <em>how</em>, in 3 steps. No code, you just type</h2>
+        <Fragment set:html={bud("You don't write code: you type what you want and Claude builds it.")} />
+        <ol class="how">{HOW.map(([im, b, s], i) => <li class="st"><span class="hi"><img src={`/club/join/${im}.webp`} alt="" width="240" height="240" loading="lazy" decoding="async" /><i>{i + 1}</i></span><div><b>{b}</b><small>{s}</small></div></li>)}</ol>
+        <div class="ft"><button type="button" class="b2-go" data-next>I can do that</button></div>
+      </section>
+      <Fragment set:html={ask('use', 3)} />
+      <Fragment set:html={ask('who', 4)} />
+      {/* 5 · what you build first (one answer, the photo tiles) */}
+      <section class="b2s ask" data-c="5" data-k="build" aria-labelledby="t3f-c5">
+        <h2 class="q" id="t3f-c5" tabindex="-1">What do you want to <em>build</em> first?</h2>
+        <p class="hint st">Pick one</p>
+        <div class="b2-opts im" role="radiogroup" aria-labelledby="t3f-c5">{BUILD.map(([v, t, s]) => <button type="button" class="o st" role="radio" aria-checked="false" data-ask="build" data-v={v}><img src={`/club/join/t-${v}.webp`} alt="" width="900" height="900" loading="lazy" decoding="async" /><span class="t"><b>{t}</b><small>{s}</small></span><span class="ck" set:html={check} /></button>)}</div>
+        <div class="ft"><button type="button" class="b2-go" data-cont>Continue</button></div>
+      </section>
+      <Fragment set:html={ask('now', 6)} />
+      <Fragment set:html={ask('kit', 7)} />
+      {/* 8 · building the plan */}
+      <section class="b2s mid" data-c="8" data-k="load" aria-labelledby="t3f-c8">
+        <h2 class="q" id="t3f-c8" tabindex="-1">Building your <em>plan</em>…</h2>
+        <div class="load"><div class="b2-ring"><svg viewBox="0 0 120 120" aria-hidden="true"><circle class="tr" cx="60" cy="60" r="54" /><circle class="pr" cx="60" cy="60" r="54" pathLength="100" /></svg><img src="/club/knot-360.webp" alt="" width="152" height="152" /><b class="pct" data-pct>0%</b></div>
+          <ul class="b2-chk" data-chk>
+            <li><i set:html={check} /><span>Your course: <b>SAMAR, the tower course</b></span></li>
+            <li><i set:html={check} /><span>Your first build: <b data-l="build">Tower</b></span></li>
+            <li><i set:html={check} /><span>Your kit: <b data-l="kit">Step 02 sets it up</b></span></li>
+            <li><i set:html={check} /><span>Your Fridays: <b>a new build every week</b></span></li>
+          </ul></div>
+      </section>
+      {/* 9 · the plan, filled from the answers by club-client.js */}
+      <section class="b2s" data-c="9" data-k="plan" aria-labelledby="t3f-c9">
+        <div class="burst" aria-hidden="true" data-burst></div>
+        <h2 class="q" id="t3f-c9" tabindex="-1">Your <em>plan</em> is ready</h2>
+        <Fragment set:html={bud('Every line here comes from your answers.')} />
+        <div class="pc st"><div class="b2-pimg"><img src="/club/join/t-tower.webp" alt="" width="900" height="900" decoding="async" data-p="img" /><span class="pk">You'll build</span></div>
+          <div class="pb"><b class="pt" data-p="title">A tower where buyers choose their floor</b><div class="chips2" data-p="uses"></div><p class="for" data-p="for" hidden></p></div></div>
+        <ol class="tl2">
+          <li class="st"><i>1</i><div><small>Today</small><b>Step 01 · What you'll build</b><span data-p="now">You start from step 01, nothing skipped</span></div></li>
+          <li class="st"><i>2</i><div><small>Your kit</small><b data-p="kit1">Step 02 sets up your kit</b><span data-p="kit2">Claude Pro for the skills, Higgsfield for the photos (4:31)</span></div></li>
+          <li class="st"><i>3</i><div><small>Your first page</small><b data-p="page">A tower page where buyers choose their floor</b><span data-p="pb">SAMAR, the tower course · 11 steps</span></div></li>
+          <li class="st"><i>4</i><div><small>Every week</small><b>A new build on Friday</b><span>Nico's comments on your builds on Monday</span></div></li>
+        </ol>
+        <div class="ft"><button type="button" class="b2-go" data-next>Show me how I'll do it</button></div>
+      </section>
+      {/* 10 · the course, your steps marked */}
+      <section class="b2s" data-c="10" data-k="course" aria-labelledby="t3f-c10">
+        <h2 class="q" id="t3f-c10" tabindex="-1">How you'll build it, <em>step by step</em></h2>
+        <Fragment set:html={bud('Each step is short: the longest is 4:31.')} />
+        <p class="b2-sub2 st" data-p="cnote" hidden></p>
+        <div class="pst st"><img src="/club/course/poster-01.webp" alt="" width="1280" height="720" loading="lazy" decoding="async" /><span class="chip">SAMAR · 11 steps · 37 min</span><span class="play" aria-hidden="true"></span></div>
+        <ol class="cl">{COURSE.map(([t, l], i) => <li class="st"><img src={`/club/course/thumb-${nn(i)}.webp`} alt="" width="320" height="180" loading="lazy" decoding="async" /><b><span>{nn(i)}</span>{t}{i === 0 && <small class="tg">Start here</small>}{i === 1 && <small class="tg" data-p="kittag">Set up your kit here</small>}</b><em>{l}</em></li>)}</ol>
+        <p class="more st">+ 7 more steps · 37 min in all</p>
+        <div class="ft"><button type="button" class="b2-go" data-next>What else is inside?</button></div>
+      </section>
+      {/* 11 · the club in your pocket: the real screens */}
+      <section class="b2s" data-c="11" data-k="app" aria-labelledby="t3f-c11">
+        <h2 class="q" id="t3f-c11" tabindex="-1">Your club, in your <em>pocket</em></h2>
+        <div class="b2-app st"><div class="ph3"><div class="scrn">{APP.map(([k], i) => <img src={`/club/join/app-${k}.webp`} alt="" width="600" height="1298" loading="lazy" decoding="async" class={i ? '' : 'on'} data-sc={i} />)}</div></div>
+          <div class="feat" role="tablist" aria-label="The club's screens">{APP.map(([, t], i) => <button type="button" role="tab" aria-selected={i ? 'false' : 'true'} class={i ? '' : 'on'} data-ft={i}>{t}</button>)}</div><p class="fcap" data-fcap>Your course, one tap away</p></div>
+        <div class="ft"><button type="button" class="b2-go" data-next>And the Vault?</button></div>
+      </section>
+      {/* 12 · the Vault, big cards you swipe */}
+      <section class="b2s" data-c="12" data-k="vault" aria-labelledby="t3f-c12">
+        <h2 class="q" id="t3f-c12" tabindex="-1">Plus the Vault: 6 builds, open from <em>day one</em></h2>
+        <div class="vc st">{VAULT.map(([im, t], i) => <div class="b2-vcard" data-vk={im}><img src={`/club/v-${im}-760.webp`} alt="" width="540" height="960" loading="lazy" decoding="async" /><span class="vn" data-vn={`Build ${nn(i)}`}>{`Build ${nn(i)}`}</span><b>{t}</b></div>)}</div>
+        <div class="ft"><button type="button" class="b2-go" data-next>What do I get?</button></div>
+      </section>
+      {/* 13 · everything you get (the real values of the site, the price is the only one) */}
+      <section class="b2s" data-c="13" data-k="offer" aria-labelledby="t3f-c13">
+        <h2 class="q" id="t3f-c13" tabindex="-1">Everything you <em>get</em></h2>
+        <Fragment set:html={bud('Cancel in one tap, whenever you want.')} />
+        <div class="b2-stack st">
+          {VALUE.map(([t, v]) => <div class="b2-row"><i set:html={check} /><span>{t}</span>{/€/.test(v) ? <s>{v.replace(' on our site', '')}</s> : <em>{v || 'weekly'}</em>}</div>)}
+          <div class="tot"><span>Usually</span><s>€150+</s></div>
+          <div class="you"><span data-when="before">You pay today</span><span data-when="early open after">Here you pay</span><b data-when="before">€0</b><b data-when="early open after"><span data-payeur>€9</span><small>/month</small></b></div>
+        </div>
+        <div class="note st"><p class="hot" data-when="early open" data-fbox>Founders' price ends in <b data-fleft>…</b> · then €19</p><p data-when="before">Cancel before Saturday and you pay nothing · 14 days to withdraw</p><p data-when="early open after">Cancel whenever you want · 14 days to withdraw</p></div>
+        <div class="ft"><button type="button" class="b2-go" data-next><span data-when="before">Reserve my seat</span><span data-when="early open after">Lock <span data-payeur>€9</span>/month</span></button></div>
+      </section>
+      {/* 14 · name and email, then the payment (the same fields and data-* as before) */}
+      <section class="b2s" data-c="14" data-k="join" aria-labelledby="t3f-c14">
+        <h2 class="q" id="t3f-c14" tabindex="-1"><span data-when="before">Last step! Your seat, nothing charged <em>today</em></span><span data-when="early open after">Last step! In a minute you're <em>inside</em></span></h2>
+        <div class="now st">
+          <p class="k" data-when="before">On Saturday at 9:00 (Rome)</p><p class="k" data-when="early open after">Right after you join</p>
+          <p><i set:html={check} />Your own link to the club, by email</p>
+          <p><i set:html={check} />The SAMAR course: step 01 opens</p>
+          <p><i set:html={check} />The Vault: 6 builds and 9 full guides</p>
+          <p><i set:html={check} />Your House Builder skill, yours to keep</p>
+        </div>
+        <p class="paid" data-paid hidden><Icon name="check" /><span>Guide found · €9 a month for you, after Friday 4 December too</span></p>
+        <form class="b2f" data-payform novalidate>
+          <div class="field"><label for="t3f-pn">Name</label><input id="t3f-pn" name="name" required autocomplete="name" maxlength="60" placeholder="Your name"></div>
+          <div class="field"><label for="t3f-pe">Email</label><input id="t3f-pe" name="email" type="email" required autocomplete="email" inputmode="email" maxlength="120" placeholder="you@studio.com"></div>
+          <label class="hp" aria-hidden="true">Company<input name="company" tabindex="-1" autocomplete="off"></label>
+          <div class="ft"><button class="b2-go" type="submit" data-go>Join the club</button></div>
+        </form>
+        <div class="b2-jpay" data-paystage hidden>
+          <p class="b2-jme"><span data-me></span><button type="button" data-jedit>Change</button></p>
+          <div class="paybox" data-paybox></div>
+          <div class="ft"><button type="button" class="b2-go" data-pay><span data-when="before">Reserve my seat · €0 today</span><span data-when="early open after">Pay <span data-payeur2>€9</span> a month</span></button></div>
+        </div>
+        <p class="pnote" data-early hidden>Doors open for everyone soon</p>
+        <p class="perr" data-perr role="alert"></p>
+        <p class="b2-jsafe" data-when="before">Cancel before Saturday and you pay nothing.</p>
+        <p class="lock"><Icon name="lock" /><span>Secure payment by Stripe · <a href="/the-3d-future/terms" target="_blank" rel="noopener">Terms</a></span></p>
+      </section>
+    </div>
+    <div class="b2band" aria-hidden="true"></div>
+    <div class="b2segs" aria-hidden="true" data-segs>{Array.from({ length: N }, () => <i><b></b></i>)}</div>
+    <div class="b2who"><button type="button" class="rb2" data-jback aria-label="Back"><Icon name="back" /></button><img src="/club/knot-96.webp" alt="" width="34" height="34" /><div><b>Buddy</b><small>THE 3D FUTURE</small></div><span class="sp"></span><button type="button" class="rb2" data-close aria-label="Close"><Icon name="x" /></button></div>
+  </div>
+</div>
