@@ -103,7 +103,7 @@ html,body{margin:0;height:100%;background:#000}
 </main>
 
 <script>
-const VELO=0.34, VELO_ALTO=0.28;
+const VELO=0.12, VELO_ALTO=0.28;   // Nazi 28/11: lo schermo non si scurisce più nel giro (era 0.34)
 const ss=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)};
 const lerp=(a,b,k)=>a+(b-a)*k;
 const ora=()=>performance.now()/1000;
@@ -197,7 +197,7 @@ function disegna(){const n=ora(); let veil=0,grad=0;
     setStato(S.fase==='fermo'?`${P.nome} · premi ${P.btn[0][0]}`:P.nome);
   }
   document.getElementById('wait').style.opacity=S.attesa?1:0;
-  const ve=st.querySelector('.veil'); ve.style.background=`rgba(6,7,9,${(VELO*veil).toFixed(3)})`; ve.style.backdropFilter=ve.style.webkitBackdropFilter=`blur(${(1.2*veil*Wd()/1920).toFixed(2)}px)`;
+  const ve=st.querySelector('.veil'); ve.style.background=`rgba(6,7,9,${(VELO*veil).toFixed(3)})`; ve.style.backdropFilter=ve.style.webkitBackdropFilter=`blur(${(1.2*VELO*veil/0.34*Wd()/1920).toFixed(2)}px)`;
   st.querySelector('.grad').style.opacity=(0.85*grad).toFixed(3);
   requestAnimationFrame(disegna)}
 function etichetta(o,m){const w=lb.offsetWidth,h=lb.offsetHeight,t1=lb.querySelector('.t1'),cy=t1.offsetTop+t1.offsetHeight/2;
@@ -293,7 +293,7 @@ ricomincia(); requestAnimationFrame(disegna);
 .p3c.arm{pointer-events:auto}
 .p3c.drag{cursor:grabbing}
 .p3m{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none;opacity:0}
-.p3h{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%);display:grid;justify-items:center;gap:.9cqw;color:#fff;font:600 1.3cqw var(--title);text-shadow:0 .1cqw 1cqw rgba(0,0,0,.5);pointer-events:none;opacity:0;transition:opacity .6s ease;padding:2.5cqw 4.5cqw;background:radial-gradient(ellipse 50% 50% at 50% 50%,rgba(0,0,0,.3),rgba(0,0,0,0) 100%)}
+.p3h{position:absolute;left:50%;top:20%;transform:translate(-50%,-50%);display:grid;justify-items:center;gap:.9cqw;color:#fff;font:600 1.3cqw var(--title);text-shadow:0 .1cqw 1cqw rgba(0,0,0,.5);pointer-events:none;opacity:0;transition:opacity .6s ease;padding:2.5cqw 4.5cqw;background:radial-gradient(ellipse 50% 50% at 50% 50%,rgba(0,0,0,.3),rgba(0,0,0,0) 100%)}
 .p3h.on{opacity:1}
 .p3h i{display:block;width:4cqw;height:4cqw;border-radius:50%;border:.18cqw solid #fff;position:relative;animation:p3h 1.8s ease-in-out infinite}
 .p3h i::after{content:"";position:absolute;left:50%;top:50%;width:.8cqw;height:.8cqw;margin:-.4cqw;border-radius:50%;background:#fff}
@@ -383,5 +383,34 @@ ricomincia(); requestAnimationFrame(disegna);
 </style>
 <script>
 (function(){const st=document.getElementById('st'),d=document.createElement('div');d.className='omsub';d.textContent='Images, films & interactive 3D';st.insertBefore(d,st.querySelector('.ov'))})();
+</script>
+<style>
+/* Nazi 28/11: si parte dalla loro "Masterplan-Aerial view", poi si scende sulla vista dall'alto con le ville */
+.aer{position:absolute;inset:0;overflow:hidden;cursor:pointer;transition:opacity 1.2s ease}
+.aer img.bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform-origin:50% 60%;animation:aerz 5.5s cubic-bezier(.3,0,.4,1) both}
+.aer img.am{position:absolute;inset:0;width:100%;height:100%;z-index:1;pointer-events:none}
+.aer .omsub{z-index:1}
+.aer::after{content:"";position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.45) 0%,rgba(0,0,0,0) 45%)}
+.aer .ai{position:absolute;left:5.5%;bottom:9%;color:#fff;text-shadow:0 .1cqw 1.25cqw rgba(0,0,0,.35);z-index:1;animation:aert 1s .5s ease both}
+.aer.via{opacity:0;pointer-events:none}
+@keyframes aerz{from{transform:scale(1)}to{transform:scale(1.12)}}
+@keyframes aert{from{opacity:0;transform:translateY(.8cqw)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.aer img.bg,.aer .ai{animation:none}}
+</style>
+<script>
+(function(){
+  const st=document.getElementById('st'), a=document.createElement('div'); a.className='aer';
+  a.innerHTML='<img class="bg" src="'+(window.AERIAL||'aerial.jpg')+'" alt="Masaar III, aerial view">'+(window.PANO_MARK?'<img class="am" src="'+window.PANO_MARK+'" alt=""><div class="omsub">Images, films &amp; interactive 3D</div>':'')+'<div class="ai"><div class="eyebrow">Masaar III</div><div class="t1">Choose your villa</div><div class="ru" style="height:.16cqw;width:2.92cqw;background:#3f8a5f;margin-top:1.25cqw;border-radius:.1cqw"></div></div>';
+  st.appendChild(a);
+  let fatto=false;
+  function vai(){if(fatto)return;fatto=true;a.classList.add('via');
+    // i puntini entrano a onda quando l'aerea sparisce, e il giro automatico parte da lì
+    pins.forEach(p=>p.classList.remove('su'));
+    pins.forEach((p,i)=>{const [x,y]=VILLE[i];setTimeout(()=>p.classList.add('su'),500+Math.hypot(x-960,y-540)*0.9)});
+    S.autoT=ora()+1.2; setTimeout(()=>a.remove(),1400)}
+  a.addEventListener('click',vai);
+  const im=a.querySelector('img.bg'); const parti=()=>setTimeout(vai,4200);
+  if(im.complete) parti(); else {im.onload=parti; im.onerror=vai}
+})();
 </script>
 </body></html>
