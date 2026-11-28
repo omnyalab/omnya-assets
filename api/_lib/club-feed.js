@@ -121,6 +121,12 @@ export async function like(me, id, on) {
   return { likes: Math.max(0, n), liked: on };
 }
 
+/** 28/11: likes added by Nico on his own posts (only posts by the preview email, at most 200 at a time) */
+export async function boostLikes(id, n) {
+  const p = await getPost(id); if (!p || p.email !== PREVIEW_EMAIL || !Number.isInteger(n) || n < 1 || n > 200) return null;
+  return { likes: Number(await kv('HINCRBY', FK.n, `l:${id}`, n)) };
+}
+
 export async function comments(me, id) {
   const p = await getPost(id); if (!p || (p.hidden && !me.nico)) return null;
   const rows = (await kv('LRANGE', FK.cmts(id), 0, 199)) || [];

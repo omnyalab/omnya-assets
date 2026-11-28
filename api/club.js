@@ -37,7 +37,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { askBuddy } from './_lib/club-ask.js';
 import { unsafeImage } from './_lib/club-mod.js';
-import { publicProfile, feedMember, feed, addPost, like, comments, addComment, share, setHidden, photo, noteMessage, hideOk, setRemind, notifyCourse, LINK, MAX_IMG } from './_lib/club-feed.js';
+import { publicProfile, feedMember, feed, addPost, like, comments, addComment, share, setHidden, boostLikes, photo, noteMessage, hideOk, setRemind, notifyCourse, LINK, MAX_IMG } from './_lib/club-feed.js';
 import { markMailed } from './_lib/drip.js';
 
 const SITE = 'https://www.omnyalab.com';
@@ -125,7 +125,7 @@ export async function POST(req) {
   if (a === 'code') return loginCode(req);
   if (a === 'signin') return signIn(req);
   if (a === 'build') return sendBuild(req);
-  if (['post', 'like', 'comment', 'share', 'msg', 'hide', 'remind'].includes(a)) return feedPost(req, a);
+  if (['post', 'like', 'comment', 'share', 'msg', 'hide', 'remind', 'boost'].includes(a)) return feedPost(req, a);
   if (a === 'progress' || a === 'profile') return mePost(req, a);
   if (a === 'ask') return askPost(req);
   if (a === 'notify') {
@@ -397,6 +397,8 @@ async function feedPost(req, a) {
   const me = await who(b.m);
   if (me && me.paused) return pausedFail();
   if (a === 'hide' && (admin(req) || me?.nico)) { const r = await setHidden(String(b.id || ''), b.hidden !== false); return r ? json(r) : fail(404, 'not_found', 'not found'); }
+  // 28/11 (Nico: «gonfiali un po i like … mi prendo la responsabilità»): Nico adds likes to HIS OWN posts only, from his preview link
+  if (a === 'boost') { if (!me?.nico) return fail(404, 'not_found', 'not found'); const r = await boostLikes(String(b.id || ''), Number(b.n) || 0); return r ? json(r) : fail(404, 'not_found', 'not found'); }
   if (!me) return fail(403, 'bad_link', 'Open the club from your own link.');
   const lim = { post: [10, 3600], like: [200, 600], comment: [40, 600], share: [60, 600], msg: [5, 3600], hide: [20, 600], remind: [20, 600] }[a];
   if (await limited(req, a, lim[0], lim[1])) return tooMany();

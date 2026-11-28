@@ -160,6 +160,18 @@ const SVG = Object.fromEntries(BADGES.map(([k]) => [k, badgeB2(k)]));
   .bpop { position: fixed; z-index: 70; right: calc(max(16px, env(safe-area-inset-right, 0px)) + 72px); bottom: calc(110px + env(safe-area-inset-bottom, 0px)); width: max-content; max-width: min(280px, calc(100vw - 110px));
     border-radius: 20px 20px 6px 20px; background: #fff; color: #0b1534; box-shadow: 0 16px 40px rgba(0,0,0,.45); transform-origin: 100% 100%; transform: scale(.85) translateY(8px); opacity: 0; transition: transform .35s cubic-bezier(.2,.9,.3,1.2), opacity .25s }
   .bpop.on { transform: none; opacity: 1 }
+  /* 28/11 (Nico: «il buddy mettilo su tutte le pagine che ti insegna cosa fare»): the first time on a screen, Buddy shows you around */
+  .btour { position: fixed; inset: 0; z-index: 90; pointer-events: auto }
+  .btour .bt-hole { position: fixed; border-radius: 18px; box-shadow: 0 0 0 200vmax rgba(3,8,24,.72), 0 0 0 3px #5aa8ff, 0 0 30px 6px rgba(90,168,255,.45); transition: top .35s cubic-bezier(.2,.8,.2,1), left .35s cubic-bezier(.2,.8,.2,1), width .35s cubic-bezier(.2,.8,.2,1), height .35s cubic-bezier(.2,.8,.2,1); pointer-events: none }
+  .btour .bt-card { position: fixed; left: max(16px, env(safe-area-inset-left, 0px)); right: max(16px, env(safe-area-inset-right, 0px)); margin: 0 auto; max-width: 380px; display: grid; grid-template-columns: 44px 1fr; gap: 6px 12px; padding: 16px; border-radius: 22px; background: #fff; color: #0b1534; box-shadow: 0 18px 50px rgba(0,0,0,.5); transition: top .35s cubic-bezier(.2,.8,.2,1), opacity .25s }
+  .btour .bt-card img { width: 44px; height: 44px; grid-row: span 2; filter: drop-shadow(0 3px 8px rgba(60,130,255,.55)) }
+  .btour .bt-n { font: 700 12px/1.2 var(--f-sf); letter-spacing: .08em; text-transform: uppercase; color: #3b6fd8; align-self: end }
+  .btour .bt-t { margin: 0; font: 600 16.5px/1.4 var(--f-sf) }
+  .btour .bt-b { grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: center; margin-top: 8px }
+  .btour .bt-b button { min-height: 44px; padding: 0 18px; border-radius: 999px; border: 0; font: 700 15px/1 var(--f-sf); cursor: pointer }
+  .btour .bt-skip { background: none; color: #6b7387; padding-left: 4px !important }
+  .btour .bt-next { background: #0b1534; color: #fff }
+  @media (prefers-reduced-motion: reduce) { .btour .bt-hole, .btour .bt-card { transition: none } }
   .bpq { display: block; width: 100%; padding: 14px 44px 14px 16px; border: 0; background: none; color: inherit; text-align: left; font: 600 15.5px/1.35 var(--f-sf); cursor: pointer }
   .bpx { position: absolute; top: 0; right: 0; width: 44px; height: 44px; border: 0; background: none; color: #6b7387; display: grid; place-items: center; cursor: pointer } .bpx .ic { width: 16px; height: 16px }
   .bscrim { position: fixed; inset: 0; z-index: 79; background: rgba(3,8,24,.55); opacity: 0; transition: opacity .3s }
@@ -879,6 +891,74 @@ const P = {
     me: [() => 'Need a hand with your profile or the app?', ['How do I put the club on my phone?', 'How do I change my background?']],
     gifts: [() => 'Want to know which gift to open first?', ['Which gift should I start with?']],
   }
+  /* 28/11: what Buddy shows the first time you open each screen (one device, once per screen; «Show me this page» plays it again) */
+  const TOUR = {
+    home: [['[data-v="home"] .cherow', 'Start here. One tap and you are back where you left off.'],
+      ['[data-v="home"] .hstreak', 'Watch a bit every week and a fire lights up. Keep the chain going.'],
+      ['[data-v="home"] .lvl', 'Every badge you earn lands here. Tap one to see how you get it.'],
+      ['[data-bfab]', "Stuck on anything? Tap me. I know every step of the course."]],
+    course: [['[data-player]', 'Watch the step here. The next one opens when you reach 90% of this one.'],
+      ['#course-list [data-clist]', 'All the steps of the course. A lock just means you are not there yet.'],
+      ['[data-v="course"] .certw', 'Finish all 11 and your certificate shows up here, ready for LinkedIn.']],
+    vault: [['[data-vx] .vx', 'Every build of the club. Swipe, tap one and you get all its files.'],
+      ['#guides', 'The full guides. Download them, they stay yours.']],
+    feed: [['[data-v="feed"] [data-compose]', 'Built something? Post it here: the link of your build and a photo.'],
+      ['[data-v="feed"] [data-post] [data-like]', 'Like a build you love with the heart.'],
+      ['[data-v="feed"] [data-post] button[data-cmt]', 'Ask the builder how they did it. They answer right here.'],
+      ['[data-v="feed"] [data-post] [data-uprof]', 'Tap a name to open their profile.']],
+    me: [['[data-v="me"] [data-editp]', 'Your photo, your background, your bio. Make it yours.'],
+      ['[data-v="me"] .medal2', 'Your badges. Earn one and you can show it on your photo from Edit profile.'],
+      ['[data-v="me"] .hstreak', 'Your weeks. Everyone who opens your profile sees your fire.']],
+    gifts: [['[data-v="gifts"] .glass', 'Your founder gifts. Open them, they are yours to keep.']],
+    user: [['[data-userv] [data-bdk]', 'Tap a badge to see how they earned it.']],
+  }
+  const tourSeen = k => { try { return localStorage.getItem('t3f-tour-' + k) === '1' } catch (e) { return true } }
+  const vis = el => { if (!el) return false; const r = el.getBoundingClientRect(); return r.width > 0 && r.height > 0 && getComputedStyle(el).visibility !== 'hidden' }
+  let TT = 0
+  function tourMaybe(k, force) {
+    if (!budOn() || !TOUR[k] || (!force && tourSeen(k)) || document.querySelector('.btour')) return false
+    clearTimeout(TT)
+    TT = setTimeout(() => {
+      if (app.dataset.screen !== k || document.querySelector('.btour, [data-opn], .a2hs, [data-sheet]:not([hidden]), [data-bpan]:not([hidden])')) { if (!force) TT = setTimeout(() => tourMaybe(k), 1500); return }
+      const steps = TOUR[k].map(([q, t]) => [[...document.querySelectorAll(q)].find(vis), t]).filter(x => x[0])
+      if (!steps.length) return
+      try { localStorage.setItem('t3f-tour-' + k, '1'); localStorage.setItem('t3f-bq-' + k, new Date().toDateString()) } catch (e) {}
+      hidePop(); runTour(steps)
+    }, force ? 350 : 1100)
+    return true
+  }
+  function runTour(steps) {
+    const w = document.createElement('div'); w.className = 'btour'; w.setAttribute('role', 'dialog'); w.setAttribute('aria-modal', 'true'); w.setAttribute('aria-label', 'Buddy shows you around')
+    w.innerHTML = `<span class="bt-hole"></span><div class="bt-card"><img src="/club/knot-96.webp" alt=""><span class="bt-n"></span><p class="bt-t" aria-live="polite"></p><div class="bt-b"><button type="button" class="bt-skip">Skip</button><button type="button" class="bt-next"></button></div></div>`
+    document.body.appendChild(w)
+    const hole = $('.bt-hole', w), card = $('.bt-card', w)
+    let i = -1, el = null
+    const place = () => {
+      if (!el) return
+      const r = el.getBoundingClientRect(), pad = 8, vh = innerHeight
+      const top = Math.max(8, r.top - pad), h = Math.min(r.height + pad * 2, vh - top - 8)
+      Object.assign(hole.style, { top: top + 'px', left: Math.max(6, r.left - pad) + 'px', width: Math.min(r.width + pad * 2, innerWidth - 12) + 'px', height: h + 'px' })
+      const ch = card.offsetHeight || 150, below = top + h + 14
+      card.style.top = (below + ch < vh - 16 ? below : Math.max(16, top - ch - 14)) + 'px'
+    }
+    const end = () => { removeEventListener('resize', place); (innerWidth < 900 ? app : window).removeEventListener('scroll', place); w.remove() }
+    const go = () => {
+      i++; if (i >= steps.length) { end(); return }
+      el = steps[i][0]
+      $('.bt-n', w).textContent = steps.length > 1 ? `Buddy · ${i + 1} of ${steps.length}` : 'Buddy'
+      $('.bt-t', w).textContent = steps[i][1]
+      $('.bt-next', w).textContent = i === steps.length - 1 ? 'Got it' : 'Next'
+      $('.bt-skip', w).hidden = i === steps.length - 1
+      if (!el.matches('[data-bfab]')) el.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })
+      place(); setTimeout(place, 420)
+      $('.bt-next', w).focus({ preventScroll: true })
+    }
+    $('.bt-next', w).addEventListener('click', go); $('.bt-skip', w).addEventListener('click', end)
+    w.addEventListener('click', e => { if (e.target === w) go() })
+    w.addEventListener('keydown', e => { if (e.key === 'Escape') end() })
+    addEventListener('resize', place); (innerWidth < 900 ? app : window).addEventListener('scroll', place, { passive: true })
+    go()
+  }
   let BH = [], bbusy = false, btimer = 0
   const budOn = () => !!$('[data-bfab]')
   function buddyInit() {
@@ -894,7 +974,7 @@ const P = {
       </section>`)
     const fab = $('[data-bfab]'), pan = $('[data-bpan]'), scrim = $('[data-bscrim]'), pop = $('[data-bpop]'), f = $('[data-bform]'), log = $('[data-blog]')
     const add = (cls, text) => { const p = document.createElement('p'); p.className = cls; p.textContent = text; log.appendChild(p); log.scrollTop = log.scrollHeight; return p }
-    const chips = () => { const k = app.dataset.screen || 'home', q = (BUD[k] || BUD.home)[1]; $('[data-bsug]').innerHTML = q.map(x => `<button type="button" data-bq>${esc(x)}</button>`).join('') }
+    const chips = () => { const k = app.dataset.screen || 'home', q = (BUD[k] || BUD.home)[1]; $('[data-bsug]').innerHTML = (TOUR[k] ? `<button type="button" data-btour>Show me this page</button>` : '') + q.map(x => `<button type="button" data-bq>${esc(x)}</button>`).join('') }
     const open = opener => {
       hidePop(); if (!pan.hidden) return
       if (!log.children.length || opener) add('bb', opener || (BUD[app.dataset.screen] || BUD.home)[0](CTX.first))
@@ -918,10 +998,10 @@ const P = {
     $('[data-bclose]').addEventListener('click', close); scrim.addEventListener('click', close)
     addEventListener('keydown', e => { if (e.key === 'Escape' && !pan.hidden) close() })
     f.addEventListener('submit', e => { e.preventDefault(); ask(f.q.value) })
-    pan.addEventListener('click', e => { const b = e.target.closest('[data-bq]'); if (b) ask(b.textContent) })
+    pan.addEventListener('click', e => { if (e.target.closest('[data-btour]')) { close(); setTimeout(() => tourMaybe(app.dataset.screen || 'home', true), 320); return } const b = e.target.closest('[data-bq]'); if (b) ask(b.textContent) })
     $('[data-bpq]').addEventListener('click', () => open($('[data-bpq]').textContent))
     $('[data-bpx]').addEventListener('click', hidePop)
-    buddyNudge(app.dataset.screen || 'home')
+    if (!tourMaybe(app.dataset.screen || 'home')) buddyNudge(app.dataset.screen || 'home')
   }
   function hidePop() { const p = $('[data-bpop]'); if (p) { p.classList.remove('on'); setTimeout(() => { p.hidden = true }, 250) } clearTimeout(btimer) }
   /* once a day per screen, after a few seconds there, Buddy asks the question of that screen; it goes away by itself */
@@ -1508,7 +1588,7 @@ const P = {
     if (k === 'guides' || k === 'skills') { target = k; k = 'vault' }
     if (k === 'user' && !($('[data-userv]') || {}).innerHTML) k = 'feed'
     if (!SCREENS.includes(k) || !$(`[data-v="${k}"]`)) k = 'home'
-    app.dataset.screen = k; if (budOn()) buddyNudge(k)
+    app.dataset.screen = k; if (budOn() && !tourMaybe(k)) buddyNudge(k)
     $$('.links [data-go], .tabin [data-go]').forEach(a => { if (a.dataset.go === k) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current') })
     const bg = $('[data-mbg]'); if (bg && BG[k] && !bg.src.endsWith(BG[k])) bg.src = BG[k]
     if (push !== false && location.hash !== '#' + k) try { history.pushState(null, '', '#' + k) } catch (e) {}
