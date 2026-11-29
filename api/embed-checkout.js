@@ -25,7 +25,8 @@ const P = {
   'full-3d': { items: ['price_1UZTNRATIF7pxfqfL1MLpQtJ'], back: 'full-3d' }, // 28EcN4dp34g0bO6fCR8so0A · 5,99 (13/11)
   'full-city': { items: ['price_1UZTeWATIF7pxfqfeOIS3Qit'], back: 'full-city' }, // bJecN4gBfcMwf0icqF8so0B · 5,99 (13/11)
   'full-stadium': { items: ['price_1Uc7IMATIF7pxfqfXY17WvAy'], back: 'full-stadium', save: true }, // https://buy.stripe.com/28EaEW3Ot7scdWeeyN8so0M · 5,99 (15/11)
-  everything: { items: ['price_1UZlPGATIF7pxfqf9vf0kJhG'], back: 'everything' }, // 5kQcN4bgVbIs6tMeyN8so0C · 59
+  // 29/11 (Nico: «tutti i pack a 69»): Everything is the Christmas offer «Christmas · Everything we teach» €69 (was price_1UZlPGATIF7pxfqf9vf0kJhG, 5kQcN4bgVbIs6tMeyN8so0C · 59)
+  everything: { items: ['price_1UhBkTATIF7pxfqfGSKIrNIk'], back: 'everything' }, // 28EaEWdp38wg8BU3U98so1k · 69
   // 16/11 (Nico): the Full Stadium Blueprint + the Stadium Builder skill, €9.99 (prod_VdaamfuFvksbaw), back to the stadium thanks page
   'skill-stadium': { items: ['price_1UcJOtATIF7pxfqfVgfJrHi2'], back: 'full-stadium', save: true },
   // 18/11 (Nico): the stadium in the Build format: Stadium Builder skill + Full at €14.99 (8x2fZg84J13O2dw3U98so11), from Monday

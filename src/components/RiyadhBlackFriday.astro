@@ -1,13 +1,13 @@
 ---
 // 17/11 (Nico): on the Riyadh thanks page, after the download, the same yellow Black Friday card that was on the
-// Riyadh watch page (copied as it was: pill, fanned covers, Get everything, €260 struck, €59, -77%, the real countdown
-// to Friday 27 November 23:59 Rome, the yellow button). The button opens the "Everything we teach" Stripe link (€59).
+// Riyadh watch page (copied as it was: pill, fanned covers, Get everything, €260 struck, €69, -73%, the real countdown
+// to Friday 27 November 23:59 Rome, the yellow button). The button opens the "Everything we teach" Stripe link (€69).
 // After the end the card hides itself, and the Everything upgrade card of the page (€53, components/FunnelUpgrade) comes
 // back: while the card runs it is hidden (html.ry-bf), so the page never shows two prices for the same pack.
 // 18/11: the Build thanks page uses it too (name="Build", the Build book in the fan).
 // 19/11 (Nico): on the plane thanks page Playbook 02 "How to go viral" is the book in the middle; `side` is the last book of the fan
 // 19/11 (Nico): the plane thanks page has its own bridge (h, p): don't miss it, and what they just paid comes off
-const { name = 'Riyadh', book = '/learn/ry_book_tight.webp', side = '/learn/pk_pb02.webp', h = 'One more thing before you go', p = 'Right now there’s a Black Friday offer on everything we teach', offer } = Astro.props as { name?: string; book?: string; side?: string; h?: string; p?: string; offer?: { books: string[]; title: string; inc: string; was: number; link: string; label: string; credit: Record<string, [number, string, string]> } };
+const { name = 'Riyadh', book = '/learn/ry_book_tight.webp', side = '/learn/pk_pb02.webp', h = 'One more thing before you go', p = 'Right now there’s a Christmas offer on everything we teach', offer } = Astro.props as { name?: string; book?: string; side?: string; h?: string; p?: string; offer?: { books: string[]; title: string; inc: string; was: number; link: string; label: string; credit: Record<string, [number, string, string]> } };
 // 22/11 (Nico, 3D AI Mastery): `offer` turns the card into another Black Friday pack (its books, title, line, struck price, Stripe
 // link, button and what each payment just made comes off, {cents: [price, link, line]}). Without it the card is Everything as before.
 // 22/11 (Nico: «occhio che qua esce doppio»): the five books of the fan never repeat. `book` is always the one in the middle;
@@ -28,7 +28,7 @@ const was = offer ? offer.was : 260;
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700;800;900&family=Inter:wght@500;600;700;800&display=swap" rel="stylesheet">
 <section class="rybf" data-rybf data-was={was} data-label={offer ? offer.label : undefined} data-credit={offer ? JSON.stringify(offer.credit) : undefined} hidden>
 <div class="bfw"><div class="bridge"><h3>{h}</h3><p>{p}</p><span class="ar">↓</span></div>
-      <div class="bfc bft" data-bft><span class="rib"><i></i>BLACK FRIDAY OFFER</span><span class={offer ? 'fan fan--front' : 'fan'}>{books.map((src) => <img src={src} alt="" />)}</span><span class="bh">{offer ? offer.title : 'Get everything'}</span><span class="inc">{offer ? offer.inc : `Every Full guide, ${name} too, the 3 playbooks, the skills and every new guide`}</span><span class="pz"><s>€{was}</s><b data-bfp>€59</b><span data-bfo>{offer ? '-' + Math.round((1 - 59 / was) * 100) + '%' : '-77%'}</span></span><span class="pd" data-bfpaid hidden></span><div class="bcd"><small>Black Friday ends in</small><div class="bx"><span><b data-bd>11</b><i>DAYS</i></span><span><b data-bh>00</b><i>HRS</i></span><span><b data-bm>00</b><i>MIN</i></span><span class="sc"><b data-bs>00</b><i>SEC</i></span></div></div><a class="go" href={offer ? offer.link : 'https://buy.stripe.com/5kQcN4bgVbIs6tMeyN8so0C'} data-bfgo>{offer ? offer.label : 'Get everything'} · €59 →</a></div></div>
+      <div class="bfc bft" data-bft><span class="snow"></span><span class="fall"></span><span class="rib"><i></i>CHRISTMAS OFFER</span><span class={offer ? 'fan fan--front' : 'fan'}>{books.map((src) => <img src={src} alt="" />)}</span><span class="bh">{offer ? offer.title : 'Get everything'}</span><span class="inc">{offer ? offer.inc : `Every Full guide, ${name} too, the 3 playbooks, the skills and every new guide`}</span><span class="pz"><s>€{was}</s><b data-bfp>€69</b><span data-bfo>{offer ? '-' + Math.round((1 - 59 / was) * 100) + '%' : '-73%'}</span></span><span class="pd" data-bfpaid hidden></span><div class="bcd"><small>Christmas offer ends in</small><div class="bx"><span><b data-bd>11</b><i>DAYS</i></span><span><b data-bh>00</b><i>HRS</i></span><span><b data-bm>00</b><i>MIN</i></span><span class="sc"><b data-bs>00</b><i>SEC</i></span></div></div><a class="go" href={offer ? offer.link : 'https://buy.stripe.com/28EaEWdp38wg8BU3U98so1k'} data-bfgo>{offer ? offer.label : 'Get everything'} · €69 →</a></div></div>
 </section>
 <style is:global>
 .rybf{padding:8px 16px 40px;text-align:center;color:#fff;font-family:Inter,-apple-system,sans-serif}
@@ -79,9 +79,22 @@ html.ry-bf [data-upgrade]{display:none!important}
 .bfc .fan.fan--front img:nth-child(2){left:98px;width:54px;transform:translateY(-52px);z-index:0}
 .bfc .fan.fan--front img:nth-child(3){left:166px;width:54px;transform:rotate(18deg) translateY(2px);z-index:1}
 .bfc .fan.fan--front img:nth-child(4){left:89px;width:72px;bottom:0;z-index:3;filter:none!important;transform:none;box-shadow:0 0 0 1.5px #ffd60a,0 0 30px #ffd60a99,0 14px 26px #000c!important}
+/* 29/11 (Nico): Christmas €69, the card of the site in December: red velvet and gold, soft snow cap, snow falling, every book bright */
+.rybf .bfc.bft{background:radial-gradient(120% 140% at 15% 0%,#a51a27 0%,#730f19 55%,#4e0a11 100%)!important;border:2px solid #f6d58a!important;box-shadow:0 0 0 5px #f6d58a22,0 30px 60px -28px rgba(80,6,14,.75)!important;padding-top:22px!important}
+.rybf .bfc .snow{position:absolute;z-index:3;left:0;right:0;top:-6px;height:24px;background:#fff;-webkit-mask:url(/xmas/snow-mask.svg) repeat-x 0 0/120px 24px;mask:url(/xmas/snow-mask.svg) repeat-x 0 0/120px 24px;filter:drop-shadow(0 2px 2px rgba(0,0,0,.16));pointer-events:none}
+.rybf .bfc .fall{position:absolute;inset:0;z-index:1;pointer-events:none;background:radial-gradient(1.8px 1.8px at 10% 20%,rgba(255,255,255,.9) 50%,transparent 55%),radial-gradient(1.3px 1.3px at 32% 64%,rgba(255,255,255,.75) 50%,transparent 55%),radial-gradient(2.2px 2.2px at 56% 30%,rgba(255,255,255,.85) 50%,transparent 55%),radial-gradient(1.4px 1.4px at 78% 76%,rgba(255,255,255,.7) 50%,transparent 55%),radial-gradient(1.7px 1.7px at 90% 12%,rgba(255,255,255,.8) 50%,transparent 55%),radial-gradient(1.2px 1.2px at 44% 92%,rgba(255,255,255,.7) 50%,transparent 55%);background-size:220px 160px;animation:xm-fall2 9s linear infinite}
+@keyframes xm-fall2{from{background-position:0 0}to{background-position:30px 160px}}@media (prefers-reduced-motion:reduce){.rybf .bfc .fall{animation:none}}
+.rybf .bfc.bft>*:not(.snow):not(.fall){position:relative;z-index:2}
+.rybf .bfc .rib{background:#f6d58a!important;color:#3b0a0f!important}.rybf .bfc .rib i{background:#a51a27!important;box-shadow:0 0 0 3px #a51a2744!important}
+.rybf .bfc .fan img{filter:none!important}.rybf .bfc .fan img:nth-child(3),.rybf .bfc .fan.fan--front img:nth-child(4){box-shadow:0 0 0 1.5px #f6d58a,0 0 26px #f6d58a88!important}
+.rybf .bfc .inc{color:#ffe3e3!important}.rybf .bfc .pz s{color:#d9a3a6!important}.rybf .bfc .pz b{color:#f6d58a!important;text-shadow:0 0 26px #f6d58a55!important}
+.rybf .bfc .pz span{background:linear-gradient(180deg,#f8de9a,#d9a94a)!important;color:#3b0a0f!important}.rybf .bfc .end,.rybf .bcd small{color:#f6d58a!important}
+.rybf .bcd .bx span{background:#3b050a!important;border-color:#f6d58a55!important}.rybf .bcd .bx .sc b{color:#f6d58a!important}
+.rybf .bfc .go{background:linear-gradient(180deg,#f8de9a,#d9a94a)!important;color:#3b0a0f!important;box-shadow:0 14px 34px -12px #d9a94acc!important}
+.rybf .bridge p,.rybf .bridge .ar{color:#f6d58a!important}
 </style>
 <script is:inline>
-{ const end = Date.parse('2026-11-27T23:59:59+01:00'), box = document.querySelector('[data-rybf]')
+{ const end = Date.parse('2026-12-25T23:59:59+01:00'), box = document.querySelector('[data-rybf]')
   // 20/11: preview only. With ?at=<ISO date> in the URL (the previews of the thanks page, as in components/RiyadhFuture)
   // the card lives at that moment: after 27/11 23:59 Rome it is gone. Without ?at= now() is Date.now(), nothing changes.
   const pv = Date.parse((new URLSearchParams(location.search).get('at') || '').replace(' ', '+')), t0 = Date.now()
@@ -90,14 +103,14 @@ html.ry-bf [data-upgrade]{display:none!important}
     const card = box.querySelector('[data-bft]'), p2 = n => String(n).padStart(2, '0'), q = a => card.querySelector('[data-' + a + ']')
     const bt = () => { const x = Math.max(0, Math.floor((end - now()) / 1000)); if (!x) { box.hidden = true; document.documentElement.classList.remove('ry-bf'); return } q('bd').textContent = Math.floor(x / 86400); q('bh').textContent = p2(Math.floor(x % 86400 / 3600)); q('bm').textContent = p2(Math.floor(x % 3600 / 60)); q('bs').textContent = p2(x % 60) }
     bt(); setInterval(bt, 1000)
-    // 18/11 (Nico): the offer counts what the buyer has just paid. €59 minus the guide (or guide + kit) of this payment,
+    // 18/11 (Nico): the offer counts what the buyer has just paid. €69 minus the guide (or guide + kit) of this payment,
     // read from Stripe through api/files.js (paid = amount_total in cents), never for who already holds the pack.
     // Each price has its own Stripe link on the product "Everything we teach · upgrade" (it delivers the whole pack).
-    // A price without its link keeps the card at €59, so the page never shows a price it cannot charge.
+    // A price without its link keeps the card at €69, so the page never shows a price it cannot charge.
     // 20/11 (Nico): who bought the Plane Builder Skill at €1.99 gets a super discount, Everything at €44 (the €44 upgrade link
     // that already exists), with its own line: it is more than "what you paid comes off"
     // 24/11 (Nico: «mettila anche per chi paga 3,99»): the same €44 for who bought the skill at €3.99
-    const CREDIT0 = { 199: [44, 'https://buy.stripe.com/fZu6oGbgVfYIg4meyN8so0X', 'You just got the skill, so for you it’s €44 instead of €59'], 399: [44, 'https://buy.stripe.com/fZu6oGbgVfYIg4meyN8so0X', 'You just got the skill, so for you it’s €44 instead of €59'], 599: [53, 'https://buy.stripe.com/bJedR8acRbIs3hAbmB8so0F'], 999: [49, 'https://buy.stripe.com/8x2eVcckZ5k43hAbmB8so0W'], 1499: [44, 'https://buy.stripe.com/fZu6oGbgVfYIg4meyN8so0X'], 1999: [39, 'https://buy.stripe.com/bJeeVc84J7sccSafCR8so0Y'] }
+    const CREDIT0 = {}   // 29/11 (Nico): Christmas €69 for everyone, no «what you paid comes off» (those links were for the €59 pack)
     const CREDIT = box.dataset.credit ? JSON.parse(box.dataset.credit) : CREDIT0, LABEL = box.dataset.label || 'Get everything', WAS = +box.dataset.was || 260
     window.__bfCredit = cents => { const c = CREDIT[cents]; if (!c || !c[1]) return
       const paid = '€' + (cents / 100).toFixed(2)
@@ -105,6 +118,6 @@ html.ry-bf [data-upgrade]{display:none!important}
       const pd = q('bfpaid'); pd.textContent = c[2] || 'You already paid ' + paid + ', so you only pay the rest'; pd.hidden = false
       const go = q('bfgo'); go.href = c[1]; go.textContent = LABEL + ' · €' + c[0] + ' →' }
     const sid = new URLSearchParams(location.search).get('session_id')
-    // 22/11: who paid €59 or more on this payment (the 3D AI Mastery bundle, €59) is not offered Everything for €59 again
-    if (sid) fetch('/api/files?session_id=' + encodeURIComponent(sid)).then(r => r.ok ? r.json() : null).then(d => { if (d && !d.pack && d.paid >= 5900) { box.hidden = true; return } if (d && !d.pack && d.paid) window.__bfCredit(d.paid) }).catch(() => {}) } }
+    // 22/11: who paid €69 or more on this payment (the 3D AI Mastery bundle, €69) is not offered Everything for €69 again
+    if (sid) fetch('/api/files?session_id=' + encodeURIComponent(sid)).then(r => r.ok ? r.json() : null).then(d => { if (d && !d.pack && d.paid >= 6900) { box.hidden = true; return } if (d && !d.pack && d.paid) window.__bfCredit(d.paid) }).catch(() => {}) } }
 </script>

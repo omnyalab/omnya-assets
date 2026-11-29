@@ -95,7 +95,7 @@ export const products: { id: ProductId; checkout: string }[] = [
   { id: 'rest-02', checkout: 'https://buy.stripe.com/aFa8wOet7eUE5pIgGV8so0K' },
   { id: 'rest-03', checkout: 'https://buy.stripe.com/4gM4gyacR8wgg4m3U98so0L' },
   // €59 from 9/11 (Nico: "only here"); the €39 link was https://buy.stripe.com/9B68wOgBf13O6tMbmB8so0r
-  { id: 'everything', checkout: 'https://buy.stripe.com/5kQcN4bgVbIs6tMeyN8so0C' },
+  { id: 'everything', checkout: 'https://buy.stripe.com/28EaEWdp38wg8BU3U98so1k' }, // 29/11 (Nico): the Christmas offer €69 (was 5kQcN4bgVbIs6tMeyN8so0C · 59)
   // empty until the switch above is on: /go/everything-upgrade then opens WhatsApp, and no page links to it
   { id: 'everything-upgrade', checkout: everythingUpgrade },
   { id: 'build-upgrade', checkout: 'https://buy.stripe.com/8x23cufxbcMw4lE76l8so09' },
@@ -165,7 +165,7 @@ export const products: { id: ProductId; checkout: string }[] = [
 
 /** Playbook prices from 13/11 (Nico): 02 "How to go viral in days, not years" is the dearest at €97, one by one €215, all three €119
     (before: 01 €79, 02 €49, 03 €39, all three €79). The pack stays €59, worth €238 one by one (4 Full at €5.99 + the three playbooks). */
-export const prices = { 'white-to-real': 79, reel: 97, 'before-it-exists': 39, bundle: 59, everything: 59, 'everything-upgrade': 53 } as const;
+export const prices = { 'white-to-real': 79, reel: 97, 'before-it-exists': 39, bundle: 59, everything: 69, 'everything-upgrade': 53 } as const;
 
 /**
  * After each purchase the checkout returns to /learn/thanks/<product>. That page makes one

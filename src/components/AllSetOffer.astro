@@ -4,18 +4,18 @@
 // email going out ("Sending to…" with a bar, then "Delivered to…" once api/optin said it went); about 5 seconds later
 // it moves up and the Full Towers offer opens under it: the book with the -79% sticker, €5.99 with €29 struck, the
 // table free against Full, one button on one line. The button goes to /the-towers-blueprint/sent as before, where the
-// scene (+€12) and the pack (€59) are chosen; the €53 upgrade comes after, on /learn/thanks/full-towers.
+// scene (+€12) and the pack (€69) are chosen; the €53 upgrade comes after, on /learn/thanks/full-towers.
 // OptIn.astro renders this inside .oil when the page passes `allset`, and its script runs the timing
 // (classes s1, sent, s2/play, s3 on .aso). -79% is exact: 5.99 is 79.3% off 29.
 // 11/11 evening (Nico): the same screen on the Build funnel, green (theme c1, #22d35e like the rest of Build), with the
-// Full Build book and its own table; the button goes to /the-build-blueprint/sent (Full €5.99 or the pack €59).
+// Full Build book and its own table; the button goes to /the-build-blueprint/sent (Full €5.99 or the pack €69).
 // 11/11 night (Nico, board "Towers inviato", A1 + P1): the free blueprint goes into an envelope that closes and flies off
 // ("Sending your FREE blueprint…", about 4 s), then a big green check, "You're all set, <name>" and the green receipt
 // "Your FREE blueprint arrived · Delivered to <email>" (3 s); then the title closes, the receipt stays on top, the line
 // "Now get every prompt, word for word ↓" and the offer come in, and "No thanks, I'm good with the free one" is in sight.
 // 11/11 late (Nico, board "Offerta unita", O3): no prices page in between any more. Under the price the button for
 // the Full goes straight to Stripe (/go/full-…), then "or go bigger, only here" with two boxes, + the 3D scene (€17.99,
-// Towers only: the Full + "The Towers Scene File" in one Stripe link) and Everything we teach (€59, with the yellow pill
+// Towers only: the Full + "The Towers Scene File" in one Stripe link) and Everything we teach (€69, with the yellow pill
 // "This guide is inside"); the table free against Full is gone. Also on /the-tower-blueprint (kind "tower").
 interface Props {
   next: string; // the old /sent page (no longer linked from here, kept for the pages that pass it)
@@ -105,7 +105,7 @@ const ck = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.2 12.4l3.9 3
                 {K.scene && (
                   <a class="po-tile" data-astro-reload href={K.scene}><img class="po-tile__im" src="/learn/tt_scene_preview.webp" alt="The Towers Scene File open in the browser" width="800" height="450" /><b>+ The 3D scene</b><small>the Full + the scene file</small><strong>€17.99</strong></a>
                 )}
-                <a class="po-tile po-tile--all" data-astro-reload href="/go/everything"><span class="po-in">★ This guide is inside</span><span class="po-cv"><img src="/learn/pk_pb01.webp" alt="" /><img src="/learn/pk_pb02.webp" alt="" /><img src="/learn/pk_pb03.webp" alt="" /></span><b>Everything we teach</b><small>4 Full guides + 3 playbooks</small><strong>€59 <s>€238</s></strong></a>
+                <a class="po-tile po-tile--all" data-astro-reload href="/go/everything"><span class="po-in">★ This guide is inside</span><span class="po-cv"><img src="/learn/pk_pb01.webp" alt="" /><img src="/learn/pk_pb02.webp" alt="" /><img src="/learn/pk_pb03.webp" alt="" /></span><b>Everything we teach</b><small>4 Full guides + 3 playbooks</small><strong>€69 <s>€238</s></strong></a>
               </div>
             </div>
           </div>
