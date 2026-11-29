@@ -56,7 +56,10 @@ export type ProductId = 'white-to-real' | 'reel' | 'before-it-exists' | 'bundle'
   | 'full-villa'
   // the free and the paid Rome PDFs, on /the-rome-blueprint (25/11, word ROME on Instant DM)
   | 'free-rome'
-  | 'full-rome';
+  | 'full-rome'
+  // the free and the paid Burj Al Waha PDFs, on /the-burj-al-waha-blueprint (29/11, word TOWER on Instant DM)
+  | 'free-waha'
+  | 'full-waha';
 
 /**
  * Step 2 (10/11, Nico): after a Full guide (€5.99) the page /learn/thanks/full-* offers "Everything we teach" for the
@@ -149,6 +152,10 @@ export const products: { id: ProductId; checkout: string }[] = [
   // the Full Rome Blueprint at €5.99 (€29 struck), Stripe product "The Full Rome Blueprint", back to /learn/thanks/full-rome (25/11)
   // prod_VhBKK4qnv5zKyC, used on the watch page
   { id: 'full-rome', checkout: 'https://buy.stripe.com/00wbJ070F6o8dWe9et8so1h' },
+  { id: 'free-waha', checkout: '/learn/free/omnya-lab-burj-al-waha-blueprint.pdf' },
+  // the Full Burj Al Waha Blueprint at €5.99 (€29 struck), Stripe product "The Full Burj Al Waha Blueprint", back to /learn/thanks/full-waha (29/11)
+  // prod_VictZGFXGFtU6W, used on the watch page
+  { id: 'full-waha', checkout: 'https://buy.stripe.com/bJebJ070F5k48BUfCR8so1j' },
 ];
 
 // 10/11 (site check 2 and 21): the launch prices are gone from the code. fullTowerDeal, full3dDeal and fullCityDeal (the Full
@@ -191,6 +198,7 @@ export const thanks: Partial<Record<ProductId, { kind: 'pdf' | 'lesson'; oto: Pr
   'full-mastery': { kind: 'pdf', oto: 'community' },
   'full-villa': { kind: 'pdf', oto: 'community' },
   'full-rome': { kind: 'pdf', oto: 'community' },
+  'full-waha': { kind: 'pdf', oto: 'community' },
 };
 
 /** The words used in the reels ("Comment 3D"). Each one has its own page, /learn/<word>, and leads with one playbook. */

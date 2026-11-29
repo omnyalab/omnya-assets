@@ -94,3 +94,17 @@ Instant DM (app.instantdm.com, Chrome di Nico), copiata dall'ultima automazione 
 Follow @omnyalab so you catch the next one 🙌🏻
 - ritardo: 10 sec
 - non_follower: Follow @omnyalab and check your DMs 🏛️ (even in Requests or General) or tap the link in our bio
+
+## Reel Burj Al Waha, parola TOWER (dal 29/11) <!-- funnel:waha -->
+
+Instant DM (app.instantdm.com, Chrome di Nico), copiata dall'ultima automazione buona. Pagina: https://www.omnyalab.com/the-burj-al-waha-blueprint · 29/11, Next Post Automation (manage-post/5) col codice TOWER, copiata dall'ultima e riscritta; follow non richiesto
+
+- dove: Quick Automation → Next post → Send Link & PDF
+- trigger: All comments
+- risposte: Sent 🌴 check your DMs (even in Requests or General) | Your guide is in your DMs 🌴 (even in Requests or General) | Just sent it 🌴 look in your DMs (even in Requests or General)
+- benvenuto: Hey 🙌🏻 your free Burj Al Waha Guide is ready, tap below and I'll send it right away!
+- bottone: Send me the guide
+- messaggio: Here's your free Burj Al Waha Guide 🌴 https://www.omnyalab.com/waha
+Follow @omnyalab so you catch the next one 🙌🏻
+- ritardo: 10 sec
+- non_follower: Follow @omnyalab and check your DMs 🌴 (even in Requests or General) or tap the link in our bio

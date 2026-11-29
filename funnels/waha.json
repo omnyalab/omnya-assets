@@ -1,0 +1,130 @@
+{
+  "_nota": "Il funnel BURJ AL WAHA (29/11, reel del 3D interattivo «Burj Al Waha · Choose your floor», Dubai Hills, The Sky Diwan; parola TOWER, link omnyalab.com/waha perché /tower è già il 308 del vecchio /the-tower-blueprint). Copiato da Roma (formato Riyadh, solo il Full a 5,99 per sempre, niente kit, pack true). Nico 29/11: niente più Black Friday, OFFERTA DI NATALE 69 € rossa con la neve (Stripe «Christmas · Everything we teach», dentro anche la Tower Builder skill). Colori (Nico 29/11): nero + GIALLO SABBIA DORATO #e6c27a, scritte nere sul giallo, guida gratis verde (scripts/waha-post.py).",
+  "id": "waha",
+  "slug": "the-burj-al-waha-blueprint",
+  "format": "riyadh",
+  "date": "29/11",
+  "from": {
+    "watch": "build",
+    "optin": "stadium"
+  },
+  "name": "Burj Al Waha",
+  "word": "TOWER",
+  "prefix": "wa",
+  "theme": "wa",
+  "what": "the choose your floor reel of Burj Al Waha in Dubai Hills, where you pick your floor on the tower and walk into The Sky Diwan",
+  "links": {
+    "/waha": false
+  },
+  "pack": true,
+  "optin": {
+    "title": "How to build a tower where buyers pick their floor",
+    "description": "Steal our TOWER method: the free blueprint in five steps, and the Full Burj Al Waha Blueprint with every prompt, the 3D tower and the page where buyers pick their floor.",
+    "word": "Tower",
+    "proof": "Steal it before your competitors do",
+    "noMail": true,
+    "og": "/og/waha.jpg",
+    "og_alt": "The Burj Al Waha Blueprint, the free guide: how to build a tower where buyers pick their floor",
+    "css": "/* 29/11: black text on the sand gold button */\n.oi--wa .x3-btn{color:#111!important}\n.oi--wa .x3-btn *{color:#111!important}"
+  },
+  "free": {
+    "name": "The Burj Al Waha Blueprint",
+    "pdf": "omnya-lab-burj-al-waha-blueprint.pdf"
+  },
+  "full": {
+    "title": "How to build a tower where buyers pick their floor",
+    "pdf": "full-burj-al-waha-blueprint.pdf"
+  },
+  "watch": {
+    "title": "Step 2: see how we built this <u class=\"hb2\">Dubai tower</u> with Claude",
+    "vsl": "vsl_riyadh.mp4?v=1",
+    "vsl_poster": "/learn/watch/vsl_poster_riyadh.jpg",
+    "hook": "<b class=\"hb\">Stop selling renders</b>clients pay for this now",
+    "reel": "r_waha.mp4",
+    "reel_poster": "p_waha.jpg",
+    "reel_label": "Our reel",
+    "join": "the same choose your floor page",
+    "book_alt": "The Full Burj Al Waha Blueprint",
+    "full_list": [
+      "The tower in 3D, measured floor by floor",
+      "Hover a floor, it lights up, tap Enter",
+      "Every photo prompt, from the tower to the rooms",
+      "The clip prompts that walk you inside The Sky Diwan",
+      "The page that lets buyers pick their floor",
+      "Who to sell it to, and how to pitch it"
+    ],
+    "launch_end": "2026-11-28T23:59:59+01:00",
+    "day2": "Sunday",
+    "about": "29/11: VSL generale (vsl_riyadh) finché non c'è il video di Nico per la torre; reel card = primi 10 s della registrazione L13 del 3D"
+  },
+  "kit": null,
+  "products": {
+    "full": {
+      "pid": "full-waha",
+      "stripe_name": "The Full Burj Al Waha Blueprint",
+      "eur": "5.99",
+      "prod": "prod_VictZGFXGFtU6W",
+      "price": "price_1UhBdOATIF7pxfqfRqBnCr1h",
+      "link": "https://buy.stripe.com/bJebJ070F5k48BUfCR8so1j"
+    }
+  },
+  "thanks": {
+    "bf": {
+      "name": "Burj Al Waha and the Tower Builder skill",
+      "book": "/learn/pk_pb02.webp",
+      "side": "/learn/wa_book_tight.webp",
+      "h": "Right now, don’t miss this one",
+      "p": "Our Christmas offer comes once a year, and what you just paid comes off the price"
+    },
+    "future": "towers like this",
+    "_nota": "29/11 Nico: card di Natale 69 rossa con la neve (src/components/WahaChristmas.astro), Tower Builder skill dentro"
+  },
+  "colors": {
+    "name": "waha sand gold",
+    "_nota": "29/11 Nico: «giallo sabbia dorato… lusso», scritte nere sul giallo; la guida gratis VERDE",
+    "watch": {
+      "bright": [
+        0.111,
+        1.0,
+        0.04
+      ],
+      "dark": [
+        0.111,
+        1.0
+      ],
+      "map": {
+        "#22d35e": "#e6c27a",
+        "#d4ff5a": "#f6e6c0",
+        "#141a16": "#17130a",
+        "#0d120f": "#0b0905"
+      }
+    },
+    "free_card": "green",
+    "optin": {
+      "main": "#e6c27a",
+      "deep": "#c9a24f",
+      "light": "#f6e6c0",
+      "mid": "#edd39c",
+      "dh": 40,
+      "ds": 1.0,
+      "bg": "#0b0905"
+    },
+    "thanks": {
+      "hue": 0.111,
+      "main": "#e6c27a",
+      "name": "waha sand gold"
+    }
+  },
+  "dm": {
+    "note": "29/11, Next Post Automation (manage-post/5) col codice TOWER, copiata dall'ultima e riscritta; follow non richiesto",
+    "dove": "Quick Automation → Next post → Send Link & PDF",
+    "trigger": "All comments",
+    "risposte": "Sent 🌴 check your DMs (even in Requests or General) | Your guide is in your DMs 🌴 (even in Requests or General) | Just sent it 🌴 look in your DMs (even in Requests or General)",
+    "benvenuto": "Hey 🙌🏻 your free Burj Al Waha Guide is ready, tap below and I'll send it right away!",
+    "bottone": "Send me the guide",
+    "messaggio": "Here's your free Burj Al Waha Guide 🌴 https://www.omnyalab.com/waha\nFollow @omnyalab so you catch the next one 🙌🏻",
+    "ritardo": "10 sec",
+    "non_follower": "Follow @omnyalab and check your DMs 🌴 (even in Requests or General) or tap the link in our bio"
+  },
+  "post_script": "scripts/waha-post.py"
+}

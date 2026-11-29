@@ -61,6 +61,8 @@ const FULL_MASTERY = pdf('3D AI Mastery, how to build any 3D with Claude', '3d-a
 const FULL_VILLA = pdf('How to build a villa you pick on the map', 'full-dubai-villa-blueprint.pdf');
 // 25/11: how to build ancient Rome in one shot (Rome reels, word ROME)
 const FULL_ROME = pdf('How to build ancient Rome in one shot', 'full-rome-blueprint.pdf');
+// 29/11: how to build a tower where buyers pick their floor (Burj Al Waha reels, word TOWER)
+const FULL_WAHA = pdf('How to build a tower where buyers pick their floor', 'full-burj-al-waha-blueprint.pdf');
 // 10/11 (Nico): "The Towers Scene File" (€12), the one file that is not a PDF. It is sold in the same Stripe cart as the
 // Full Towers Blueprint (a recommended product of that payment link): the base three.js scene of the three towers as a
 // zip that opens in the browser, with the panel for views, light, height, fog and video recording. It is the base 3D
@@ -135,7 +137,7 @@ const ROME_SKILL = {
   note: `is a skill for Claude: ${ON_CLAUDE_AI}, or unzip it into ~/.claude/skills for Claude Code, then ask "build me ancient Rome like the Colosseum reel". The README inside has every step.`,
 };
 
-const EVERY = [WHITE_TO_REAL, REEL, BEFORE_IT_EXISTS, PROMPTS, CHECKLIST, FULL_TOWER, FULL_3D, FULL_CITY, FULL_BUILD, FULL_TOWERS, FULL_STADIUM, FULL_MIAMI, FULL_RIYADH, FULL_PLANE, FULL_MASTERY, FULL_VILLA, FULL_ROME, SCENE, SKILL, MIAMI_SKILL, HOUSE_SKILL, RIYADH_KIT, PLANE_KIT, PLANE_SKILL, TOWER_SKILL, VILLA_SKILL, ROME_SKILL];
+const EVERY = [WHITE_TO_REAL, REEL, BEFORE_IT_EXISTS, PROMPTS, CHECKLIST, FULL_TOWER, FULL_3D, FULL_CITY, FULL_BUILD, FULL_TOWERS, FULL_STADIUM, FULL_MIAMI, FULL_RIYADH, FULL_PLANE, FULL_MASTERY, FULL_VILLA, FULL_ROME, FULL_WAHA, SCENE, SKILL, MIAMI_SKILL, HOUSE_SKILL, RIYADH_KIT, PLANE_KIT, PLANE_SKILL, TOWER_SKILL, VILLA_SKILL, ROME_SKILL];
 
 /** 25/11: what the members of THE 3D FUTURE find inside (/the-3d-future/inside): the course skill, the six builds of the
     Vault with their files (the same order and photos as the club page, src/components/club/data.ts DROPS) and every Full guide */
@@ -174,7 +176,8 @@ export const allFiles = () => EVERY.flatMap((f) => [{ name: f.name, file: f.file
 // 25/11: the Dubai Villa joined the pack (the Black Friday card says "Dubai Villa too"): its Full guide and the Dubai Villa
 // Builder skill, which is only here (Nico: «la skill sta solo nel 59»)
 // 25/11: the Rome joined the pack (the Black Friday card says "Rome too"): its Full guide
-const PACK = [FULL_TOWER, FULL_3D, FULL_BUILD, FULL_TOWERS, FULL_STADIUM, FULL_MIAMI, FULL_CITY, FULL_PLANE, FULL_VILLA, FULL_ROME, WHITE_TO_REAL, REEL, BEFORE_IT_EXISTS, PROMPTS, CHECKLIST, SKILL, MIAMI_SKILL, HOUSE_SKILL, PLANE_SKILL, PLANE_KIT, VILLA_SKILL, ROME_SKILL];
+// 29/11: the Burj Al Waha joined the pack (the Black Friday card says "Burj Al Waha too"): its Full guide
+const PACK = [FULL_TOWER, FULL_3D, FULL_BUILD, FULL_TOWERS, FULL_STADIUM, FULL_MIAMI, FULL_CITY, FULL_PLANE, FULL_VILLA, FULL_ROME, FULL_WAHA, WHITE_TO_REAL, REEL, BEFORE_IT_EXISTS, PROMPTS, CHECKLIST, SKILL, MIAMI_SKILL, HOUSE_SKILL, PLANE_SKILL, PLANE_KIT, VILLA_SKILL, ROME_SKILL];
 /** True for every Stripe product that is the pack, whatever its price: "Everything we teach" (€59),
     "Everything we teach · upgrade" (€53 after a Full guide) and "Everything we teach · thank you price" (€29, sent by hand). */
 export const isPack = (name) => /everything we teach/i.test(String(name || ''));
@@ -184,7 +187,7 @@ export const isPack = (name) => /everything we teach/i.test(String(name || ''));
     alone is not a guide. */
 export const oneFullGuide = (files) => {
   const pdfs = files.filter((f) => !f.kind);
-  return pdfs.length === 1 && [FULL_TOWER, FULL_3D, FULL_CITY, FULL_BUILD, FULL_TOWERS, FULL_STADIUM, FULL_MIAMI, FULL_RIYADH, FULL_PLANE, FULL_MASTERY, FULL_VILLA, FULL_ROME].some((g) => g.file === pdfs[0].en);
+  return pdfs.length === 1 && [FULL_TOWER, FULL_3D, FULL_CITY, FULL_BUILD, FULL_TOWERS, FULL_STADIUM, FULL_MIAMI, FULL_RIYADH, FULL_PLANE, FULL_MASTERY, FULL_VILLA, FULL_ROME, FULL_WAHA].some((g) => g.file === pdfs[0].en);
 };
 
 /** One Stripe product name → the files it should deliver. Checked in order, first match wins. */
@@ -194,6 +197,8 @@ const RULES = [
   // They are written out so the names are in the code; the plain rule under them would catch them too.
   [/everything we teach\s*[·•\-–—:]?\s*upgrade/i, PACK],
   [/everything we teach\s*[·•\-–—:]?\s*thank you price/i, PACK],
+  // 29/11 (Nico): the Christmas offer (€69, Burj Al Waha funnel) is the pack with the Tower Builder skill inside
+  [/christmas\s*[·•\-–—:]?\s*everything we teach/i, [...PACK, TOWER_SKILL]],
   [/everything we teach/i, PACK],
   // 15/11: the Full Stadium Blueprint, before every generic rule (its name has no "tower" or "city", but keep it first)
   // 16/11: "Stadium Builder Skill + The Full Stadium Blueprint" (€9.99) BEFORE the plain stadium rule, which would match it too
@@ -219,6 +224,8 @@ const RULES = [
   [/The\s+Full\s+Dubai\s+Villa\s+Blueprint/i, [FULL_VILLA]],
   // 25/11: "The Full Rome Blueprint" (€5.99 / €9.99), exact Stripe name
   [/The\s+Full\s+Rome\s+Blueprint/i, [FULL_ROME]],
+  // 29/11: "The Full Burj Al Waha Blueprint" (€5.99), exact Stripe name
+  [/The\s+Full\s+Burj\s+Al\s+Waha\s+Blueprint/i, [FULL_WAHA]],
   // 10/11: "The Towers Scene File" BEFORE every rule with "tower" in it. It delivers the zip and nothing else: without
   // this line /tower/ below would send the Full Tower PDF to who bought the scene. "The Full Towers Blueprint" has no
   // "towers scene" in its name, so it still reaches its own rule and its own PDF.

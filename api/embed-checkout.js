@@ -64,6 +64,10 @@ const P = {
   'full-villa-9': { items: ['price_1Ufj3zATIF7pxfqfsyfQJ0OU'], back: 'full-villa' }, // 8x29ASgBfbIs5pI9et8so1g · 9,99
   // 25/11 (Nico, Rome funnel, made by scripts/new-funnel): The Full Rome Blueprint €5.99
   'full-rome': { items: ['price_1UfmyBATIF7pxfqfCQWApr92'], back: 'full-rome' }, // 00wbJ070F6o8dWe9et8so1h · 5,99
+  // 29/11 (Nico, Burj Al Waha funnel): the Christmas offer «Christmas · Everything we teach» €69 (prod_Vid0s45ZyRgFb2), the pack + the Tower Builder skill, until 25/12
+  'christmas-pack': { items: ['price_1UhBkTATIF7pxfqfGSKIrNIk'], back: 'everything', until: Date.parse('2026-12-25T23:59:59+01:00') }, // 28EaEWdp38wg8BU3U98so1k · 69
+  // 29/11 (Nico, Burj Al Waha funnel, made by scripts/new-funnel): The Full Burj Al Waha Blueprint €5.99
+  'full-waha': { items: ['price_1UhBdOATIF7pxfqfRqBnCr1h'], back: 'full-waha' }, // bJebJ070F5k48BUfCR8so1j · 5,99
   // 16/11 (Nico): Black Friday, Everything we teach for €39 until Friday 27 November (prod_Vdaact6ADqm1W3), same delivery as the pack
   'black-friday': { items: ['price_1UcJPLATIF7pxfqf6pLZSXoy'], back: 'everything', until: Date.parse('2026-11-27T23:59:59+01:00') },
 };
