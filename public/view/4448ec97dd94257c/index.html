@@ -1,0 +1,505 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Masaar III · Villa 27</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Inter+Tight:wght@300;400;500;600&display=swap">
+<style>
+/* v15 (30/11, Nico): giro libero fra i loro 360. Ogni stanza ha le sue strade (avanti con le clip, indietro con le stesse clip al contrario).
+   Niente pallini verdi, niente velo fisso: velo nero leggero solo in basso, entra ed esce insieme alle scritte.
+   Varianti per la board: ?ui=A..F (bottoni), ?drag=1..5 (come si spiega il 360), ?pin=1..5 (puntini dall'alto), ?aerial=F1..F6 (foto 1), ?velo=1..3 */
+:root{
+  --title:"SF Pro Display",-apple-system,"Inter Tight","Inter",system-ui,sans-serif;
+  --text:"Inter",-apple-system,system-ui,sans-serif;
+  --bronze:#c9a27c; --bronze2:#e3c6a6; --glass:rgba(14,15,18,.42); --edge:rgba(255,255,255,.2);
+  color-scheme:dark;
+}
+html,body{margin:0;height:100%;background:#000;color:#fff;font-family:var(--text)}
+.full{min-height:100vh;min-height:100dvh;display:grid;place-items:center;align-content:center;gap:14px;padding:0}
+.stage{position:relative;aspect-ratio:16/9;width:min(100vw,177.78vh);width:min(100vw,177.78dvh);overflow:hidden;background:#000;container-type:inline-size;user-select:none;-webkit-user-select:none}
+.rot{display:none;margin:0;color:#9a9890;font:500 14px var(--text);text-align:center}
+@media (orientation:portrait) and (max-width:820px){.rot{display:block}}
+.stage video,.stage img.fermo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.stage video{opacity:0}
+.stage video.vis{opacity:1}
+.ov{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+/* il velo: nero leggero, solo in basso, nessun vetro; la sua opacità segue le scritte */
+.grad{position:absolute;left:0;right:0;bottom:0;height:46%;opacity:0;background:linear-gradient(to top,rgba(0,0,0,var(--v0,.5)) 0%,rgba(0,0,0,calc(var(--v0,.5)*.55)) 28%,rgba(0,0,0,calc(var(--v0,.5)*.18)) 60%,rgba(0,0,0,0) 100%)}
+.velo-1 .grad{--v0:.36}.velo-2 .grad{--v0:.5}.velo-3 .grad{--v0:.66}
+.lb{position:absolute;left:0;top:0;color:#fff;text-shadow:0 .1cqw 1.25cqw rgba(0,0,0,.35);opacity:0;white-space:nowrap}
+.eyebrow{font:500 1.0cqw var(--text);letter-spacing:.34em;text-transform:uppercase;opacity:.86}
+.t1{font:400 4.2cqw var(--title);letter-spacing:-.02em;line-height:1.02;margin-top:.6cqw}
+.t1.m{font-size:3.4cqw}
+.t2{font:400 1.36cqw var(--text);opacity:.88;margin-top:.9cqw}
+.lb .ru{height:.14cqw;width:2.9cqw;background:var(--bronze);margin-top:1.15cqw;border-radius:.1cqw}
+.wait{position:absolute;right:2.2cqw;top:2.2cqw;width:2.2cqw;height:2.2cqw;border-radius:50%;border:.25cqw solid rgba(255,255,255,.25);border-top-color:#fff;animation:gira .8s linear infinite;opacity:0}
+@keyframes gira{to{transform:rotate(360deg)}}
+.tap{position:absolute;inset:0;display:none;place-items:center;background:rgba(0,0,0,.35);pointer-events:auto;cursor:pointer}
+.tap span{font:600 1.6cqw var(--title);color:#fff;background:rgba(14,15,18,.7);padding:1cqw 2.2cqw;border-radius:.8cqw}
+
+/* ---------- le strade (bottoni) ---------- */
+.pills{position:absolute;right:5.5%;bottom:9%;display:flex;gap:.7cqw;opacity:0;align-items:flex-end}
+.pill{all:unset;box-sizing:border-box;cursor:pointer;pointer-events:none;color:#fff;position:relative;-webkit-tap-highlight-color:transparent}
+.pills.on .pill{pointer-events:auto}
+.pill svg{display:block;width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.pill .ic{flex:none}
+.pill b{display:block;font-weight:500}
+.pill small{display:block}
+.pill.press{transform:scale(.96)}
+.pill .ph,.pill .nr{display:none}
+/* A · Vetro: rettangoli di vetro scuro, icona + due righe */
+.ui-A .pill{display:flex;align-items:center;gap:.85cqw;padding:.85cqw 1.35cqw .85cqw .85cqw;border-radius:.75cqw;background:var(--glass);-webkit-backdrop-filter:blur(16px) saturate(140%);backdrop-filter:blur(16px) saturate(140%);
+  box-shadow:inset 0 0 0 1px var(--edge),0 .6cqw 2cqw rgba(0,0,0,.25);transition:background .2s,box-shadow .2s,transform .15s}
+.ui-A .pill .ic{width:2.3cqw;height:2.3cqw;padding:.55cqw;box-sizing:border-box;border-radius:.5cqw;background:rgba(255,255,255,.12)}
+.ui-A .pill b{font:500 1.12cqw var(--title);letter-spacing:-.005em}
+.ui-A .pill small{font:500 .72cqw var(--text);letter-spacing:.14em;text-transform:uppercase;opacity:.62;margin-top:.2cqw}
+.ui-A .pill:hover{background:rgba(255,255,255,.16);box-shadow:inset 0 0 0 1px rgba(255,255,255,.45),0 .6cqw 2cqw rgba(0,0,0,.25);transform:translateY(-.12cqw)}
+.ui-A .pill:hover .ic{background:#fff;color:#111}
+/* B · Editoriale: lista in colonna, numeri, righe sottili */
+.ui-B .pills{flex-direction:column;align-items:stretch;gap:0;min-width:21cqw}
+.ui-B .pill{display:flex;align-items:baseline;gap:1cqw;padding:.55cqw 0 .6cqw;border-bottom:1px solid rgba(255,255,255,.28);transition:padding .25s,border-color .25s}
+.ui-B .pill .nr{display:block;font:500 .74cqw var(--text);letter-spacing:.1em;opacity:.6;width:1.6cqw}
+.ui-B .pill b{font:300 1.75cqw var(--title);letter-spacing:-.015em;flex:1}
+.ui-B .pill small{display:none}
+.ui-B .pill .ic{width:1.2cqw;height:1.2cqw;align-self:center;opacity:.8;transition:transform .25s}
+.ui-B .pill:hover{border-color:#fff;padding-left:.5cqw}
+.ui-B .pill:hover .ic{transform:translateX(.35cqw);opacity:1}
+/* C · Anteprime: card con la foto della stanza dove vai */
+.ui-C .pill{width:10.6cqw;padding:.45cqw .45cqw .7cqw;border-radius:.85cqw;background:var(--glass);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);box-shadow:inset 0 0 0 1px var(--edge),0 .6cqw 2cqw rgba(0,0,0,.3);transition:transform .2s,box-shadow .2s}
+.ui-C .pill .ph{display:block;width:100%;aspect-ratio:16/10;border-radius:.5cqw;background-size:cover;background-position:center}
+.ui-C .pill .ic{position:absolute;right:.9cqw;top:.9cqw;width:1.7cqw;height:1.7cqw;padding:.38cqw;box-sizing:border-box;border-radius:50%;background:rgba(0,0,0,.45);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.ui-C .pill b{font:500 1.0cqw var(--title);margin:.55cqw .25cqw 0}
+.ui-C .pill small{font:500 .64cqw var(--text);letter-spacing:.13em;text-transform:uppercase;opacity:.6;margin:.15cqw .25cqw 0}
+.ui-C .pill:hover{transform:translateY(-.3cqw);box-shadow:inset 0 0 0 1px rgba(255,255,255,.5),0 1cqw 2.6cqw rgba(0,0,0,.35)}
+/* D · Bussola: le strade messe dove vanno davvero (sinistra, destra, su, indietro) */
+.ui-D .pills{display:grid;grid-template-columns:repeat(3,auto);grid-template-rows:repeat(3,auto);gap:.5cqw;align-items:center;justify-items:center}
+.ui-D .pills::before{content:"";grid-area:2/2;width:1.1cqw;height:1.1cqw;border-radius:50%;background:#fff;box-shadow:0 0 0 .5cqw rgba(255,255,255,.18),0 0 0 1.1cqw rgba(255,255,255,.07)}
+.ui-D .pill{display:flex;align-items:center;gap:.55cqw;padding:.6cqw 1.05cqw;border-radius:.6cqw;background:var(--glass);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);box-shadow:inset 0 0 0 1px var(--edge);transition:background .2s}
+.ui-D .pill b{font:500 1.0cqw var(--title)}.ui-D .pill small{display:none}
+.ui-D .pill .ic{width:1.25cqw;height:1.25cqw}
+.ui-D .pill[data-dir="l"]{grid-area:2/1;flex-direction:row}.ui-D .pill[data-dir="r"]{grid-area:2/3;flex-direction:row-reverse}
+.ui-D .pill[data-dir="u"]{grid-area:1/2;flex-direction:column;gap:.3cqw}.ui-D .pill[data-dir="d"]{grid-area:3/2;flex-direction:column-reverse;gap:.3cqw}
+.ui-D .pill[data-dir="x"]{grid-area:3/3}
+.ui-D .pill:hover{background:rgba(255,255,255,.9);color:#111}
+/* E · Minimal: solo testo bianco, freccia, riga che cresce */
+.ui-E .pills{gap:2.4cqw;align-items:center}
+.ui-E .pill{display:flex;align-items:center;gap:.6cqw;padding:.3cqw 0;text-shadow:0 .1cqw .8cqw rgba(0,0,0,.45)}
+.ui-E .pill b{font:500 1.2cqw var(--title);letter-spacing:.005em}.ui-E .pill small{display:none}
+.ui-E .pill .ic{width:1.1cqw;height:1.1cqw;transition:transform .25s}
+.ui-E .pill::after{content:"";position:absolute;left:0;bottom:-.15cqw;height:1px;width:0;background:#fff;transition:width .3s}
+.ui-E .pill:hover::after{width:100%}
+.ui-E .pill:hover .ic{transform:translateX(.25cqw)}
+.ui-E .pill+.pill::before{content:"";position:absolute;left:-1.2cqw;top:20%;bottom:20%;width:1px;background:rgba(255,255,255,.35)}
+/* F · Mappa: la casa in piccolo, tu sei qui, tocchi dove vuoi andare */
+.ui-F .pills{width:25cqw;height:14.5cqw;padding:0;display:block;border-radius:1cqw;background:var(--glass);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);box-shadow:inset 0 0 0 1px var(--edge),0 .6cqw 2cqw rgba(0,0,0,.3)}
+.ui-F .mapa{position:absolute;inset:0;width:100%;height:100%}
+.ui-F .mapa line{stroke:rgba(255,255,255,.3);stroke-width:.25}.ui-F .mapa line.sc{stroke-dasharray:.8 .8}
+.ui-F .mapa text{fill:rgba(255,255,255,.45);font:500 1.9px var(--text);letter-spacing:.25px}
+.ui-F .nodo{position:absolute;transform:translate(-50%,-50%);display:grid;justify-items:center;gap:.25cqw;font:500 .78cqw var(--title);color:rgba(255,255,255,.45);white-space:nowrap;pointer-events:none}
+.ui-F .nodo i{width:.8cqw;height:.8cqw;border-radius:50%;background:rgba(255,255,255,.4)}
+.ui-F .nodo.qui{color:#fff}.ui-F .nodo.qui i{background:var(--bronze);box-shadow:0 0 0 .35cqw rgba(201,162,124,.3);animation:qui 1.8s ease-in-out infinite}
+@keyframes qui{50%{box-shadow:0 0 0 .7cqw rgba(201,162,124,.08)}}
+.ui-F .pill{position:absolute;transform:translate(-50%,-50%);display:grid;justify-items:center;gap:.25cqw;font:600 .82cqw var(--title)}
+.ui-F .pill .ic,.ui-F .pill small{display:none}
+.ui-F .pill i{width:1cqw;height:1cqw;border-radius:50%;background:#fff;box-shadow:0 0 0 .25cqw rgba(255,255,255,.25);transition:transform .2s}
+.ui-F .pill:hover i{transform:scale(1.35)}
+.ui-F .pill b{font:600 .82cqw var(--title)}
+.ui-F .pill.rx{right:1cqw;bottom:.8cqw;left:auto;top:auto;transform:none;display:flex;gap:.4cqw;align-items:center;opacity:.8}
+.ui-F .pill.rx i{display:none}.ui-F .pill.rx .ic{display:block;width:.9cqw;height:.9cqw}
+
+/* ---------- puntini dall'alto ---------- */
+.mk{position:absolute;inset:0;pointer-events:none}
+.pin{position:absolute;left:0;top:0;pointer-events:auto;cursor:pointer;transform:scale(0);transition:transform .3s cubic-bezier(.3,1.4,.5,1),opacity .25s;font-variant-numeric:tabular-nums}
+.pin.su{transform:scale(1)}
+.pin.dim{opacity:.5}
+.pin.via{transform:scale(0);opacity:0}
+.pin b,.pin em,.pin i,.pin u{display:block;font-style:normal;text-decoration:none}
+/* 1 · Spillo: goccia con il numero, la nostra bronzo */
+.pn-1 .pin{width:2.6cqw;height:2.6cqw;margin:-2.9cqw 0 0 -1.3cqw;border-radius:50% 50% 50% 0;rotate:-45deg;background:#fff;box-shadow:0 .4cqw 1.2cqw rgba(0,0,0,.35)}
+.pn-1 .pin b{rotate:45deg;display:grid;place-items:center;width:100%;height:100%;font:700 .95cqw var(--text);color:#16181b}
+.pn-1 .pin.noi{background:var(--bronze)}.pn-1 .pin.noi b{color:#fff}
+.pn-1 .pin.h,.pn-1 .pin.scelto{transform:scale(1.25)}
+.pn-1 .pin em,.pn-1 .pin i,.pn-1 .pin u{display:none}
+/* 2 · Faro: un filo che sale dalla casa fino al cartellino */
+.pn-2 .pin{margin:0;width:0;height:0}
+.pn-2 .pin i{position:absolute;left:-.06cqw;bottom:0;width:.12cqw;height:6.5cqw;background:linear-gradient(to top,rgba(255,255,255,.95),rgba(255,255,255,.2))}
+.pn-2 .pin u{position:absolute;left:-.55cqw;top:-.55cqw;width:1.1cqw;height:1.1cqw;border-radius:50%;background:#fff;box-shadow:0 0 0 .4cqw rgba(255,255,255,.25)}
+.pn-2 .pin b{position:absolute;left:0;bottom:6.5cqw;transform:translateX(-50%);padding:.45cqw .9cqw;border-radius:.45cqw;background:rgba(255,255,255,.95);color:#16181b;font:600 .95cqw var(--title);white-space:nowrap}
+.pn-2 .pin em{display:none}
+.pn-2 .pin.noi b{background:var(--bronze);color:#fff}.pn-2 .pin.noi u{background:var(--bronze);box-shadow:0 0 0 .4cqw rgba(201,162,124,.35)}
+.pn-2 .pin.noi u::after{content:"";position:absolute;inset:-.6cqw;border-radius:50%;border:.12cqw solid var(--bronze2);animation:onda 1.6s ease-out infinite}
+.pn-2 .pin.h b,.pn-2 .pin.scelto b{transform:translateX(-50%) scale(1.15)}
+@keyframes onda{from{transform:scale(.7);opacity:1}to{transform:scale(2.2);opacity:0}}
+/* 3 · Alone: anello che respira sul tetto, numero dentro */
+.pn-3 .pin{width:3.2cqw;height:3.2cqw;margin:-1.6cqw 0 0 -1.6cqw;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.14);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);box-shadow:inset 0 0 0 .14cqw rgba(255,255,255,.9)}
+.pn-3 .pin b{font:500 1.1cqw var(--title)}
+.pn-3 .pin.noi{background:rgba(201,162,124,.4);box-shadow:inset 0 0 0 .16cqw var(--bronze2),0 0 2.4cqw rgba(201,162,124,.75)}
+.pn-3 .pin.noi::after{content:"";position:absolute;inset:-.7cqw;border-radius:50%;border:.1cqw solid var(--bronze2);animation:onda 2s ease-out infinite}
+.pn-3 .pin em,.pn-3 .pin i,.pn-3 .pin u{display:none}
+.pn-3 .pin.h,.pn-3 .pin.scelto{transform:scale(1.25)}
+/* 4 · Cartellino: vetro con freccina, numero e camere */
+.pn-4 .pin{margin:0;padding:.55cqw .9cqw .6cqw;border-radius:.6cqw;background:rgba(14,15,18,.55);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);box-shadow:inset 0 0 0 1px rgba(255,255,255,.25);translate:-50% calc(-100% - 1.1cqw);white-space:nowrap;transform-origin:50% 120%}
+.pn-4 .pin::after{content:"";position:absolute;left:50%;bottom:-.5cqw;margin-left:-.5cqw;border:.5cqw solid transparent;border-top-color:rgba(14,15,18,.55);border-bottom:0}
+.pn-4 .pin b{font:600 1.05cqw var(--title)}.pn-4 .pin em{font:500 .62cqw var(--text);letter-spacing:.14em;text-transform:uppercase;opacity:.7;margin-top:.15cqw}
+.pn-4 .pin.noi{background:var(--bronze)}.pn-4 .pin.noi::after{border-top-color:var(--bronze)}
+.pn-4 .pin i,.pn-4 .pin u{display:none}
+.pn-4 .pin.h,.pn-4 .pin.scelto{transform:scale(1.12)}
+/* 5 · Rombo: segno da masterplan, rombo col numero e nome sotto */
+.pn-5 .pin{width:0;height:0;margin:0}
+.pn-5 .pin u{position:absolute;left:-1.05cqw;top:-1.05cqw;width:2.1cqw;height:2.1cqw;rotate:45deg;background:#fff;box-shadow:0 .3cqw 1cqw rgba(0,0,0,.35)}
+.pn-5 .pin b{position:absolute;left:-1.05cqw;top:-1.05cqw;width:2.1cqw;height:2.1cqw;display:grid;place-items:center;font:700 .9cqw var(--text);color:#16181b}
+.pn-5 .pin em{position:absolute;left:0;top:1.75cqw;transform:translateX(-50%);font:600 .66cqw var(--text);letter-spacing:.16em;text-transform:uppercase;white-space:nowrap;text-shadow:0 .1cqw .6cqw rgba(0,0,0,.6)}
+.pn-5 .pin.noi u{background:var(--bronze)}.pn-5 .pin.noi b{color:#fff}
+.pn-5 .pin i{display:none}
+.pn-5 .pin.h,.pn-5 .pin.scelto{transform:scale(1.2)}
+/* la scheda della villa al passaggio del mouse */
+.card{position:absolute;right:5.5%;bottom:9%;width:17cqw;padding:1.04cqw 1.35cqw;box-sizing:border-box;border-radius:1cqw;background:rgba(12,12,14,.55);
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.22);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);color:#fff;opacity:0;pointer-events:none;transition:opacity .15s}
+.card .av{font:500 .82cqw var(--text);letter-spacing:.14em;color:var(--bronze2)}
+.card .nr{font:500 2.2cqw var(--title);margin-top:.2cqw;line-height:1.05}
+.card .sb{font:400 1.05cqw var(--text);color:#e6e6e6;margin-top:.4cqw}
+.card .go{font:600 .95cqw var(--text);color:var(--bronze2);margin-top:.7cqw}
+.titolo{position:absolute;left:5.5%;bottom:9%;opacity:0;transition:opacity .6s}
+.titolo .eyebrow{text-shadow:0 .1cqw 1cqw rgba(0,0,0,.4)}
+.titolo .t1{font-size:3.2cqw;text-shadow:0 .1cqw 1.25cqw rgba(0,0,0,.35)}
+@media (prefers-reduced-motion:reduce){.pin,.pill{transition:none}}
+</style>
+</head><body>
+
+<main class="full">
+  <div class="stage" id="st"></div>
+  <p class="rot">Rotate your phone for the full view</p>
+</main>
+
+<script>
+const Q=new URLSearchParams(location.search);
+const UI=(Q.get('ui')||'C').toUpperCase(), PIN=Q.get('pin')||'3', AER=(Q.get('aerial')||'R').toUpperCase(), VEL=Q.get('velo')||'2';
+const ss=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)};
+const lerp=(a,b,k)=>a+(b-a)*k;
+const ora=()=>performance.now()/1000;
+// i puntini sulle 6 foto dall'alto: [x, y] su 1920x1080 per villa 25, 27 (la nostra), 28
+const PUNTI={R:[[300,330],[840,270],[1600,290]],A28:[[600,420],[842,300],[1272,240]],A21:[[600,360],[924,322],[1236,252]],F1:[[792,470],[966,462],[1160,462]],F2:[[700,440],[960,430],[1250,430]],F3:[[742,470],[970,460],[1212,470]],F4:[[780,450],[962,450],[1162,450]],F5:[[580,500],[968,490],[1400,500]],F6:[[700,420],[960,410],[1250,410]]};
+const VILLE=(PUNTI[AER]||PUNTI.F2).map((p,i)=>[p[0],p[1],5,[26,27,28][i],i===1?1:0]);
+// le stanze = i loro 360. vie: [nome, sotto, clip, verso (l r u d x), stanza d'arrivo]
+const NODI={
+  fuori:{lab:{e:'Masaar III',t:'Villa 27',t2:'5 bedrooms in the forest'},vie:[['Step inside','Entrance','in','u','ingresso'],['View from above','Masaar III',null,'x',null]]},
+  ingresso:{lab:{e:'Ground floor',t:'Entrance',m:1},vie:[['Living room','Ground floor','e2l','l','living'],['Master bedroom','Second floor','e2b','u','bedroom'],['Kitchen','Ground floor','e2k','r','kitchen'],['Outside','Front of the villa','out','d','fuori']]},
+  living:{lab:{e:'Ground floor',t:'Living room',m:1},vie:[['Kitchen','Ground floor','l2k','r','kitchen'],['Pool','Garden','l2p','u','piscina'],['Entrance','Ground floor','l2e','d','ingresso']]},
+  piscina:{lab:{e:'Garden',t:'Pool',m:1},vie:[['Kitchen','Ground floor','p2k','u','kitchen']]},
+  kitchen:{lab:{e:'Ground floor',t:'Kitchen',m:1},vie:[['Living room','Ground floor','k2l','l','living'],['Pool','Garden','k2p','r','piscina'],['Master bedroom','Second floor','k2b','u','bedroom'],['Entrance','Ground floor','k2e','d','ingresso']]},
+  bedroom:{lab:{e:'Second floor',t:'Master bedroom',m:1},vie:[['Terrace','Second floor','b2t','r','terrazzo'],['Entrance','Ground floor','b2e','d','ingresso']]},
+  terrazzo:{lab:{e:'Master bedroom',t:'Terrace',m:1},vie:[['Master bedroom','Second floor','t2b','l','bedroom'],['Start again','Masaar III',null,'x',null]]}
+};
+// le clip: dove arrivano e quando esce la scritta
+const PASSI={
+  discesa:{src:'clip/discesa.mp4',to:'fuori',at:2.0}, in:{src:'clip/in.mp4',to:'ingresso',at:8.1}, out:{src:'clip/out.mp4',to:'fuori',at:8.1},
+  e2l:{src:'clip/e2l.mp4',to:'living',at:7.5}, l2e:{src:'clip/l2e.mp4',to:'ingresso',at:7.5},
+  l2k:{src:'clip/l2k.mp4',to:'kitchen',at:7.0}, k2l:{src:'clip/k2l.mp4',to:'living',at:7.0},
+  e2k:{src:'clip/e2k.mp4',to:'kitchen',at:3.4}, k2e:{src:'clip/k2e.mp4',to:'ingresso',at:3.4},
+  e2b:{src:'clip/e2b.mp4',to:'bedroom',at:3.4}, b2e:{src:'clip/b2e.mp4',to:'ingresso',at:3.4}, k2b:{src:'clip/k2b.mp4',to:'bedroom',at:8.2},
+  b2t:{src:'clip/b2t.mp4',to:'terrazzo',at:1.6}, l2p:{src:'clip/l2p.mp4',to:'piscina',at:3.0}, p2k:{src:'clip/p2k.mp4',to:'kitchen',at:1.8}, k2p:{src:'clip/k2p.mp4',to:'piscina',at:1.8}, p2l:{src:'clip/p2l.mp4',to:'living',at:4.9}, t2b:{src:'clip/t2b.mp4',to:'bedroom',at:1.6}
+};
+const VER='?v='+Date.now();Object.values(PASSI).forEach(p=>{p.poster=p.src.replace('.mp4','.jpg')+VER;p.src+=VER});
+// le stanze nella mappa (variante F), in % del riquadro
+const MAPPA={piscina:[14,8,'Pool'],fuori:[14,80,'Outside'],ingresso:[38,58,'Entrance'],living:[14,30,'Living'],kitchen:[56,30,'Kitchen'],bedroom:[82,58,'Bedroom'],terrazzo:[84,24,'Terrace']};
+const LINEE=[['fuori','ingresso'],['ingresso','living'],['ingresso','kitchen'],['living','kitchen'],['ingresso','bedroom',1],['kitchen','bedroom',1],['bedroom','terrazzo'],['living','piscina']];
+const ICO={l:'<path d="M15 5l-7 7 7 7"/>',r:'<path d="M9 5l7 7-7 7"/>',u:'<path d="M5 15l7-7 7 7"/>',d:'<path d="M5 9l7 7 7-7"/>',x:'<path d="M20 12a8 8 0 1 1-2.3-5.7"/><path d="M20 4v4.5h-4.5"/>'};
+const st=document.getElementById('st');
+st.classList.add('ui-'+UI,'pn-'+PIN,'velo-'+VEL);
+st.innerHTML=`<img class="fermo" src="aerial_${AER}.jpg${VER}" alt="Masaar III from above"><video playsinline muted preload="auto"></video><video playsinline muted preload="auto"></video>
+ <div class="ov"><div class="grad"></div>
+  <div class="mk">${VILLE.map((v,i)=>`<div class="pin${v[4]?' noi':''}" data-i="${i}" style="left:${v[0]/19.2}%;top:${v[1]/10.8}%"><i></i><u></u><b>${PIN==='2'||PIN==='4'?'Villa '+v[3]:v[3]}</b><em>${PIN==='4'?'5 bedrooms':'Villa '+v[3]}</em></div>`).join('')}</div>
+  <div class="card"><div class="av">AVAILABLE</div><div class="nr"></div><div class="sb"></div><div class="go">Choose this villa →</div></div>
+  <div class="titolo" id="tit"><div class="eyebrow">Masaar III · Robinia</div><div class="t1">Choose your villa</div></div>
+  <div class="lb" id="lb"><div class="eyebrow"></div><div class="t1"></div><div class="t2"></div><div class="ru"></div></div>
+  <div class="pills" id="pills"></div><div class="wait" id="wait"></div></div>
+ <div class="tap" id="tap"><span>▶ Tap to start</span></div>`;
+const vids=[...st.querySelectorAll('video')], fermo=st.querySelector('img.fermo');
+vids.forEach(v=>{v.muted=true; v.defaultMuted=true; v.setAttribute('playsinline',''); v.setAttribute('webkit-playsinline','')});
+const pins=[...st.querySelectorAll('.pin')], card=st.querySelector('.card'), lb=document.getElementById('lb'), pills=document.getElementById('pills'), tit=document.getElementById('tit');
+const Wd=()=>st.clientWidth, Hd=()=>st.clientHeight, F=x=>x*Wd()/1920;
+let AUTO=false;
+let S;
+window.NODO=i=>PASSI[i]&&PASSI[i].to;
+
+let cur=0;
+function carica(v,i){v.dataset.i=i; v.src=PASSI[i].src; v.poster=PASSI[i].poster; v.load()}
+function prossimo(i){const v=vids[1-cur]; if(i&&v.dataset.i!==i) carica(v,i)}
+function suona(i){const v=vids[1-cur]; if(v.dataset.i!==i) carica(v,i);
+  const go=()=>{v.currentTime=0; const p=v.play(); if(p&&p.catch) p.catch(()=>{const t=document.getElementById('tap'); t.style.display='grid'; t.onclick=()=>{t.style.display='none'; v.play().catch(()=>{})}});
+    v.classList.add('vis'); vids[cur].classList.remove('vis'); vids[cur].pause(); cur=1-cur; fermo.style.opacity=0;
+    const n=NODI[PASSI[i].to], dopo=n.vie[0][2]; setTimeout(()=>prossimo(dopo),300)};
+  if(v.readyState>=2) go(); else {S.attesa=true; v.addEventListener('canplay',()=>{S.attesa=false; go()},{once:true})}}
+
+function scritta(l){lb.querySelector('.eyebrow').textContent=l.e; const t1=lb.querySelector('.t1'); t1.textContent=l.t; t1.classList.toggle('m',!!l.m);
+  const t2=lb.querySelector('.t2'); t2.textContent=l.t2||''; t2.style.display=l.t2?'':'none'}
+function bottoni(nodo){const N=NODI[nodo];
+  let h=N.vie.map(([t,sb,ed,dir,to],k)=>`<button type="button" class="pill${!ed?' rx':''}" data-to="${ed||''}" data-dir="${dir}" data-node="${to||''}">`+
+    `<span class="ph" style="background-image:url(thumb/${to||'fuori'}.jpg)"></span><span class="nr">0${k+1}</span><span class="ic"><svg viewBox="0 0 24 24">${ICO[dir]}</svg></span><span class="tx"><b>${t}</b><small>${sb}</small></span><i></i></button>`).join('');
+  if(UI==='F'){const L=LINEE.map(([a,b,sc])=>`<line ${sc?'class="sc"':''} x1="${MAPPA[a][0]}" y1="${MAPPA[a][1]*0.58}" x2="${MAPPA[b][0]}" y2="${MAPPA[b][1]*0.58}"/>`).join('');
+    const vicini=new Set(N.vie.map(v=>v[4]).filter(Boolean));
+    h=`<svg class="mapa" viewBox="0 0 100 58" preserveAspectRatio="none">${L}<text x="4" y="6">GROUND FLOOR</text><text x="70" y="6">SECOND FLOOR</text></svg>`+
+      Object.entries(MAPPA).filter(([k])=>!vicini.has(k)).map(([k,[x,y,n]])=>`<div class="nodo${k===nodo?' qui':''}" style="left:${x}%;top:${y}%"><i></i>${k===nodo?'You are here':n}</div>`).join('')+
+      N.vie.map(([t,sb,ed,dir,to])=>to?`<button type="button" class="pill" data-to="${ed}" data-dir="${dir}" style="left:${MAPPA[to][0]}%;top:${MAPPA[to][1]}%"><i></i><b>${MAPPA[to][2]}</b></button>`:
+        `<button type="button" class="pill rx" data-to="" data-dir="x"><span class="ic"><svg viewBox="0 0 24 24">${ICO.x}</svg></span><b>${t}</b></button>`).join('')}
+  pills.innerHTML=h;
+  pills.querySelectorAll('.pill').forEach(p=>p.addEventListener('click',()=>premi(p)))}
+function avvia(i){S.fase='va'; S.passo=i; S.t0=ora(); S.tLab=null; S.via=0; scritta(NODI[PASSI[i].to].lab); pills.innerHTML=''; suona(i)}
+function premi(p){if(S.fase!=='fermo')return; p.classList.add('press'); setTimeout(()=>p.classList.remove('press'),140); S.fase='esce'; S.via=ora();
+  const n=p.dataset.to; setTimeout(()=>{ if(!n) ricomincia(); else avvia(n)},320)}
+function ricomincia(){S={fase:'villa',passo:null,t0:ora(),tLab:null,via:0,hov:-1,scelta:0,autoT:ora()};
+  vids.forEach(v=>{v.pause(); v.classList.remove('vis')}); fermo.style.opacity=1; prossimo('discesa');
+  card.style.opacity=0; pins.forEach(p=>{p.className='pin'+(VILLE[p.dataset.i][4]?' noi':'')});
+  pins.forEach((p,i)=>{const [x,y]=VILLE[i]; setTimeout(()=>p.classList.add('su'),250+Math.hypot(x-960,y-540)*0.9)})}
+
+function hover(i){S.hov=i; pins.forEach((p,j)=>{p.classList.toggle('h',j===i); p.classList.toggle('dim',i>=0&&j!==i)});
+  if(i<0){card.style.opacity=0;return}
+  const [x,y,br,nr,noi]=VILLE[i]; card.querySelector('.nr').textContent=`Villa ${nr}`; card.querySelector('.av').textContent=noi?'AVAILABLE':'VILLA';
+  card.querySelector('.sb').textContent=`${br} bedrooms · Forest Signature`;
+  card.style.transform='none'; card.style.opacity=1}
+function scegli(i){if(S.fase!=='villa')return; S.fase='scelta'; S.scelta=ora(); hover(i); card.style.opacity=0;
+  const [x0,y0]=VILLE[i]; pins.forEach((p,j)=>{p.classList.remove('dim'); if(j===i){p.classList.remove('h'); p.classList.add('scelto')} else {const [x,y]=VILLE[j]; setTimeout(()=>p.classList.add('via'),Math.hypot(x-x0,y-y0)*0.45)}});
+  setTimeout(()=>{pins[i].classList.add('via'); avvia('discesa')},700)}
+pins.forEach((p,i)=>{p.addEventListener('mouseenter',()=>{if(S.fase==='villa'&&!AUTO)hover(i)}); p.addEventListener('mouseleave',()=>{if(S.fase==='villa'&&!AUTO)hover(-1)});
+  p.addEventListener('click',()=>scegli(i))});
+
+function disegna(){const n=ora(); let grad=0; st.querySelector('.mk').style.visibility=(S.fase==='villa'||S.fase==='scelta')?'visible':'hidden';
+  if(S.fase==='villa'||S.fase==='scelta'){lb.style.opacity=0; pills.style.opacity=0; pills.classList.remove('on');
+    const o=S.fase==='villa'?ss((n-S.t0-0.2)/0.6):1-ss((n-S.scelta)/0.4); tit.style.opacity=o.toFixed(3); grad=o;
+  } else {
+    tit.style.opacity=0;
+    const v=vids[cur], t=v.currentTime||0, dur=v.duration||99;
+    if(S.fase==='va'&&!S.attesa&&(v.ended||t>=dur-0.05)){v.pause(); S.fase='fermo'; S.fermoT=n; bottoni(PASSI[S.passo].to)}
+    if(S.tLab===null&&!S.attesa&&t>=PASSI[S.passo].at) S.tLab=n;
+    const tl=S.tLab===null?-1:n-S.tLab, o=tl<0?0:ss(tl/0.7);
+    const fuori=S.fase==='esce'?1-ss((n-S.via)/0.3):1;
+    etichetta(o*fuori);
+    grad=o*fuori;
+    const pronto=S.fase!=='va'&&o>0.97;
+    const bo=pronto?(S.fase==='esce'?fuori:ss((n-Math.max(S.fermoT||n,(S.tLab||n)+0.5))/0.35)):0;
+    pills.style.transform=`translateY(${((1-bo)*0.6).toFixed(3)}cqw)`;
+    pills.style.opacity=bo.toFixed(3); pills.classList.toggle('on',bo>0.9&&S.fase==='fermo');
+    if(AUTO&&S.fase==='fermo'&&bo>0.99&&n-S.fermoT>2.2){const b=pills.querySelector('.pill'); if(b) premi(b)}
+  }
+  document.getElementById('wait').style.opacity=S.attesa?1:0;
+  st.querySelector('.grad').style.opacity=grad.toFixed(3);
+  requestAnimationFrame(disegna)}
+function etichetta(o){const h=lb.offsetHeight; lb.style.opacity=o.toFixed(3);
+  lb.style.transform=`translate(${0.055*Wd()}px,${Hd()-0.09*Hd()-h+(1-Math.min(1,o*2))*0.013*Wd()}px)`}
+
+ricomincia(); requestAnimationFrame(disegna);
+</script>
+
+<script>
+/* Phone turned sideways: the villa fills the whole screen.
+   Android: the first tap goes full screen and keeps landscape; the X leaves full screen.
+   iPhone: Safari gives full screen only to videos, so one swipe up hides its bars ("Swipe up for full screen");
+   then the page stops scrolling so every touch stays on the villa. */
+(function(){
+  var ua=navigator.userAgent;
+  var phone=/iPhone|Android.+Mobile/i.test(ua)||(matchMedia('(pointer: coarse)').matches&&Math.min(screen.width,screen.height)<600);
+  if(!phone||navigator.standalone||matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches) return;
+  var root=document.documentElement;
+  var api=!!(document.fullscreenEnabled||document.webkitFullscreenEnabled)&&!!(root.requestFullscreen||root.webkitRequestFullscreen);
+  var css=
+    '.ofs-x{position:fixed;z-index:2147483001;top:max(12px,env(safe-area-inset-top,0px));left:max(14px,env(safe-area-inset-left,0px));width:40px;height:40px;margin:0;padding:0;border:0;border-radius:50%;display:grid;place-items:center;color:#fff;cursor:pointer;-webkit-tap-highlight-color:transparent;'+
+      'background:rgba(16,20,28,.38);-webkit-backdrop-filter:blur(20px) saturate(180%);backdrop-filter:blur(20px) saturate(180%);box-shadow:inset 0 0 0 .5px rgba(255,255,255,.5),inset 0 1px 1px rgba(255,255,255,.22),0 6px 18px rgba(0,0,0,.22);'+
+      'opacity:0;visibility:hidden;transform:scale(.9);transition:opacity .35s ease,transform .35s ease,visibility 0s linear .35s}'+
+    '.ofs-x::after{content:"";position:absolute;inset:-4px;border-radius:50%}.ofs-x svg{display:block;width:16px;height:16px}'+
+    'html.ofs-on .ofs-x{opacity:1;visibility:visible;transform:none;transition:opacity .35s ease,transform .15s ease}html.ofs-on .ofs-x:active{transform:scale(.9)}'+
+    'html.ofs-iph.ofs-on .ofs-x{translate:0 16px}'+
+    '.ofs-h{position:fixed;inset:0;z-index:2147482999;display:grid;place-items:center;pointer-events:none;opacity:0;transition:opacity .5s ease;background:radial-gradient(ellipse 46% 42% at 50% 50%,rgba(0,0,0,.42),rgba(0,0,0,0) 100%)}'+
+    '.ofs-h.on{opacity:1}'+
+    '.ofs-h div{display:grid;justify-items:center;gap:12px;color:#fff;font:600 17px/1.2 -apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",Arial,sans-serif;letter-spacing:-.01em;text-shadow:0 1px 10px rgba(0,0,0,.5);-webkit-font-smoothing:antialiased}'+
+    '.ofs-h i{position:relative;display:block;width:26px;height:42px;border:2px solid #fff;border-radius:999px}'+
+    '.ofs-h i::after{content:"";position:absolute;left:50%;width:6px;height:6px;margin-left:-3px;border-radius:50%;background:#fff;animation:ofsup 1.6s ease-in-out infinite}'+
+    '@keyframes ofsup{0%{top:26px;opacity:0}20%{opacity:1}80%{top:6px;opacity:1}100%{top:4px;opacity:0}}'+
+    'html.ofs-ios,html.ofs-ios body{height:auto!important;overflow:visible!important;overscroll-behavior:none}'+
+    'html.ofs-ios body{min-height:calc(100vh + 45vh)!important}'+
+    'html.ofs-ios .full{position:fixed;inset:0;min-height:0}'+
+    '.ofs-p{position:fixed;left:0;top:0;width:1px;height:100vh;height:100lvh;visibility:hidden;pointer-events:none}'+
+    '@media (prefers-reduced-motion:reduce){.ofs-x,.ofs-h{transition:none}.ofs-h i::after{animation:none;top:6px}}';
+  function start(){
+    var st=document.createElement('style'); st.textContent=css; document.head.appendChild(st);
+    var x=document.createElement('button'); x.type='button'; x.className='ofs-x'; x.setAttribute('aria-label','Close full screen');
+    x.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg>';
+    document.body.appendChild(x);
+    var on=function(v){root.classList.toggle('ofs-on',v)}, land=function(){return innerWidth>innerHeight};
+    if(api){
+      var asked=false,left=false,fsEl=function(){return document.fullscreenElement||document.webkitFullscreenElement};
+      var go=function(){
+        if(asked||left||fsEl()) return; asked=true;
+        var p=root.requestFullscreen?root.requestFullscreen({navigationUI:'hide'}):root.webkitRequestFullscreen();
+        Promise.resolve(p).then(function(){if(screen.orientation&&screen.orientation.lock) screen.orientation.lock('landscape').catch(function(){})}).catch(function(){asked=false});
+      };
+      document.addEventListener('click',function(e){if(!e.target.closest('.ofs-x')) go()},true);
+      var sync=function(){on(!!fsEl())};
+      document.addEventListener('fullscreenchange',sync); document.addEventListener('webkitfullscreenchange',sync);
+      tap(x,function(){left=true;(document.exitFullscreen||document.webkitExitFullscreen).call(document)});
+      return;
+    }
+    root.classList.add('ofs-ios','ofs-iph');
+    var probe=document.createElement('div'); probe.className='ofs-p'; document.body.appendChild(probe);
+    var hint=document.createElement('div'); hint.className='ofs-h'; hint.setAttribute('aria-hidden','true');
+    hint.innerHTML='<div><i></i>Swipe up for full screen</div>'; document.body.appendChild(hint);
+    var hintDone=false,hintT=0,hintOff=0,locked=false,seen=false,out=false;
+    var stop=function(e){e.preventDefault()};
+    var lock=function(v){if(v===locked)return; locked=v;
+      if(v) document.addEventListener('touchmove',stop,{passive:false}); else document.removeEventListener('touchmove',stop,{passive:false})};
+    var endHint=function(){hintDone=true; clearTimeout(hintT); clearTimeout(hintOff); hint.classList.remove('on')};
+    var update=function(){
+      var full=land()&&innerHeight>=probe.offsetHeight-2;
+      if(full&&!out) seen=true;
+      if(!land()){seen=false; out=false; hintDone=false}
+      on(!out&&(full||(seen&&land())));
+      lock(full&&!out);
+      if(full){endHint(); return}
+      if(!land()||hintDone||hintT) return;
+      hintT=setTimeout(function(){hintT=0; if(hintDone||!land()) return; hint.classList.add('on'); hintOff=setTimeout(endHint,6000)},900);
+    };
+    addEventListener('resize',update); addEventListener('scroll',update,{passive:true});
+    addEventListener('orientationchange',function(){setTimeout(update,400)});
+    if(window.visualViewport) visualViewport.addEventListener('resize',update);
+    update();
+    // iPhone: the X brings Safari's bars back (rotating to portrait does the same)
+    tap(x,function(){out=true; endHint(); lock(false); on(false); scrollTo(0,0)});
+  }
+  function tap(el,fn){var last=0;var go=function(e){e.preventDefault();e.stopPropagation();var n=Date.now();if(n-last<700)return;last=n;fn()};
+    el.addEventListener('touchstart',function(){},{passive:true}); el.addEventListener('touchend',go,{passive:false}); el.addEventListener('click',go)}
+  if(document.body) start(); else document.addEventListener('DOMContentLoaded',start);
+})();
+</script>
+<style>
+/* il 360: a ogni stanza trascini e ti guardi intorno; un bottone premuto riporta prima la camera dov'era, poi parte la clip */
+.p3c{position:absolute;inset:0;width:100%;height:100%;display:block;opacity:0;pointer-events:none;touch-action:none;cursor:grab}
+.p3c.arm{pointer-events:auto}
+.p3c.drag{cursor:grabbing}
+/* come si spiega il 360 (?drag=1..5) */
+.p3h{position:absolute;left:50%;top:27%;transform:translate(-50%,-50%);display:grid;justify-items:center;gap:.9cqw;color:#fff;font:500 1.1cqw var(--title);letter-spacing:.01em;text-shadow:0 .1cqw 1cqw rgba(0,0,0,.45);pointer-events:none;opacity:0;transition:opacity .6s ease}
+.p3h.on{opacity:1}
+.p3h svg{display:block;fill:none;stroke:#fff;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 .1cqw .5cqw rgba(0,0,0,.4))}
+.p3h .pl{padding:.55cqw 1.2cqw;border-radius:2cqw;background:rgba(14,15,18,.42);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);box-shadow:inset 0 0 0 1px rgba(255,255,255,.2);text-shadow:none}
+.dr-1 .p3h svg{width:3.6cqw;height:3.6cqw;animation:mano 2s ease-in-out infinite}
+@keyframes mano{0%,100%{transform:translateX(-1.6cqw) rotate(-8deg)}50%{transform:translateX(1.6cqw) rotate(8deg)}}
+.dr-2 .p3h svg{width:7cqw;height:3.6cqw}
+.dr-2 .p3h .orb{stroke-dasharray:4 3;animation:orb 1.6s linear infinite}
+@keyframes orb{to{stroke-dashoffset:-14}}
+.dr-2 .p3h .g{font:200 2.6cqw var(--title);letter-spacing:-.02em;margin-top:-.4cqw}
+.dr-3 .p3h{top:auto;bottom:27%;font-size:.95cqw;letter-spacing:.2em;text-transform:uppercase;opacity:0}
+.dr-3 .p3h.on{opacity:.9}
+.dr-4 .p3h{grid-auto-flow:column;align-items:center;gap:1.2cqw}
+.dr-4 .p3h svg{width:1.6cqw;height:1.6cqw}
+.dr-4 .p3h .sx{animation:sx 1.4s ease-in-out infinite}.dr-4 .p3h .dx{animation:dx 1.4s ease-in-out infinite}
+@keyframes sx{50%{transform:translateX(-.8cqw);opacity:.4}}@keyframes dx{50%{transform:translateX(.8cqw);opacity:.4}}
+.dr-5 .p3h .cur{position:relative;width:14cqw;height:3cqw}
+.dr-5 .p3h .cur i{position:absolute;top:50%;left:20%;width:2.2cqw;height:2.2cqw;margin:-1.1cqw;border-radius:50%;background:rgba(255,255,255,.9);box-shadow:0 0 0 .5cqw rgba(255,255,255,.25);animation:cur 2.4s cubic-bezier(.6,0,.3,1) infinite}
+.dr-5 .p3h .cur b{position:absolute;top:50%;left:20%;height:.25cqw;margin-top:-.125cqw;border-radius:.2cqw;background:linear-gradient(to right,rgba(255,255,255,0),rgba(255,255,255,.7));animation:scia 2.4s cubic-bezier(.6,0,.3,1) infinite}
+@keyframes cur{0%,10%{left:20%;transform:scale(1)}15%{transform:scale(.8)}60%{left:80%;transform:scale(.8)}70%,100%{left:80%;transform:scale(1);opacity:0}}
+@keyframes scia{0%,15%{width:0}60%{width:60%;opacity:1}75%,100%{width:60%;opacity:0}}
+/* la bussola del 360 (sempre, in alto a destra, solo mentre sei nel 360) */
+.p3k{position:absolute;right:2.2cqw;top:2.2cqw;width:3.4cqw;height:3.4cqw;border-radius:50%;background:rgba(14,15,18,.4);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);box-shadow:inset 0 0 0 1px rgba(255,255,255,.22);opacity:0;transition:opacity .4s;pointer-events:none;display:grid;place-items:center;font:600 .62cqw var(--text);letter-spacing:.05em;color:#fff}
+.p3k svg{position:absolute;inset:0;width:100%;height:100%}
+.p3k.on{opacity:1}
+@media (prefers-reduced-motion:reduce){.p3h,.p3h *{animation:none!important;transition:none}}
+</style>
+<script>
+(function(){
+  const DR=new URLSearchParams(location.search).get('drag')||'3';
+  // stanza -> panorama e direzione in cui guarda la clip quando arriva (yaw: 0 = centro del panorama, + = destra)
+  const STANZE={piscina:['piscina',0,3,92],fuori:['esterno',8,5,100],ingresso:['foyer',0,0,92],living:['salotto',-15,-2,92],kitchen:['cucina',-165,-4,100],bedroom:['camera',48,-4,86],terrazzo:['terrazzo',180,-3,92]};
+  const VF=P=>2*Math.atan(Math.tan(P[3]*Math.PI/360)*9/16)*180/Math.PI;
+  const DIR='pano/', F0=75;
+  const st=document.getElementById('st'), ov=st.querySelector('.ov');
+  st.classList.add('dr-'+DR);
+  const cv=document.createElement('canvas'); cv.className='p3c'; st.insertBefore(cv,ov);
+  const hd=document.createElement('div'); hd.className='p3h';
+  const HINT={
+    '1':'<svg viewBox="0 0 24 24"><path d="M9 11V5.5a1.5 1.5 0 0 1 3 0V11"/><path d="M12 10.5V4a1.5 1.5 0 0 1 3 0v6.5"/><path d="M15 10.5V6a1.5 1.5 0 0 1 3 0v8a6 6 0 0 1-6 6h-1a6 6 0 0 1-4.6-2.2L4 14.5a1.5 1.5 0 0 1 2.3-1.9L9 15V11"/></svg><div class="pl">Drag to look around</div>',
+    '2':'<svg viewBox="0 0 48 24"><ellipse class="orb" cx="24" cy="12" rx="21" ry="8"/><path d="M41 17.5l4-1.5-2.6-3.4"/></svg><div class="g">360°</div><div>Drag to explore the room</div>',
+    '3':'<div>Drag to look around</div>',
+    '4':'<svg class="sx" viewBox="0 0 24 24"><path d="M14 6l-6 6 6 6"/></svg><div>Drag to look around</div><svg class="dx" viewBox="0 0 24 24"><path d="M10 6l6 6-6 6"/></svg>',
+    '5':'<div class="cur"><b></b><i></i></div><div>Drag to look around</div>'};
+  hd.innerHTML=HINT[DR]||HINT['1']; ov.querySelector('.grad').after(hd);
+  const kb=document.createElement('div'); kb.className='p3k'; kb.innerHTML='<svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="15" fill="none" stroke="rgba(255,255,255,.18)" stroke-width="1"/><path id="p3kc" fill="rgba(201,162,124,.55)" d=""/></svg>360°'; ov.appendChild(kb);
+  const gl=cv.getContext('webgl',{antialias:false,alpha:false,preserveDrawingBuffer:false});
+  if(!gl){return}
+  const vs='attribute vec2 p;varying vec2 q;void main(){q=p;gl_Position=vec4(p,0.,1.);}';
+  const fs='precision highp float;varying vec2 q;uniform sampler2D t;uniform float yaw,pit,tf,asp;'+
+    'void main(){vec3 d=normalize(vec3(q.x*tf*asp,q.y*tf,-1.));float c=cos(pit),s=sin(pit);d=vec3(d.x,d.y*c-d.z*s,d.y*s+d.z*c);'+
+    'float lon=atan(d.x,-d.z)+yaw;float lat=asin(clamp(d.y,-1.,1.));'+
+    'vec2 uv=vec2(fract(.5+lon/6.2831853),.5-lat/3.1415927);gl_FragColor=texture2D(t,uv);}';
+  const sh=(ty,src)=>{const o=gl.createShader(ty);gl.shaderSource(o,src);gl.compileShader(o);return o};
+  const pr=gl.createProgram();gl.attachShader(pr,sh(gl.VERTEX_SHADER,vs));gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,fs));gl.linkProgram(pr);gl.useProgram(pr);
+  const bf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,bf);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);
+  const ap=gl.getAttribLocation(pr,'p');gl.enableVertexAttribArray(ap);gl.vertexAttribPointer(ap,2,gl.FLOAT,false,0,0);
+  const U={};['yaw','pit','tf','asp'].forEach(k=>U[k]=gl.getUniformLocation(pr,k));
+  const tx=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,tx);
+  [[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]].forEach(([a,b])=>gl.texParameteri(gl.TEXTURE_2D,a,b));
+  const MAXT=gl.getParameter(gl.MAX_TEXTURE_SIZE);
+  const cache={}, pronte={};
+  function img(nome){if(!cache[nome]){cache[nome]=new Promise(res=>{const i=new Image();i.decoding='async';i.onload=()=>{pronte[nome]=i;res(i)};i.onerror=()=>res(null);i.src=DIR+nome+'.jpg'})}return cache[nome]}
+  const R=Math.PI/180, ease=x=>x<.5?2*x*x:1-Math.pow(-2*x+2,2)/2;
+  const V={yaw:0,pit:0,fov:F0,vy:0,vp:0,a:0,at:0,drag:false,s:null,caricato:null,arm:false,ar:null,visto:false,hT:0,nudge:0};
+  function carica(nome){const im=pronte[nome];if(!im)return false;if(V.caricato===nome)return true;
+    let src=im;if(im.naturalWidth>MAXT){const c=document.createElement('canvas');c.width=MAXT;c.height=MAXT/2;c.getContext('2d').drawImage(im,0,0,c.width,c.height);src=c}
+    gl.bindTexture(gl.TEXTURE_2D,tx);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,src);V.caricato=nome;return true}
+  function size(){const r=Math.min(devicePixelRatio||1,2),w=Math.round(cv.clientWidth*r),h=Math.round(cv.clientHeight*r);if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}gl.viewport(0,0,w,h)}
+  function torna(dopo,D){if(V.ar||!V.s)return;const T=D||V.s;const d=((((T[1]-V.yaw)%360)+540)%360)-180;
+    V.vy=V.vp=0;V.nudge=0;V.ar={t0:performance.now(),T:Math.min(1100,380+Math.abs(d)*2.2+Math.abs(V.pit-T[2])*4),y0:V.yaw,y1:V.yaw+d,p0:V.pit,p1:T[2],f0:V.fov,f1:VF(T),a0:V.a,dopo,tgt:T}}
+  let ult=performance.now();
+  function giro(n){const dt=Math.min(.05,(n-ult)/1000);ult=n;
+    const P=S.passo&&((PASSI[S.passo]&&PASSI[S.passo].a)||STANZE[window.NODO(S.passo)]);
+    const arm=!!P&&S.fase==='fermo'&&pills.classList.contains('on');
+    if(arm&&!V.arm){V.s=P;V.yaw=P[1];V.pit=P[2];V.fov=VF(P);V.vy=V.vp=0;V.a=V.at=0;V.ar=null;img(P[0]).then(()=>{if(V.s===P&&carica(P[0])){V.at=1;V.a=1}});
+      if(!V.visto){V.hT=n;hd.classList.add('on');if(DR==='3')V.nudge=n+500}}
+    const hold=V.keep>n;
+    if(!arm&&V.arm&&!hold){V.at=0;if(V.keep)V.keep=0;else V.a=0;V.ar=null;V.drag=false;V.nudge=0;cv.classList.remove('drag');hd.classList.remove('on')}
+    if(!hold)V.arm=arm;cv.classList.toggle('arm',arm&&!V.ar);
+    if(hd.classList.contains('on')&&(V.visto||n-V.hT>4600))hd.classList.remove('on');
+    if(V.ar){const k=Math.min(1,(n-V.ar.t0)/V.ar.T),e=ease(k);
+      V.yaw=V.ar.y0+(V.ar.y1-V.ar.y0)*e;V.pit=V.ar.p0+(V.ar.p1-V.ar.p0)*e;V.fov=V.ar.f0+(V.ar.f1-V.ar.f0)*e;V.a=V.ar.tgt!==V.s?V.ar.a0:V.ar.a0*(1-ease(Math.max(0,(k-.55)/.45)));
+      if(k>=1){const f=V.ar.dopo,tg=V.ar.tgt;V.ar=null;if(tg!==V.s){V.keep=performance.now()+480;V.a=V.at=1}else V.a=V.at=0;V.yaw=tg[1];V.pit=tg[2];V.fov=VF(tg);if(f)f()}}
+    else{if(V.nudge&&!V.drag&&V.a>.9&&n>V.nudge){const k=(n-V.nudge)/2600;if(k>=1){V.nudge=0;V.yaw=V.s[1]}else V.yaw=V.s[1]+11*Math.sin(k*2*Math.PI)*Math.sin(k*Math.PI)}
+      else if(!V.drag){V.yaw+=V.vy;V.pit+=V.vp;V.vy*=.9;V.vp*=.9}
+      V.a+=(V.at-V.a)*Math.min(1,dt*9);if(Math.abs(V.at-V.a)<.002)V.a=V.at}
+    V.pit=Math.max(-80,Math.min(80,V.pit));
+    cv.style.opacity=V.a.toFixed(3);
+    kb.classList.toggle('on',(V.a>0.5&&!V.ar)||S.fase==='fermo');
+    if(V.a>0.5){const h=V.fov/2,a1=(-90-h)*R,a2=(-90+h)*R,rot=(V.yaw-V.s[1])*R;const p=(a)=>`${(20+14*Math.cos(a+rot)).toFixed(2)} ${(20+14*Math.sin(a+rot)).toFixed(2)}`;
+      document.getElementById('p3kc').setAttribute('d',`M20 20L${p(a1)}A14 14 0 0 1 ${p(a2)}Z`)}
+    if(V.a>0.001&&V.caricato===(V.s&&V.s[0])){size();gl.uniform1f(U.yaw,V.yaw*R);gl.uniform1f(U.pit,V.pit*R);gl.uniform1f(U.tf,Math.tan(V.fov*R/2));gl.uniform1f(U.asp,cv.width/cv.height);gl.drawArrays(gl.TRIANGLE_STRIP,0,4)}
+    requestAnimationFrame(giro)}
+  requestAnimationFrame(giro);
+  const pts=new Map();let pinch0=0,fov0=F0,mossa=0;
+  cv.addEventListener('pointerdown',e=>{if(!V.arm||V.ar)return;cv.setPointerCapture(e.pointerId);pts.set(e.pointerId,[e.clientX,e.clientY]);V.drag=true;V.nudge=0;cv.classList.add('drag');mossa=0;
+    if(pts.size===2){const [a,b]=[...pts.values()];pinch0=Math.hypot(a[0]-b[0],a[1]-b[1]);fov0=V.fov}});
+  cv.addEventListener('pointermove',e=>{if(!pts.has(e.pointerId)||V.ar)return;const [x0,y0]=pts.get(e.pointerId);pts.set(e.pointerId,[e.clientX,e.clientY]);
+    if(V.caricato!==V.s[0]&&!carica(V.s[0]))return;
+    if(pts.size===2){const [a,b]=[...pts.values()];const d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pinch0){V.fov=Math.max(35,Math.min(95,fov0*pinch0/d));V.at=1}return}
+    mossa+=Math.abs(e.clientX-x0)+Math.abs(e.clientY-y0);if(mossa<5&&V.at<1)return;
+    if(V.at<1)V.at=1; V.visto=true;
+    const k=V.fov/cv.clientHeight,dx=(e.clientX-x0)*k,dy=(e.clientY-y0)*k;V.yaw-=dx;V.pit+=dy;const cl=x=>Math.max(-2.5,Math.min(2.5,x));V.vy=cl(-dx*.6);V.vp=cl(dy*.6)});
+  const su=e=>{pts.delete(e.pointerId);if(!pts.size){V.drag=false;cv.classList.remove('drag')}pinch0=0};
+  cv.addEventListener('pointerup',su);cv.addEventListener('pointercancel',su);
+  cv.addEventListener('wheel',e=>{if(V.a<.5)return;e.preventDefault();V.fov=Math.max(35,Math.min(95,V.fov*Math.exp(e.deltaY*.0012)))},{passive:false});
+  addEventListener('keydown',e=>{if(e.key==='Escape'&&V.a>0)torna(null)});
+  pills.addEventListener('click',e=>{const b=e.target.closest('.pill');if(!b||!(V.a>0.01||V.ar))return;e.stopPropagation();e.preventDefault();
+    if(V.ar)return;b.classList.add('press');setTimeout(()=>b.classList.remove('press'),140);const E=PASSI[b.dataset.to];torna(()=>premi(b),E&&E.da)},true);
+  const av=avvia;avvia=function(i){av(i);const s=STANZE[window.NODO(i)];if(s)img(s[0])};
+  // per le prove: guarda di lato senza mouse
+  window.__giraVista=d=>{if(V.arm&&V.caricato){V.at=1;V.a=1;V.visto=true;V.yaw+=d}};
+})();
+</script>
+<style>
+.omsub{position:absolute;left:0;right:0;top:57.6%;text-align:center;color:#fff;font:600 .98cqw var(--text);letter-spacing:.3em;text-indent:.3em;text-transform:uppercase;opacity:.58;pointer-events:none;
+  text-shadow:0 1px 1px rgba(0,0,0,.35),0 2px 14px rgba(0,0,0,.4)}
+.omk{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;object-fit:cover}
+</style>
+<script>
+// il marchio Omnya sopra a tutto il giro (versione col logo fino al saldo)
+(function(){const st=document.getElementById('st'),ov=st.querySelector('.ov'),m=document.createElement('img');m.className='omk';m.src='marchio_1920.png';m.alt='';st.insertBefore(m,ov);
+  const d=document.createElement('div');d.className='omsub';d.textContent='Images, films & interactive 3D';st.insertBefore(d,ov)})();
+</script>
+</body></html>
