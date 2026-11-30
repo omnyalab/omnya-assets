@@ -58,6 +58,8 @@ const v = visual(flow.oto);
 // 16/11: the Miami funnel has the same one-tap offer, with the Miami Builder skill (StadiumOffer kind="miami")
 // 18/11 (Nico, board R1): the stadium leaves the one-tap offer for the Black Friday card that counts what was paid
 const so = Astro.props.id === 'full-miami';
+// 30/11: the funnels whose thanks page shows The 3D Future card before the Christmas €69 card, and the words of the card
+const CLUB: Record<string, 'riyadh' | 'build' | 'stadium' | 'plane' | 'mastery' | 'villa' | 'rome' | 'waha'> = { 'full-riyadh': 'riyadh', 'full-build': 'build', 'full-stadium': 'stadium', 'full-plane': 'plane', 'full-mastery': 'mastery', 'full-villa': 'villa', 'full-rome': 'rome', 'full-waha': 'waha' };
 const up = !!everythingUpgrade && Astro.props.id.startsWith('full-') && !so;
 const vd = flow.down ? visual(flow.down) : null;
 const bookIds = ['white-to-real', 'reel', 'before-it-exists'];
@@ -135,6 +137,10 @@ const help = 'https://wa.me/393792220465?text=' + encodeURIComponent(lang === 'i
 
     {so && <StadiumOffer kind={Astro.props.id === 'full-miami' ? 'miami' : 'stadium'} />}
 
+    {/* 30/11 (Nico: «il 9 euro al mese prima del 69 di Natale, senza prezzo, che li portiamo a fare le card»): on the thanks page of
+        every funnel with the Christmas €69 card, The 3D Future card comes first, with no price on the button: it opens the club page,
+        where Buddy's cards ask a few questions and build the plan, and the price is said at the end (like the Rome video page, 27/11) */}
+    {CLUB[Astro.props.id] && <RiyadhFuture kind={CLUB[Astro.props.id]} href={`/the-3d-future?ig=${CLUB[Astro.props.id]}`} cta="Build my 3D plan →" />}
     {Astro.props.id === 'full-riyadh' && <RiyadhBlackFriday />}
     {/* 18/11 (Nico, board R1): the Build thanks page like the Riyadh one, in the Build green */}
     {Astro.props.id === 'full-build' && <RiyadhBlackFriday name="Build" book="/learn/bd_book_tight.webp" />}
@@ -157,7 +163,7 @@ const help = 'https://wa.me/393792220465?text=' + encodeURIComponent(lang === 'i
 
     {/* 20/11 (Nico): The 3D Future card also on the light thanks pages of the Tower, Towers and 3D guides, where it takes the
         place of the old Skool card of the same community (oto 'community'), on its own night ground (panel) */}
-    {Astro.props.id === 'full-riyadh' ? <RiyadhFuture /> : Astro.props.id === 'full-build' ? <RiyadhFuture kind="build" /> : Astro.props.id === 'full-stadium' ? <RiyadhFuture kind="stadium" /> : Astro.props.id === 'full-plane' ? <RiyadhFuture kind="plane" /> : ['full-tower', 'full-towers', 'full-3d'].includes(Astro.props.id) ? <RiyadhFuture panel /> : Astro.props.id === 'full-mastery' ? <RiyadhFuture kind="mastery" /> : Astro.props.id === 'full-villa' ? <RiyadhFuture kind="villa" /> : Astro.props.id === 'full-rome' ? <RiyadhFuture kind="rome" /> : Astro.props.id === 'full-waha' ? <RiyadhFuture kind="waha" /> : (
+    {CLUB[Astro.props.id] ? null : ['full-tower', 'full-towers', 'full-3d'].includes(Astro.props.id) ? <RiyadhFuture panel /> : (
     <article class:list={['oto__card', { 'oto__card--skool': v.kind === 'skool' }]} data-fade>
       <div class="oto__visual">
         {
