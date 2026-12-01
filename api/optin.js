@@ -28,6 +28,8 @@ const FREE = {
   free: { name: 'The Blueprint', file: '/learn/free/omnya-lab-blueprint.pdf' },
   // 17/11 (Nico): the waiting list of The 3D Future (opens Friday 27 November), from the Riyadh thanks page pop-up; no email
   'waitlist-3d-future': { name: 'The 3D Future waitlist', file: '' },
+  // 1/12 (Nico): the Advent calendar on /gift, «Redeem» with the email on the gift card; no email, the gift is on the page
+  advent: { name: 'The Omnya Advent calendar', file: '' },
 };
 const KEY = 'omnya:optin';
 const FREE_CAP = hasM365() ? Number(process.env.FREE_MAIL_CAP || 5000) : Number(process.env.FREE_MAIL_CAP || 65); // free blueprint emails a day; with Resend Pro set FREE_MAIL_CAP on Vercel to 1500
@@ -53,7 +55,7 @@ function mailHtml(name, f) {
 // 18/11 (Nico, board M1): the Build free PDF too, it is downloaded from the watch page
 // 20/11 (Nico: «they already have the PDF from the page, the email should be a follow-up»): Tower, Floors, Fable, Towers,
 // 3D and City too. The guide is step 1 of their watch page; the follow-up series (api/drip.js) writes from the day after.
-const NO_MAIL = new Set(['free-stadium', 'free-miami', 'free-riyadh', 'free-build', 'free-plane', 'free-mastery', 'free-villa', 'free-rome', 'free-waha', 'waitlist-3d-future',
+const NO_MAIL = new Set(['advent', 'free-stadium', 'free-miami', 'free-riyadh', 'free-build', 'free-plane', 'free-mastery', 'free-villa', 'free-rome', 'free-waha', 'waitlist-3d-future',
   'free-tower', 'free-towers', 'free-3d', 'free-city']);
 
 export async function POST(request) {
