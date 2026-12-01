@@ -15,9 +15,11 @@ const data = JSON.stringify(DOORS.map((d) => ({ ...d, at: opensAt(d.day) })));
 // Nico's Christmas video (16:9, in public/learn/watch/): until it exists the section and the «Watch this» button stay out
 const VIDEO = '/learn/watch/advent_nico.mp4';   // 1/12 sera: Nico's Christmas message, VideoHub film NATALE-NICO v1, 24 fps
 ---
-<Base page="learn" header={false} footer={false} title="24 gifts until Christmas" description="The Omnya Advent calendar: a gift every day until Christmas, from the studio that builds 3D with Claude." og="/og/mastery.jpg" ogAlt="The Omnya Advent calendar">
+<Base page="learn" header={false} footer={false} title="24 gifts until Christmas" description="The Omnya Advent calendar: a gift every day until Christmas, from the studio that builds 3D with Claude." og="/og/advent.jpg" ogAlt="24 gifts until Christmas: the Omnya Advent calendar">
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;700;800&display=swap" rel="stylesheet">
-<script type="importmap" is:inline>{"imports":{"three":"/advent/vendor/three.module.js","three/addons/":"/advent/vendor/addons/"}}</script>
+<script type="importmap" is:inline>{"imports":{"three":"/advent/vendor/three.module.min.js","three/addons/":"/advent/vendor/addons/"}}</script>
+<!-- 1/12 sera (Nico: «l'albero ci mette troppo a caricarsi»): three minified and every module fetched at once, not one after the other -->
+<link rel="modulepreload" href="/advent/tree.js"><link rel="modulepreload" href="/advent/vendor/three.module.min.js"><link rel="modulepreload" href="/advent/vendor/addons/postprocessing/EffectComposer.js"><link rel="modulepreload" href="/advent/vendor/addons/postprocessing/RenderPass.js"><link rel="modulepreload" href="/advent/vendor/addons/postprocessing/UnrealBloomPass.js"><link rel="modulepreload" href="/advent/vendor/addons/postprocessing/OutputPass.js"><link rel="modulepreload" href="/advent/vendor/addons/postprocessing/Pass.js"><link rel="modulepreload" href="/advent/vendor/addons/postprocessing/ShaderPass.js"><link rel="modulepreload" href="/advent/vendor/addons/postprocessing/MaskPass.js"><link rel="modulepreload" href="/advent/vendor/addons/shaders/CopyShader.js"><link rel="modulepreload" href="/advent/vendor/addons/shaders/LuminosityHighPassShader.js"><link rel="modulepreload" href="/advent/vendor/addons/shaders/OutputShader.js"><link rel="modulepreload" href="/advent/vendor/addons/geometries/RoundedBoxGeometry.js">
 <div class="xm" data-xmas data-doors={data} data-end={ADVENT_END}>
   <section class="xm-stage">
     <canvas data-canvas aria-label="The Omnya Advent tree: tap today's bauble"></canvas>
@@ -40,7 +42,7 @@ const VIDEO = '/learn/watch/advent_nico.mp4';   // 1/12 sera: Nico's Christmas m
     <h2>A message from Nico</h2>
     <p class="xm-sub">Watch this before you open your gift <span aria-hidden="true">↓</span></p>
     <div class="xm-vid">
-      <video data-vid src={VIDEO} playsinline preload="metadata" poster="/learn/advent_nico_poster.webp" aria-label="Nico explains the Advent calendar"></video>
+      <video data-vid src={VIDEO} playsinline preload="metadata" poster="/learn/advent_nico_cover.webp" aria-label="Nico explains the Advent calendar"></video>
       <button class="xm-play" type="button" data-play aria-label="Play the video"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg></button>
     </div>
   </section>
@@ -120,7 +122,7 @@ html,body{background:#0b0506}
 .xm-stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:pan-y}
 .xm-still{display:none;position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .xm.xm-nogl .xm-still{display:block}
-.xm-veil{position:absolute;inset:0;background:#000;pointer-events:none;animation:xmveil 1.1s ease .15s both}
+.xm-veil{position:absolute;inset:0;background:#000;pointer-events:none;animation:xmveil .6s ease both}
 @keyframes xmveil{to{opacity:0}}
 .xm-top{position:absolute;left:16px;right:16px;top:max(24px,3.4svh);display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center;pointer-events:none;opacity:0;transform:translateY(8px);transition:opacity .9s ease,transform .9s ease}
 .xm-ready .xm-top{opacity:1;transform:none}
@@ -158,9 +160,10 @@ html,body{background:#0b0506}
 .xm-video h2{margin:0;font-size:clamp(24px,3.6vw,38px);font-weight:800;letter-spacing:-.02em;text-align:center}
 .xm-vid{position:relative;width:min(760px,100%);aspect-ratio:16/9;border-radius:22px;overflow:hidden;background:#000;box-shadow:0 0 0 1px #e8c98a55,0 30px 80px -20px #000,0 0 60px -10px #e8c98a55}
 .xm-vid video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.xm-play{position:absolute;left:50%;top:50%;width:76px;height:76px;margin:-38px 0 0 -38px;border-radius:50%;border:0;background:#fbf8f2e6;cursor:pointer;display:grid;place-items:center;box-shadow:0 10px 30px #0008}
+.xm-play{position:absolute;left:34%;top:84%;width:76px;height:76px;margin:-38px 0 0 -38px;border-radius:50%;border:0;background:#fbf8f2e6;cursor:pointer;display:grid;place-items:center;box-shadow:0 10px 30px #0008}
 .xm-play svg{width:34px;height:34px;fill:#2a1205;margin-left:4px}
 .xm-play[hidden]{display:none}
+@media (max-width:600px){.xm-play{top:86%;width:52px;height:52px;margin:-26px 0 0 -26px}.xm-play svg{width:24px;height:24px;margin-left:3px}}
 .xm-under{padding:40px 16px 0;display:flex;flex-direction:column;align-items:center}
 .xm-under .rybf{width:100%}
 .xm-or{margin:4px 0 12px;color:#fbf8f2b3;font-size:15px;font-weight:600}

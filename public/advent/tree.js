@@ -321,7 +321,11 @@ function resize() {
   const tanV = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
   const wide = camera.aspect > 1.15;
   const needH = wide ? 8.5 : 9.3, needW = 6.2;
-  DIST = Math.max((needH / 2) / tanV, (needW / 2) / (tanV * camera.aspect));
+  // 1/12 sera (Nico: «il testo va sopra alla stella»): on portrait the tree fits in the space under the title and the countdown
+  let topPx = 0;
+  if (!wide) { const hd = root.querySelector('.xm-top'); if (hd) { const cr = canvas.getBoundingClientRect(), hr = hd.getBoundingClientRect(); topPx = Math.max(0, hr.bottom - cr.top + 6); } }
+  const kH = Hh / Math.max(Hh * 0.55, Hh - topPx);
+  DIST = Math.max((needH * kH / 2) / tanV, (needW / 2) / (tanV * camera.aspect));
   const Hv = 2 * DIST * tanV;
   LOOK.y = (wide ? -0.1 : -0.125) * Hv + Hv / 2;
   // wide screens: the title sits on the left, the tree moves to the right third
@@ -361,7 +365,8 @@ paint(); setInterval(paint, 30000);
 
 // ---------- the opening (same every day): lights climb, ribbon, star, baubles, gifts
 let FIX = qs.get('it'); let t = 0, introT = REDUCED ? 99 : 0, introDone = REDUCED, last = performance.now();
-const INTRO = 3.5;
+const INTRO = 2.7;   // the title shows here (intro time); 1/12 sera: the whole opening runs 1.6× faster (Nico: «ci mette troppo»)
+const SPEED = 1.6;
 function skip() { introT = 99; }
 const tapEl = root.querySelector('[data-tap]');
 const v3 = new THREE.Vector3();
@@ -369,7 +374,7 @@ let visible = true;
 new IntersectionObserver((e) => { visible = e[0].isIntersecting; }, { threshold: 0.02 }).observe(canvas);
 function frame(nowMs) {
   if (!visible) { last = nowMs; requestAnimationFrame(frame); return; }
-  const dt = Math.min(0.05, (nowMs - last) / 1000); last = nowMs; t += dt; introT = FIX !== null ? parseFloat(FIX) : introT + dt;
+  const dt = Math.min(0.05, (nowMs - last) / 1000); last = nowMs; t += dt; introT = FIX !== null ? parseFloat(FIX) : introT + dt * SPEED;
   const it = introT;
   // camera: close to the base, it follows the spark up the tree while the tree turns, then pulls back to the whole tree
   const follow = REDUCED ? 1 : easeIO(clamp01((it - 0.05) / 1.85));
