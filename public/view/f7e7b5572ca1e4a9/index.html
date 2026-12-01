@@ -46,7 +46,7 @@ button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .stage video.vis{opacity:1}
 .ov{position:absolute;inset:0;pointer-events:none;overflow:hidden}
 .veil,.grad{position:absolute;inset:0}
-.grad{background:linear-gradient(to top,rgba(0,0,0,.5) 0%,rgba(0,0,0,.14) 36%,rgba(0,0,0,0) 60%);opacity:0}
+.grad{top:auto;height:36%;background:linear-gradient(to top,rgba(0,0,0,.5) 0%,rgba(0,0,0,.2) 50%,rgba(0,0,0,0) 100%);opacity:0}
 .lb{position:absolute;left:0;top:0;color:#fff;text-shadow:0 .1cqw 1.25cqw rgba(0,0,0,.35);opacity:0;white-space:nowrap}
 .eyebrow{font:500 1.09cqw var(--text);letter-spacing:.34em;text-transform:uppercase;opacity:.9}
 .t1{font:500 4.48cqw var(--title);letter-spacing:-.015em;line-height:1.02;margin-top:.6cqw}
@@ -135,7 +135,8 @@ let S;   // stato del terminal
 
 // due lettori: uno suona, l'altro ha già caricato il prossimo tratto
 let cur=0;
-function carica(v,i){v.dataset.i=i; v.src=PASSI[i].src; v.poster=PASSI[i].poster; v.load()}
+const AV1=(()=>{try{return document.createElement('video').canPlayType('video/mp4; codecs="av01.0.08M.10"')==='probably'}catch(e){return false}})();
+function carica(v,i){v.dataset.i=i; v.src=(AV1?PASSI[i].src.replace('.mp4','.av1.mp4'):PASSI[i].src)+'?v=hq1'; v.poster=PASSI[i].poster; v.load()}
 function prossimo(i){const v=vids[1-cur]; if(i&&v.dataset.i!==i) carica(v,i)}
 function suona(i){const v=vids[1-cur]; if(v.dataset.i!==i) carica(v,i);
   const go=()=>{v.currentTime=0; const p=v.play(); if(p&&p.catch) p.catch(()=>{document.getElementById('tap').style.display='grid'; document.getElementById('tap').onclick=()=>{document.getElementById('tap').style.display='none'; v.play().catch(()=>{})}});
@@ -196,7 +197,7 @@ function disegna(){const n=ora(); let veil=0,grad=0;
     setStato(S.fase==='fermo'?`${P.nome} · premi ${P.btn[0][0]}`:P.nome);
   }
   document.getElementById('wait').style.opacity=S.attesa?1:0;
-  const ve=st.querySelector('.veil'); ve.style.background=`rgba(6,7,9,${(VELO*veil).toFixed(3)})`; ve.style.backdropFilter=ve.style.webkitBackdropFilter=`blur(${(1.2*veil*Wd()/1920).toFixed(2)}px)`;
+  const ve=st.querySelector('.veil'); ve.style.background='none';
   st.querySelector('.grad').style.opacity=(0.85*grad).toFixed(3);
   requestAnimationFrame(disegna)}
 function etichetta(o,m){const w=lb.offsetWidth,h=lb.offsetHeight,t1=lb.querySelector('.t1'),cy=t1.offsetTop+t1.offsetHeight/2;
@@ -285,7 +286,7 @@ ricomincia(); requestAnimationFrame(disegna);
   if(document.body) start(); else document.addEventListener('DOMContentLoaded',start);
 })();
 </script>
-<script>window.PANO_DIR='pano/';window.PANO_MARK='marchio_1920.png'</script>
+<script>window.PANO_DIR='pano/';window.PANO_MARK=''</script>
 <style>
 /* 360: at every stop in a room, "360° view" opens the room's panorama; drag to look around */
 .pill.p3{background:rgba(14,15,18,.55);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);box-shadow:inset 0 0 0 .1cqw rgba(255,255,255,.35),0 .5cqw 1.6cqw rgba(0,0,0,.25)}
@@ -381,6 +382,6 @@ ricomincia(); requestAnimationFrame(disegna);
   text-shadow:0 1px 1px rgba(0,0,0,.35),0 2px 14px rgba(0,0,0,.4)}
 </style>
 <script>
-(function(){const st=document.getElementById('st'),d=document.createElement('div');d.className='omsub';d.textContent='Images, films & interactive 3D';st.insertBefore(d,st.querySelector('.ov'))})();
+(function(){return;const st=document.getElementById('st'),d=document.createElement('div');d.className='omsub';d.textContent='Images, films & interactive 3D';st.insertBefore(d,st.querySelector('.ov'))})();
 </script>
 </body></html>
