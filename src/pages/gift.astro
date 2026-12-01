@@ -10,13 +10,14 @@
 // ?at=2026-12-07T10:00:00%2B01:00 shows the page as it will be that day, ?fermo=1 skips the opening (and so does reduced motion).
 import Base from '../layouts/Base.astro';
 import RiyadhBlackFriday from '../components/RiyadhBlackFriday.astro';
+import T3FLoader from '../components/club/T3FLoader.astro';
 import { DOORS, opensAt, ADVENT_END } from '../lib/advent';
 const data = JSON.stringify(DOORS.map((d) => ({ ...d, at: opensAt(d.day) })));
 // Nico's Christmas video (16:9, in public/learn/watch/): until it exists the section and the «Watch this» button stay out
 const VIDEO = '/learn/watch/advent_nico.mp4';   // 1/12 sera: Nico's Christmas message, VideoHub film NATALE-NICO v1, 24 fps
 ---
 <Base page="learn" header={false} footer={false} title="24 gifts until Christmas" description="The Omnya Advent calendar: a gift every day until Christmas, from the studio that builds 3D with Claude." og="/og/advent.jpg" ogAlt="24 gifts until Christmas: the Omnya Advent calendar">
-<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@800&family=Inter+Tight:wght@500;600;700;800&display=swap" rel="stylesheet">
 <script type="importmap" is:inline>{"imports":{"three":"/advent/vendor/three.module.min.js","three/addons/":"/advent/vendor/addons/"}}</script>
 <!-- 1/12 sera (Nico: «l'albero ci mette troppo a caricarsi»): three minified and every module fetched at once, not one after the other -->
 <link rel="modulepreload" href="/advent/tree.js"><link rel="modulepreload" href="/advent/vendor/three.module.min.js"><link rel="modulepreload" href="/advent/vendor/addons/postprocessing/EffectComposer.js"><link rel="modulepreload" href="/advent/vendor/addons/postprocessing/RenderPass.js"><link rel="modulepreload" href="/advent/vendor/addons/postprocessing/UnrealBloomPass.js"><link rel="modulepreload" href="/advent/vendor/addons/postprocessing/OutputPass.js"><link rel="modulepreload" href="/advent/vendor/addons/postprocessing/Pass.js"><link rel="modulepreload" href="/advent/vendor/addons/postprocessing/ShaderPass.js"><link rel="modulepreload" href="/advent/vendor/addons/postprocessing/MaskPass.js"><link rel="modulepreload" href="/advent/vendor/addons/shaders/CopyShader.js"><link rel="modulepreload" href="/advent/vendor/addons/shaders/LuminosityHighPassShader.js"><link rel="modulepreload" href="/advent/vendor/addons/shaders/OutputShader.js"><link rel="modulepreload" href="/advent/vendor/addons/geometries/RoundedBoxGeometry.js">
@@ -51,7 +52,7 @@ const VIDEO = '/learn/watch/advent_nico.mp4';   // 1/12 sera: Nico's Christmas m
   <section class="xm-under">
     <RiyadhBlackFriday name="3D AI Mastery" book="/learn/mx_book_tight.webp" h="Under the tree" p="Our Christmas offer on everything we teach, until 25 December" />
     <p class="xm-or">Not ready for everything? Start here.</p>
-    <a class="xm-club" href="/the-3d-future">
+    <a class="xm-club" href="/the-3d-future?join=1&from=gift" data-astro-reload data-t3l-go>
       <span class="xm-club-fx" aria-hidden="true"></span>
       <span class="xm-club-k">The 3D Future · our course</span>
       <span class="xm-club-t"><b>Join The 3D Future</b></span>
@@ -112,6 +113,29 @@ const VIDEO = '/learn/watch/advent_nico.mp4';   // 1/12 sera: Nico's Christmas m
   </div>
 </div>
 <script type="module" is:inline src="/advent/tree.js"></script>
+<T3FLoader />
+<script is:inline>
+/* 1/12 sera (Nico): the club card opens the course with the loading of THE 3D FUTURE (not the site's «Omnya Lab» curtain:
+   data-astro-reload keeps the router out) and lands on Buddy's cards (?join=1), which end on «Join for €9/month».
+   The page is fetched as soon as the card is in view, so the tap is quick. */
+(function () {
+  var a = document.querySelector('[data-t3l-go]'); if (!a || !window.T3L) return;
+  var warm = function () { if (a.dataset.warm) return; a.dataset.warm = 1;
+    [[a.href, 'document'], ['/club/join/hero-loop.webp', 'image']].forEach(function (x) { var l = document.createElement('link'); l.rel = 'prefetch'; l.href = x[0]; l.as = x[1]; document.head.appendChild(l); }); };
+  if ('IntersectionObserver' in window) new IntersectionObserver(function (es, o) { if (es.some(function (e) { return e.isIntersecting; })) { warm(); o.disconnect(); } }, { rootMargin: '600px 0px' }).observe(a);
+  a.addEventListener('pointerdown', warm, { passive: true });
+  a.addEventListener('click', function (e) {
+    if (e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    e.preventDefault(); var href = a.href;
+    T3L.set(0); T3L.show(); T3L.go(.72, 650);
+    setTimeout(function () { location.href = href; }, 420);
+  });
+  /* the club page goes on from the same percentage */
+  addEventListener('pagehide', function () { try { sessionStorage.setItem('t3l-p', String(T3L.p())); } catch (e) {} });
+  /* back from the club (the page comes from the cache): no loader left on top */
+  addEventListener('pageshow', function (e) { if (e.persisted) T3L.reset(); });
+})();
+</script>
 </Base>
 
 <style is:global>

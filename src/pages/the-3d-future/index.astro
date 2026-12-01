@@ -17,6 +17,7 @@ import '../../components/club/club.css';
 import '../../components/club/funnel-b2.css';
 import Icon from '../../components/club/Icon.astro';
 import ClubPanels from '../../components/club/ClubPanels.astro';
+import T3FLoader from '../../components/club/T3FLoader.astro';
 import { EARLY, OPEN, FOUNDERS_END, SUB, DROPS, INSIDE, VALUE, FAQ, vImg, vSet, kw } from '../../components/club/data';
 import client from '../../components/club/club-client.js?raw';
 
@@ -50,6 +51,8 @@ const cdParts = [['d', 'days'], ['h', 'hours'], ['m', 'min'], ['s', 'sec']];
   if (v === 'b') document.title = document.title.replace('THE 3D FUTURE', '3D THAT SELLS');
   window.__t3f = { off: off, v: v };
   // 28/11 (Nico, B2): whoever arrives from a link sees Buddy's card 1 at the first paint, not the long page for a moment
+  // 1/12 (Nico): from the club card of /gift the loading of THE 3D FUTURE is already on screen at the first paint
+  if (q.get('from') === 'gift') { h.classList.add('t3l-run', 't3l-vis'); try { h.style.setProperty('--t3l-p', String(Math.min(.8, Math.max(.3, parseFloat(sessionStorage.getItem('t3l-p')) || .5)))); } catch (e) {} }
   try { if (q.get('join') === '1' || (q.get('page') !== '1' && !localStorage.getItem('t3f-m') && !sessionStorage.getItem('t3f-e1'))) h.classList.add('jfirst'); } catch (e) {}
   try { var c = q.get('ig') || q.get('reel') || (location.hash.match(/[#&]ig=([^&]+)/) || [])[1] || ''; c = c.replace(/[^A-Za-z0-9_-]/g, '').slice(0, 60); if (c) { localStorage.setItem('omnya-ig', c); localStorage.setItem('omnya-ig-at', String(Date.now())); } } catch (e) {}
 })();
@@ -76,6 +79,24 @@ const cdParts = [['d', 'days'], ['h', 'hours'], ['m', 'min'], ['s', 'sec']];
 <script is:inline defer src="/consent.js"></script>
 </head>
 <body class="club" style="--tint:#1e2a4a">
+<T3FLoader />
+<script is:inline>
+/* 1/12 (Nico): the loading that started on /gift goes on from its percentage, then opens on Buddy's card 1 (?join=1) once
+   its picture is ready (at least 0.7 s here, at most 3 s) */
+(function () {
+  var h = document.documentElement; if (!h.classList.contains('t3l-run') || !window.T3L) return;
+  var s = .5; try { s = parseFloat(sessionStorage.getItem('t3l-p')) || .5; sessionStorage.removeItem('t3l-p'); } catch (e) {}
+  T3L.set(Math.min(.8, Math.max(.3, s))); T3L.go(.94, 900);
+  var t0 = performance.now(), out = false;
+  var open = function () { if (out) return; out = true; var w = Math.max(0, 700 - (performance.now() - t0));
+    setTimeout(function () { T3L.done().then(function () { setTimeout(T3L.hide, 160); }); }, w); };
+  setTimeout(open, 3000);
+  var hero = function () { var im = document.querySelector('.ov[data-ov="pay"] [data-c="1"] img.pv');
+    if (!im) return open(); if (im.complete && im.naturalWidth) return open();
+    (im.decode ? im.decode() : Promise.reject()).then(open, function () { im.addEventListener('load', open, { once: true }); im.addEventListener('error', open, { once: true }); }); };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', hero, { once: true }); else hero();
+})();
+</script>
 <main>
   {/* ---------- A1 · H6 ---------- */}
   <section class="hero" data-tint="#1e2a4a">

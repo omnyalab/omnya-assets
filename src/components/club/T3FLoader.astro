@@ -1,0 +1,62 @@
+---
+/* 1/12 sera (Nico): «quando schiacci sul funnel per andare nel corso … animazione 3D Future che carica, non Omnya Lab
+   caricamento, e poi ti apre la pagina join for 9 a month». The loading of THE 3D FUTURE: the blue glass knot inside a ring
+   that fills, the wordmark, the percentage. The same markup on /gift (from the tap on the club card) and on
+   /the-3d-future?join=1&from=gift (until Buddy's card 1 is ready), so the two pages read as one single loading.
+   Hidden unless <html> has the class t3l-run; t3l-vis fades it in (never a class named t3l on <html>: #t3l's own rule would hide the page). window.T3L drives the ring. */
+---
+<style is:inline>
+#t3l{position:fixed;inset:0;z-index:2147483000;display:none;place-items:center;background:radial-gradient(75% 52% at 50% 42%,#1c3d9a 0%,#10204f 44%,#0b1534 68%,#070d22 100%);color:#fff;opacity:0;transition:opacity .4s ease;-webkit-tap-highlight-color:transparent}
+html.t3l-run #t3l{display:grid}
+html.t3l-vis #t3l{opacity:1}
+.t3l-in{display:grid;justify-items:center;gap:22px;transition:transform .55s cubic-bezier(.2,.8,.2,1)}
+html.t3l-leave .t3l-in{transform:scale(1.06)}
+.t3l-ring{position:relative;width:196px;height:196px}
+.t3l-ring svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
+.t3l-ring circle{fill:none;stroke-width:4}
+.t3l-tr{stroke:rgba(255,255,255,.1)}
+.t3l-pr{stroke:url(#t3lg);stroke-linecap:round;stroke-dasharray:100;stroke-dashoffset:calc(100 - var(--t3l-p, 0) * 100)}
+.t3l-ring img{position:absolute;left:32px;top:32px;width:132px;height:132px;filter:drop-shadow(0 16px 34px rgba(40,110,255,.55));animation:t3lspin 2.8s cubic-bezier(.45,0,.2,1) infinite}
+@keyframes t3lspin{to{transform:rotate(360deg)}}
+.t3l-wm{margin:4px 0 0;font:800 34px/1 Geist,-apple-system,BlinkMacSystemFont,"SF Pro Display",system-ui,sans-serif;letter-spacing:-.035em;color:#fff;white-space:nowrap}
+.t3l-wm b{font-weight:inherit;background:linear-gradient(180deg,#f2f9ff 0%,#a6d4ff 36%,#3f8cff 70%,#2457e0 100%);-webkit-background-clip:text;background-clip:text;color:transparent;padding-right:.1em;margin-right:-.1em}
+.t3l-s{margin:-8px 0 0;display:flex;gap:8px;align-items:baseline;font:600 15px/1 -apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,system-ui,sans-serif;color:rgba(255,255,255,.66)}
+.t3l-s b{min-width:3.2ch;text-align:left;color:#fff;font-weight:700;font-variant-numeric:tabular-nums}
+@media (prefers-reduced-motion:reduce){.t3l-ring img{animation:none}.t3l-in{transition:none}html.t3l-leave .t3l-in{transform:none}}
+</style>
+<div class="t3l" id="t3l" aria-hidden="true">
+  <div class="t3l-in">
+    <div class="t3l-ring">
+      <svg viewBox="0 0 120 120" aria-hidden="true"><defs><linearGradient id="t3lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f2f9ff" /><stop offset=".45" stop-color="#a6d4ff" /><stop offset="1" stop-color="#3f8cff" /></linearGradient></defs><circle class="t3l-tr" cx="60" cy="60" r="56" /><circle class="t3l-pr" cx="60" cy="60" r="56" pathLength="100" /></svg>
+      <img src="/club/knot-360.webp" alt="" width="132" height="132" decoding="async" />
+    </div>
+    <p class="t3l-wm">THE <b>3D</b> FUTURE</p>
+    <p class="t3l-s"><span>Loading your course</span><b data-t3l-pct></b></p>
+  </div>
+</div>
+<script is:inline>
+/* the ring: p moves toward a cap with a time constant (it slows down near the cap, so it never stops dead), done() fills it */
+window.T3L = (function () {
+  var h = document.documentElement, el = document.getElementById('t3l');
+  if (!el) return null;
+  var pr = el.querySelector('.t3l-pr'), pc = el.querySelector('[data-t3l-pct]'), p = 0, cap = 0, tau = 600, raf = 0, last = 0, fin = null;
+  function draw() { pr.style.strokeDashoffset = String(100 - p * 100); pc.textContent = Math.round(p * 100) + '%'; }
+  function loop(t) {
+    var dt = last ? Math.min(64, t - last) : 16; last = t;
+    p += (cap - p) * (1 - Math.exp(-dt / tau)); if (cap - p < .004) p = cap;
+    draw();
+    if (fin && p >= .999) { p = 1; draw(); raf = 0; var f = fin; fin = null; f(); return; }
+    raf = p < cap ? requestAnimationFrame(loop) : 0;
+  }
+  function kick() { if (!raf) { last = 0; raf = requestAnimationFrame(loop); } }
+  return {
+    p: function () { return p; },
+    set: function (v) { p = cap = Math.max(0, Math.min(1, v)); draw(); },
+    go: function (c, ms) { cap = Math.max(cap, c); tau = ms || 600; kick(); },
+    show: function () { h.classList.add('t3l-run'); el.offsetWidth; h.classList.add('t3l-vis'); },
+    done: function () { return new Promise(function (r) { fin = r; cap = 1; tau = 110; kick(); }); },
+    hide: function () { h.classList.add('t3l-leave'); h.classList.remove('t3l-vis'); setTimeout(function () { h.classList.remove('t3l-run', 't3l-leave'); }, 450); },
+    reset: function () { cancelAnimationFrame(raf); raf = 0; fin = null; h.classList.remove('t3l-run', 't3l-vis', 't3l-leave'); p = cap = 0; draw(); }
+  };
+})();
+</script>
