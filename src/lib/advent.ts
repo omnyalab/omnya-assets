@@ -27,7 +27,8 @@ export const DOORS: Door[] = [
   { day: 16, img: B(16), title: 'Build it without a render farm', what: 'Chapter 03 of Playbook 02.' },
   { day: 17, img: B(17), title: 'The real map from OpenStreetMap', what: 'A chapter of the Full Miami guide.' },
   { day: 18, img: B(18), title: 'The 8 images and the 30-second film', what: 'Chapter 01 of Playbook 03, the launch kit that sells a tower.' },
-  { day: 19, img: B(19), title: 'Houses from usernames', what: 'A chapter of the Full City guide.' },
+  // 1/12 sera (Nico: «togli Omnya City»): day 19 is a chapter of the Full Burj Al Waha guide, no more City
+  { day: 19, img: B(19), title: 'The rooms inside floor 11B', what: 'Chapter 04 of the Full Burj Al Waha guide: living, kitchen and master suite.' },
   { day: 20, img: B(20), title: 'The formula for clips', what: 'Section 04 of the full prompt files.' },
   { day: 21, img: B(21), title: 'Choose your floor', what: 'Chapter 02 of Playbook 03: the website that sells the floors.' },
   { day: 22, title: 'The edit that keeps them watching', what: 'Chapter 04 of Playbook 02.' },
