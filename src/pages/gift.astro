@@ -1,6 +1,9 @@
 ---
 // /gift (1/12/2026, Nico: «niente mail, si entra diretto; apertura strafiga uguale per sempre, poi l'albero dove prendono
 // il gift, poi il video, poi Under the tree con l'offerta di Natale e sotto una barra piccola del club a 9 € al mese»).
+// 1/12 sera (Nico): «quando schiacciano compra ora devono venire fuori la carta da mettere» → the €69 card opens Stripe inside
+// the page (api/embed-checkout.js, product christmas-pack), the payment link stays as the fallback; the club card shows no price,
+// «Join The 3D Future, our course to become a 3D expert».
 // The stories say «Write GIFT below», Instant DM sends omnyalab.com/gift. The tree is one WebGL scene (public/advent/tree.js,
 // three r160 from public/advent/vendor, no build step): the opening is the same every day, then 21 glass baubles with one
 // of our projects inside and three gifts under the tree. Tap today's bauble and the gift opens, no email.
@@ -10,7 +13,7 @@ import RiyadhBlackFriday from '../components/RiyadhBlackFriday.astro';
 import { DOORS, opensAt, ADVENT_END } from '../lib/advent';
 const data = JSON.stringify(DOORS.map((d) => ({ ...d, at: opensAt(d.day) })));
 // Nico's Christmas video (16:9, in public/learn/watch/): until it exists the section and the «Watch this» button stay out
-const VIDEO = '';
+const VIDEO = '/learn/watch/advent_nico.mp4';   // 1/12 sera: Nico's Christmas message, VideoHub film NATALE-NICO v1, 24 fps
 ---
 <Base page="learn" header={false} footer={false} title="24 gifts until Christmas" description="The Omnya Advent calendar: a gift every day until Christmas, from the studio that builds 3D with Claude." og="/og/mastery.jpg" ogAlt="The Omnya Advent calendar">
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;700;800&display=swap" rel="stylesheet">
@@ -37,7 +40,7 @@ const VIDEO = '';
     <h2>A message from Nico</h2>
     <p class="xm-sub">Watch this before you open your gift <span aria-hidden="true">↓</span></p>
     <div class="xm-vid">
-      <video data-vid src={VIDEO} playsinline preload="metadata" poster="/learn/av_hero.webp" aria-label="Nico explains the Advent calendar"></video>
+      <video data-vid src={VIDEO} playsinline preload="metadata" poster="/learn/advent_nico_poster.webp" aria-label="Nico explains the Advent calendar"></video>
       <button class="xm-play" type="button" data-play aria-label="Play the video"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg></button>
     </div>
   </section>
@@ -48,14 +51,15 @@ const VIDEO = '';
     <p class="xm-or">Not ready for everything? Start here.</p>
     <a class="xm-club" href="/the-3d-future">
       <span class="xm-club-fx" aria-hidden="true"></span>
-      <span class="xm-club-k">The 3D Future · our club</span>
-      <span class="xm-club-t"><b>€9 a month</b>, all December</span>
+      <span class="xm-club-k">The 3D Future · our course</span>
+      <span class="xm-club-t"><b>Join The 3D Future</b></span>
+      <span class="xm-club-s">Our course to become a 3D expert with Claude.</span>
       <ul class="xm-club-l">
         <li>Every Full guide and the House skill</li>
         <li>A new lesson every Friday</li>
         <li>Write to Nico directly</li>
       </ul>
-      <span class="xm-club-go">Join the club →</span>
+      <span class="xm-club-go">Join The 3D Future →</span>
     </a>
   </section>
 
@@ -84,6 +88,23 @@ const VIDEO = '';
           <a class="xm-go" data-get href="#">Get it →</a>
           <small class="xm-pp">Next bauble in <b data-next2>00:00:00</b></small>
         </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="xm-sheet" data-paysheet hidden>
+    <div class="xm-card xm-paycard" role="dialog" aria-modal="true" aria-labelledby="xm-ph">
+      <button class="xm-x" type="button" data-px aria-label="Close">✕</button>
+      <div class="xm-body">
+        <small>Christmas offer · until 25 December</small>
+        <h2 id="xm-ph">Everything we teach</h2>
+        <p class="xm-pz"><s>€260</s><b>€69</b></p>
+        <input class="xm-in" data-pem type="email" autocomplete="email" placeholder="Your email" aria-label="Your email" maxlength="120">
+        <input class="xm-in" data-pcn autocomplete="cc-name" placeholder="Name on card (optional)" aria-label="Name on card" maxlength="80">
+        <div class="xm-ec load" data-ec></div>
+        <button class="xm-go xm-paygo" type="button" data-paygo>Pay €69 →</button>
+        <span class="xm-err" data-perr></span>
+        <small class="xm-pp">Secure payment by Stripe. Everything opens on the next page.</small>
       </div>
     </div>
   </div>
@@ -181,6 +202,18 @@ html,body{background:#0b0506}
 .xm-pp a{color:inherit}
 .xm-done{display:flex;flex-direction:column;gap:12px;margin-top:4px}
 .xm-ok{margin:0;display:flex;align-items:center;gap:10px;font-size:18px!important;color:#fff!important}
+.xm-club-s{font-size:15px;color:#fbf8f2cc;margin-top:-4px}
+.xm-paycard{width:min(460px,100%)}
+.xm-paycard .xm-body>small:first-child{padding-right:46px}
+.xm-pz{display:flex;align-items:baseline;gap:10px;margin:-2px 0 4px!important}
+.xm-pz s{color:#fbf8f280;font-size:18px}
+.xm-pz b{font-size:34px;font-weight:800;color:var(--gold);letter-spacing:-.02em}
+.xm-in{height:48px;border-radius:12px;border:1px solid #ffffff2a;background:#ffffff0d;color:#fff;padding:0 14px;font:500 16px Inter,-apple-system,sans-serif}
+.xm-ec{min-height:120px}
+.xm-ec.load{background:linear-gradient(90deg,#ffffff08 25%,#ffffff14 50%,#ffffff08 75%) 0 0/200% 100%;border-radius:12px;animation:xmld 1.2s linear infinite}
+@keyframes xmld{to{background-position:-200% 0}}
+.xm-paygo{border:0;cursor:pointer;font-family:inherit}
+.xm-paygo:disabled{opacity:.6}
 .xm-ok span{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:#e8c98a;color:#2a1205;font-weight:800;font-size:16px}
 </style>
 
@@ -228,7 +261,7 @@ html,body{background:#0b0506}
     err.hidden = true;
     const body = JSON.stringify({ name, email, free: 'advent', page: 'gift', company: form.elements.company.value, k: qs.get('k') || '', cv: 'v3', nl: form.elements.nl.checked });
     fetch('/api/optin', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body }).catch(() => {});
-    try { localStorage.setItem(KEY, JSON.stringify({ n: name.split(' ')[0] })); } catch (e) {}
+    try { localStorage.setItem(KEY, JSON.stringify({ n: name.split(' ')[0], e: email })); } catch (e) {}
     if (cur) fill(cur);
   });
   setInterval(() => { const n2 = sheet.querySelector('[data-next2]'); if (n2) n2.textContent = nx.textContent; }, 1000);
@@ -240,4 +273,56 @@ html,body{background:#0b0506}
   if (vid && play) play.addEventListener('click', () => { if (vid.getAttribute('src')) { vid.controls = true; vid.play(); play.hidden = true; } });
   if (qs.get('dono')) setTimeout(() => show(doors[Number(qs.get('dono')) - 1]), 300);
 } }
+</script>
+
+<script is:inline>
+// 1/12 (Nico): Get everything · €69 opens the card fields here, like the funnels (api/embed-checkout.js, christmas-pack → thanks/everything).
+// If Stripe does not open, the button goes to the payment link with the email filled in, as before.
+{ const LINK = 'https://buy.stripe.com/28EaEWdp38wg8BU3U98so1k', ps = document.querySelector('[data-paysheet]')
+  const go = document.querySelector('.xm-under [data-bfgo]')
+  if (ps && go) {
+    const em = ps.querySelector('[data-pem]'), cn = ps.querySelector('[data-pcn]'), box = ps.querySelector('[data-ec]'), btn = ps.querySelector('[data-paygo]'), err = ps.querySelector('[data-perr]')
+    const okMail = (e) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(e)
+    const link = () => { const e = em.value.trim(); location.href = LINK + (okMail(e) ? '?prefilled_email=' + encodeURIComponent(e) : '') }
+    const LOOK = { theme: 'night', inputs: 'condensed', labels: 'above', variables: { colorPrimary: '#e8c98a', colorBackground: '#1e0f11', colorText: '#ffffff', colorTextSecondary: '#e6d7c3', colorTextPlaceholder: '#8a7a70', colorDanger: '#ff8a8a', fontFamily: 'Inter, system-ui, sans-serif', fontSizeBase: '16px', borderRadius: '12px', spacingUnit: '4px' },
+      rules: { '.Input': { border: '1px solid #ffffff2a', boxShadow: 'none' }, '.Input:focus': { border: '1px solid #e8c98a', boxShadow: '0 0 0 3px #e8c98a40' }, '.Label': { color: '#fbf8f2', fontWeight: '500', fontSize: '14px' } } }
+    const loadStripe = () => window.Stripe ? Promise.resolve() : new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'https://js.stripe.com/endive/stripe.js'; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc) })
+    let actions = null, busy = false
+    async function mount() {
+      if (actions || busy) return; busy = true; box.className = 'xm-ec load'
+      try {
+        const [r] = await Promise.all([fetch('/api/embed-checkout', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ p: 'christmas-pack', card: true }) }), loadStripe()])
+        if (!r.ok) throw new Error('no session')
+        const d = await r.json(), st = window.Stripe(d.pk)
+        let co = st.initCheckoutElementsSdk({ clientSecret: d.cs, adaptivePricing: { allowed: true }, elementsOptions: { appearance: LOOK, fonts: [{ cssSrc: 'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap' }] } })
+        if (co && co.then) co = await co
+        const res = await co.loadActions(); if (res.type !== 'success') throw new Error('no actions')
+        const pel = co.createPaymentElement({ layout: 'tabs', paymentMethodOrder: ['card', 'apple_pay', 'google_pay', 'klarna', 'amazon_pay'], wallets: { link: 'never' }, terms: { card: 'never' } })
+        box.className = 'xm-ec'; pel.mount(box); actions = res.actions
+      } catch (e) { console.warn('[checkout]', e); box.className = 'xm-ec'; box.hidden = true; actions = null }
+      busy = false
+    }
+    const open = (e) => { e.preventDefault(); e.stopPropagation()
+      let me = null; try { me = JSON.parse(localStorage.getItem('omnya-advent-mail') || 'null') } catch (x) {}
+      if (me && me.e && !em.value) em.value = me.e
+      ps.hidden = false; mount() }
+    go.addEventListener('click', open, true)
+    btn.addEventListener('click', async () => {
+      if (!actions) return link()
+      const e = em.value.trim(); err.textContent = ''
+      if (!okMail(e)) { err.textContent = 'Write your email so we can send you everything'; em.focus(); return }
+      btn.disabled = true
+      try {
+        const u = await actions.updateEmail(e); if (u && u.type === 'error') throw u.error
+        const n = cn.value.trim(); if (n) { const nm = await actions.updateIndividualName(n); if (nm && nm.type === 'error') throw nm.error }
+        const r = await actions.confirm(); if (r && r.type === 'error') throw r.error
+      } catch (x) { err.textContent = (x && x.message) || 'Payment did not go through, try again' }
+      btn.disabled = false
+    })
+    const shut = () => { ps.hidden = true }
+    ps.querySelector('[data-px]').addEventListener('click', shut)
+    ps.addEventListener('click', (e) => { if (e.target === ps) shut() })
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !ps.hidden) shut() })
+    if (new URLSearchParams(location.search).has('pay')) setTimeout(() => go.click(), 600)
+  } }
 </script>
