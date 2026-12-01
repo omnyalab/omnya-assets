@@ -201,7 +201,7 @@ const PASSI={
   e2b:{src:'clip/e2b.mp4',to:'bedroom',at:3.4}, b2e:{src:'clip/b2e.mp4',to:'ingresso',at:3.4}, k2b:{src:'clip/k2b.mp4',to:'bedroom',at:8.2},
   b2t:{src:'clip/b2t.mp4',to:'terrazzo',at:1.6}, l2p:{src:'clip/l2p.mp4',to:'piscina',at:3.0}, p2k:{src:'clip/p2k.mp4',to:'kitchen',at:1.8}, k2p:{src:'clip/k2p.mp4',to:'piscina',at:1.8}, p2l:{src:'clip/p2l.mp4',to:'living',at:4.9}, t2b:{src:'clip/t2b.mp4',to:'bedroom',at:1.6}
 };
-const VER='?v='+Date.now();Object.values(PASSI).forEach(p=>{p.poster=p.src.replace('.mp4','.jpg')+VER;p.src+=VER});
+const AV1=(()=>{try{return document.createElement('video').canPlayType('video/mp4; codecs="av01.0.08M.10"')==='probably'}catch(e){return false}})();const VER='?v=hq1';Object.values(PASSI).forEach(p=>{p.poster=p.src.replace('.mp4','.jpg')+VER;p.src=(AV1?p.src.replace('.mp4','.av1.mp4'):p.src)+VER});
 // le stanze nella mappa (variante F), in % del riquadro
 const MAPPA={piscina:[14,8,'Pool'],fuori:[14,80,'Outside'],ingresso:[38,58,'Entrance'],living:[14,30,'Living'],kitchen:[56,30,'Kitchen'],bedroom:[82,58,'Bedroom'],terrazzo:[84,24,'Terrace']};
 const LINEE=[['fuori','ingresso'],['ingresso','living'],['ingresso','kitchen'],['living','kitchen'],['ingresso','bedroom',1],['kitchen','bedroom',1],['bedroom','terrazzo'],['living','piscina']];
@@ -499,7 +499,7 @@ ricomincia(); requestAnimationFrame(disegna);
 </style>
 <script>
 // il marchio Omnya sopra a tutto il giro (versione col logo fino al saldo)
-(function(){const st=document.getElementById('st'),ov=st.querySelector('.ov'),m=document.createElement('img');m.className='omk';m.src='marchio_1920.png';m.alt='';st.insertBefore(m,ov);
+(function(){return;const st=document.getElementById('st'),ov=st.querySelector('.ov'),m=document.createElement('img');m.className='omk';m.src='marchio_1920.png';m.alt='';st.insertBefore(m,ov);
   const d=document.createElement('div');d.className='omsub';d.textContent='Images, films & interactive 3D';st.insertBefore(d,ov)})();
 </script>
 </body></html>
