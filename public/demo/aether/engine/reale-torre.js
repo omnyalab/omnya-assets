@@ -27,7 +27,7 @@ export async function creaRealeTorre(S, M, { renderer, scene, camera, T, W, H, u
   async function blob(n) { if (QC) n = n.replace(/^clip\//, QC + '/'); for (let k = 0; ; k++) { try { const r = await fetch(base + n + '.mp4'); if (!r.ok) throw new Error(r.status); return URL.createObjectURL(await r.blob()); } catch (e) { if (k >= 3) throw e; await new Promise(t => setTimeout(t, 300 * (k + 1))); } } }
   const V = {};
   await Promise.all([...new Set(Object.values(R.clip).flat())].map(async n => { const v = document.createElement('video'); v.muted = true; v.playsInline = true; v.preload = 'auto'; v.src = await blob(n);
-    await new Promise(ok => { v.onloadeddata = ok; v.load(); }); v.style.cssText = css; v.dataset.nome = n; box.appendChild(v); V[n] = v; }));
+    await (window.OmnyaLoad ? (v.load(), OmnyaLoad.ready(v)) : new Promise(ok => { v.onloadeddata = ok; v.load(); }));   /* 2/12: iPhone in risparmio energetico non decodifica mai: si va avanti e parte al primo tocco */ v.style.cssText = css; v.dataset.nome = n; box.appendChild(v); V[n] = v; }));
   const seek = (v, t) => Math.abs(v.currentTime - t) < 1e-3 ? Promise.resolve() : new Promise(ok => { const f = () => { v.removeEventListener('seeked', f); ok(); }; v.addEventListener('seeked', f); setTimeout(f, 3000); v.currentTime = t; });
 
   // ---------- dissolvenze a tempo del motore (uguali dal vivo e nei giri registrati a passi) ----------

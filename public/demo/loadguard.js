@@ -6,6 +6,10 @@
    - OmnyaLoad.watch(): from then on, if the number does not move for 25 seconds, or a page calls
      OmnyaLoad.fail(), the number goes and a card says the 3D did not load, with a button that reloads the page.
    - OmnyaLoad.done(): the page calls it once the number is at 100 and the demo is on screen.
+   2/12 (Nico: "a me arrivano a 100, ai clienti si fermano al 99%"): iPhones in Low Power Mode and the in-app
+   browsers of Instagram/WhatsApp never play a video on their own and never decode it, so "ready" never came.
+   Now ready() also lets go when the phone says no (the first frame or the poster stays on screen), and the first
+   tap anywhere starts every video the page wanted to play, with a small "Tap to start" until then.
    Nothing is stored and nothing is sent. */
 (function () {
   if (window.OmnyaLoad) return;
@@ -40,6 +44,44 @@
     document.body.appendChild(box);
   }
 
+  // ---- videos the phone refused to start: they start on the first tap ----
+  var MP = HTMLMediaElement.prototype, play0 = MP.play, pause0 = MP.pause, okV = new WeakSet(), vids = new Set();
+  var nudging = false, blocked = false, hint = null;
+  MP.play = function () {
+    var v = this; vids.add(v); v.__lp = Date.now();
+    var pr = play0.apply(v, arguments);
+    if (pr && pr.then && !nudging) pr.then(function () { okV.add(v); v.__want = false; }, function (e) { if (e && e.name === 'NotAllowedError') { v.__want = true; refuse(); } });
+    return pr;
+  };
+  MP.pause = function () { this.__want = false; return pause0.apply(this, arguments); };
+  function refuse() { if (blocked) return; blocked = true; showHint(); }
+  function showHint() {
+    if (!blocked || hint || !document.body || !(finished || document.body.dataset.pronto === '1')) return;
+    var st = document.createElement('style');
+    st.textContent = '.olt{position:fixed;left:50%;bottom:max(28px,env(safe-area-inset-bottom));z-index:2147483001;transform:translateX(-50%);padding:12px 20px;border-radius:999px;color:#fff;font:600 15px/1 -apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",Arial,sans-serif;letter-spacing:-.01em;white-space:nowrap;pointer-events:none;background:rgba(18,24,32,.5);-webkit-backdrop-filter:blur(24px) saturate(180%);backdrop-filter:blur(24px) saturate(180%);box-shadow:inset 0 0 0 .5px rgba(255,255,255,.45),0 12px 30px -12px rgba(0,0,0,.5);animation:oltin .5s ease both,oltp 2.4s ease-in-out .5s infinite}' +
+      '@keyframes oltin{from{opacity:0;transform:translate(-50%,8px)}}@keyframes oltp{50%{opacity:.72}}';
+    document.head.appendChild(st);
+    hint = document.createElement('div'); hint.className = 'olt'; hint.setAttribute('role', 'status');
+    hint.textContent = it ? 'Tocca per iniziare' : 'Tap to start';
+    document.body.appendChild(hint);
+  }
+  var poll = setInterval(function () { if (hint || unlocked) return clearInterval(poll); showHint(); }, 400);
+  var unlocked = false;
+  function unlock() {
+    if (!blocked && unlocked) return;
+    document.querySelectorAll('video').forEach(function (v) { vids.add(v); });
+    var t0 = Date.now(), left = 0;
+    vids.forEach(function (v) {
+      if (okV.has(v)) return;
+      left++;
+      var want = v.__want, at = v.currentTime;
+      nudging = true; var pr; try { pr = play0.call(v); } catch (e) {} nudging = false;
+      if (pr && pr.then) pr.then(function () { okV.add(v); v.__want = false; if (!want && !(v.__lp > t0)) { pause0.call(v); try { v.currentTime = at; } catch (e) {} } }, function () {});
+    });
+    if (blocked) { unlocked = true; if (hint) { hint.style.transition = 'opacity .3s'; hint.style.opacity = '0'; setTimeout(function () { hint && hint.remove(); }, 320); } }
+  }
+  ['touchend', 'pointerup', 'click', 'keydown'].forEach(function (e) { addEventListener(e, unlock, { capture: true, passive: true }); });
+
   window.OmnyaLoad = {
     watch: function () {
       clearInterval(timer);
@@ -52,23 +94,29 @@
         if (Date.now() - since > STALL) card();
       }, 1000);
     },
-    done: function () { finished = true; clearInterval(timer); },
+    done: function () { finished = true; clearInterval(timer); showHint(); },
     fail: card,
+    get blocked() { return blocked; },
+    // resolves when the video can show its first frame, or as soon as the phone refuses to start it
+    // (then it starts on the first tap). Never waits more than 6 s once called.
     ready: function (v) {
       return new Promise(function (res) {
         var ok = false;
         var go = function () { if (ok) return; ok = true; res(); };
         if (v.readyState >= 2) return go();
         ['loadeddata', 'canplay', 'playing'].forEach(function (e) { v.addEventListener(e, go, { once: true }); });
+        var meta = function () { if (v.readyState >= 1) go(); else { v.addEventListener('loadedmetadata', go, { once: true }); setTimeout(go, 1500); } };
         // iPhone: only the metadata comes unless the video plays; a muted instant of play makes it decode
         var nudge = function () {
           if (ok) return;
-          v.muted = true;
-          var p = v.play();
-          if (p && p.then) p.then(function () { v.pause(); try { v.currentTime = 0; } catch (e) {} go(); }).catch(function () {});
+          v.muted = true; vids.add(v);
+          nudging = true; var p; try { p = play0.call(v); } catch (e) {} nudging = false;
+          if (p && p.then) p.then(function () { okV.add(v); pause0.call(v); try { v.currentTime = 0; } catch (e) {} go(); }).catch(function (e) { if (e && e.name === 'NotAllowedError') { refuse(); meta(); } });
+          else meta();
         };
         v.addEventListener('loadedmetadata', function () { setTimeout(nudge, 300); }, { once: true });
-        setTimeout(nudge, 4000);
+        setTimeout(nudge, 2500);
+        setTimeout(go, 6000);
         v.addEventListener('error', function () { card(); }, { once: true });
       });
     },

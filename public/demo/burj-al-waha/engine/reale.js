@@ -24,7 +24,7 @@ export async function creaReale(S, M, { renderer, scene, camera, T, W, H, ui, RE
   const nomi = [...new Set([...(R.intro ? [R.intro] : []), ...Object.values(R.clip).flat()])], V = {};   // R.intro: la clip d'arrivo che parte da sola all'inizio (strisce)
   async function blob(n) { for (let k = 0; ; k++) { try { const r = await fetch(base + n + '.mp4'); if (!r.ok) throw new Error(r.status); return URL.createObjectURL(await r.blob()); } catch (e) { if (k >= 3) throw e; await new Promise(t => setTimeout(t, 300 * (k + 1))); } } }
   await Promise.all(nomi.map(async n => { const v = document.createElement('video'); v.muted = true; v.playsInline = true; v.preload = 'auto'; v.src = await blob(n);
-    await new Promise(ok => { v.onloadeddata = ok; v.load(); }); v.dataset.nome = n; V[n] = v; }));
+    await (window.OmnyaLoad ? (v.load(), OmnyaLoad.ready(v)) : new Promise(ok => { v.onloadeddata = ok; v.load(); }));   /* 2/12: iPhone in risparmio energetico non decodifica mai: si va avanti e parte al primo tocco */ v.dataset.nome = n; V[n] = v; }));
   const prima = Object.values(R.clip)[0][0];
   let cur = V[prima], t0 = -1, quante = {};   // t0 < 0: clip ferma sul primo fotogramma
   const seek = (v, t) => Math.abs(v.currentTime - t) < 1e-3 ? Promise.resolve() : new Promise(ok => { const f = () => { v.removeEventListener('seeked', f); ok(); }; v.addEventListener('seeked', f); setTimeout(f, 3000); v.currentTime = t; });
