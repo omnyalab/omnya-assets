@@ -1,0 +1,154 @@
+/* 2/12 (Nico, board «Le card di Buddy sul computer»: «la seconda … più adattate, tutte le grandezze, anche le domande, riempire
+   tutto meglio sul PC»): Buddy's cards on a computer are B, one wide card floating over the blurred tower, with everything
+   sized for the big screen: bigger words, the answers as photo tiles in one row, two columns where a card has two parts.
+   The phone stays as it is (funnel-b2.css). */
+@media (min-width: 1024px) {
+  .jov.b2 { background: #070d22 url(/club/bg-burj-fog.webp) center / cover no-repeat }
+  .jov.b2::before { content: ""; position: fixed; inset: 0; background: rgba(7,13,34,.5); -webkit-backdrop-filter: blur(24px); backdrop-filter: blur(24px) }
+  .b2col { inset: max(24px, 4vh) 32px; max-width: 1240px; border-radius: 36px; box-shadow: 0 0 0 1px rgba(255,255,255,.1), 0 50px 120px rgba(0,0,0,.6); --px: clamp(48px, 5.4vw, 80px) }
+  .b2s { padding: 118px var(--px) 30px; gap: 18px }
+  .b2s > .ft { margin: auto calc(-1 * var(--px)) -30px; padding: 30px var(--px) 30px; display: flex; flex-direction: column; align-items: center; gap: 6px }
+  .b2 .b2-go { width: 440px; min-height: 66px; border-radius: 20px; font-size: 20px }
+  .b2 .alt { font-size: 16px }
+  .b2segs { left: 44px; right: 44px; top: 24px; gap: 6px }
+  .b2segs i { height: 4px }
+  .b2who { left: 34px; right: 34px; top: 40px; font-size: 17px }
+  .b2who img { width: 40px; height: 40px }
+  .b2who small { font-size: 14px }
+  .b2band { height: 104px; background: linear-gradient(180deg, #172f86 0, #172f86 72%, rgba(23,47,134,0)) }
+
+  /* the words */
+  .b2 .q { font-size: clamp(40px, 3.9vw, 56px); line-height: 1.04; text-align: center; max-width: 960px; margin-inline: auto }
+  .b2 .hint, .b2 .b2-sub2, .b2 .more { text-align: center; font-size: 18px }
+  .b2 .cap { font-size: 21px }
+  .b2bud { justify-content: center; gap: 14px }
+  .b2bud img { width: 60px; height: 60px }
+  .b2bud p { padding: 13px 20px; border-radius: 20px; font-size: 18px; max-width: 640px }
+
+  /* 1 · the video as a trailer, the words bottom left */
+  .b2s.hk { padding: 0 }
+  .b2 .bgv { inset: 0; aspect-ratio: auto }
+  .b2 .bgv .pv, .b2 .bgv video { object-position: 50% 30% }
+  .b2 .bgv::after { background: linear-gradient(90deg, rgba(5,10,30,.9) 0, rgba(5,10,30,.5) 40%, rgba(5,10,30,0) 68%), linear-gradient(180deg, rgba(0,0,0,.55), rgba(0,0,0,0) 24%) }
+  .b2s.hk > :not(.bgv) { margin-left: var(--px); max-width: 540px }
+  .b2s.hk > .q { margin-top: auto; font-size: clamp(52px, 5vw, 72px); text-align: left; margin-right: 0 }
+  .b2s.hk .b2bud { justify-content: flex-start }
+  .b2s.hk > .ft { margin: 22px 0 64px var(--px); padding: 0; align-items: flex-start; background: none }
+  .b2s.hk .alt { padding-left: 0 }
+
+  /* 2 · how: three big cards */
+  .b2 .how { grid-template-columns: repeat(3, 1fr); gap: 20px; width: 100%; max-width: 1080px; margin: 8px auto 0 }
+  .b2 .how li { grid-template-columns: 1fr; gap: 16px; text-align: center; justify-items: center; padding: 16px 16px 22px; border-radius: 26px }
+  .b2 .how .hi { width: 100% }
+  .b2 .how img { width: 100%; height: auto; aspect-ratio: 4 / 3; border-radius: 18px }
+  .b2 .how .hi i { width: 34px; height: 34px; font-size: 17px; line-height: 34px; top: 10px; left: 10px }
+  .b2 .how b { font-size: 22px } .b2 .how small { font-size: 16px }
+
+  /* the questions: one row of big tiles, a photo of our builds in each */
+  .b2s.ask .b2-opts:not(.im) { grid-template-columns: repeat(var(--n, 4), 1fr); gap: 16px; width: 100%; max-width: 1100px; margin: 10px auto 0 }
+  .b2s[data-k="who"] { --n: 5 } .b2s[data-k="now"] { --n: 3 }
+  .b2s.ask .b2-opts:not(.im) .o { display: flex; flex-direction: column; justify-content: flex-end; align-items: flex-start; gap: 0; min-height: clamp(240px, 40vh, 400px); padding: 20px; border-radius: 24px; overflow: hidden; isolation: isolate; font-size: 20px; line-height: 1.2; background: linear-gradient(160deg, #24449f, #0f1d4d) }
+  .b2s.ask .b2-opts:not(.im) .o::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, rgba(5,10,30,.05) 20%, rgba(5,10,30,.9)), var(--ph, none) center / cover no-repeat; transition: transform .6s cubic-bezier(.2,.7,.2,1) }
+  .b2s.ask .b2-opts:not(.im) .o::after { content: ""; position: absolute; inset: 0; z-index: -1; background: #2f6bff; opacity: 0; transition: opacity .25s }
+  .b2s.ask .b2-opts:not(.im) .o[aria-checked="true"]::after { opacity: .42 }
+  .b2s.ask .b2-opts:not(.im) .o[aria-checked="true"] { box-shadow: 0 0 0 3px #fff, 0 20px 40px rgba(20,60,200,.45) }
+  .b2s.ask .b2-opts:not(.im) .o .e { position: absolute; left: 16px; top: 16px; width: 56px; height: 56px; border-radius: 18px; font-size: 30px; background: rgba(255,255,255,.16); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px) }
+  .b2s.ask .b2-opts:not(.im) .o .ck { position: absolute; right: 16px; top: 16px; width: 30px; height: 30px }
+  .b2s.ask .b2-opts:not(.im) .o .t { text-wrap: balance; text-shadow: 0 2px 12px rgba(0,0,0,.4) }
+  @media (hover: hover) { .b2s.ask .b2-opts:not(.im) .o:hover::before { transform: scale(1.05) } .b2s.ask .b2-opts:not(.im) .o:hover { box-shadow: inset 0 0 0 1.5px rgba(255,255,255,.6) } }
+  .b2s.ask[data-k="kit"] .b2-opts:not(.im) .o .e { left: 50%; top: 38%; translate: -50% -50%; width: 92px; height: 92px; border-radius: 28px; font-size: 48px }
+  .o[data-ask="use"][data-v="clients"] { --ph: url(/learn/cresta_living_real.webp) }
+  .o[data-ask="use"][data-v="projects"] { --ph: url(/learn/burt_towers_real.webp) }
+  .o[data-ask="use"][data-v="service"] { --ph: url(/club/v-stadium.webp) }
+  .o[data-ask="use"][data-v="learn"] { --ph: url(/learn/burt_towers_white.webp) }
+  .o[data-ask="who"][data-v="developers"] { --ph: url(/club/v-riyadh.webp) }
+  .o[data-ask="who"][data-v="architects"] { --ph: url(/learn/cresta_front_white.webp) }
+  .o[data-ask="who"][data-v="interiors"] { --ph: url(/learn/burt_living_real.webp) }
+  .o[data-ask="who"][data-v="hotels"] { --ph: url(/learn/cresta_pool_real.webp) }
+  .o[data-ask="who"][data-v="me"] { --ph: url(/club/v-house.webp) }
+  .o[data-ask="now"][data-v="new"] { --ph: url(/learn/burt_living_white.webp) }
+  .o[data-ask="now"][data-v="images"] { --ph: url(/learn/cresta_front_real.webp) }
+  .o[data-ask="now"][data-v="sell"] { --ph: url(/learn/burt_night_real.webp) }
+
+  /* 5 · what you build first: four tall photos */
+  .b2 .b2-opts.im { grid-template-columns: repeat(4, 1fr); gap: 16px; width: 100%; max-width: 1100px; margin: 10px auto 0 }
+  .b2 .b2-opts.im .o { border-radius: 24px; aspect-ratio: auto; height: clamp(300px, 46vh, 460px) }
+  .b2 .b2-opts.im .t { padding: 60px 18px 18px } .b2 .b2-opts.im .t b { font-size: 22px } .b2 .b2-opts.im .t small { font-size: 15px }
+
+  /* 8 · building the plan */
+  .b2 .load { gap: 34px }
+  .b2 .b2-ring { width: 280px; height: 280px } .b2 .b2-ring img { inset: 44px; width: 192px; height: 192px } .b2 .b2-ring .pct { font-size: 24px; bottom: -40px }
+  .b2 .b2-chk { grid-template-columns: 1fr 1fr; gap: 14px 28px; max-width: 900px; margin-top: 28px }
+  .b2 .b2-chk li { font-size: 18px; padding: 14px 16px; border-radius: 18px; background: rgba(255,255,255,.06) }
+
+  /* 9 · the plan: the card left, the four steps right */
+  .b2s[data-k="plan"] { display: grid; grid-template-columns: 1fr 1fr; column-gap: 28px; row-gap: 18px; align-content: start }
+  .b2s[data-k="plan"] > .q, .b2s[data-k="plan"] > .b2bud, .b2s[data-k="plan"] > .ft { grid-column: 1 / -1 }
+  .b2s[data-k="plan"] > .pc { grid-column: 1; align-self: start }
+  .b2s[data-k="plan"] > .tl2 { grid-column: 2 }
+  .b2s[data-k="plan"] > .ft { align-self: end }
+  .b2 .b2-pimg { aspect-ratio: 16 / 9 } .b2 .pt { font-size: 26px } .b2 .pb { padding: 16px 20px 20px; gap: 10px } .b2 .chips2 span { font-size: 15px; padding: 8px 12px }
+  .b2 .tl2 { gap: 10px } .b2 .tl2 li { padding: 14px 16px; border-radius: 20px; grid-template-columns: 38px 1fr; gap: 14px }
+  .b2 .tl2 i { width: 38px; height: 38px; font-size: 16px } .b2 .tl2 small { font-size: 13px } .b2 .tl2 b { font-size: 19px } .b2 .tl2 span { font-size: 15.5px }
+
+  /* 10 · the course: the video left, the steps right */
+  .b2s[data-k="course"] { display: grid; grid-template-columns: 1.15fr 1fr; column-gap: 28px; row-gap: 14px; align-content: start }
+  .b2s[data-k="course"] > .q, .b2s[data-k="course"] > .b2bud, .b2s[data-k="course"] > .b2-sub2, .b2s[data-k="course"] > .ft { grid-column: 1 / -1 }
+  .b2s[data-k="course"] > .pst { grid-column: 1; align-self: start }
+  .b2s[data-k="course"] > .cl, .b2s[data-k="course"] > .more { grid-column: 2 }
+  .b2s[data-k="course"] > .more { text-align: left }
+  .b2s[data-k="course"] > .ft { align-self: end }
+  .b2 .pst .chip { font-size: 15px; padding: 9px 13px } .b2 .pst .play { width: 64px; height: 64px; right: 18px; bottom: 18px } .b2 .pst .play::after { left: 25px; top: 19px; border-left-width: 20px; border-top-width: 13px; border-bottom-width: 13px }
+  .b2 .cl { gap: 10px } .b2 .cl li { grid-template-columns: 112px 1fr auto; gap: 16px; padding: 8px; border-radius: 18px }
+  .b2 .cl img { width: 112px; height: 63px; border-radius: 10px } .b2 .cl b { font-size: 17px } .b2 .cl em { font-size: 15px } .b2 .tg { font-size: 14px }
+
+  /* 11 · the club in your pocket: the phone left, the screens right */
+  .b2 .b2-app { --pw: 300px; grid-template-columns: var(--pw) minmax(0, 380px); justify-content: center; align-items: center; column-gap: 56px; row-gap: 16px }
+  .b2 .ph3 { grid-row: 1 / 3 }
+  .b2 .feat { grid-template-columns: 1fr 1fr; width: 100%; gap: 8px; padding: 0; background: none; align-self: end }
+  .b2 .feat button { min-height: 60px; border-radius: 16px; font-size: 17px; background: rgba(255,255,255,.1) }
+  .b2 .fcap { align-self: start; text-align: left; font-size: 22px; line-height: 1.3 }
+
+  /* 12 · the Vault: four cards in view */
+  .b2 .vc { gap: 16px; margin-inline: calc(-1 * var(--px)); padding-inline: var(--px); scroll-padding: 0 var(--px) }
+  .b2 .b2-vcard { width: calc((100% - 48px) / 4); border-radius: 24px }
+  .b2 .b2-vcard b { font-size: 22px } .b2 .b2-vcard .vn { font-size: 13px }
+
+  /* 13 · everything you get */
+  .b2 .b2-stack { width: 100%; max-width: 860px; margin: 4px auto 0; padding: 12px 26px; border-radius: 26px }
+  .b2 .b2-stack .b2-row { font-size: 18px; padding: 12px 0; grid-template-columns: 28px 1fr auto; gap: 14px }
+  .b2 .b2-stack .b2-row i { width: 26px; height: 26px }
+  .b2 .b2-stack s { font-size: 17px } .b2 .b2-stack em { font-size: 15px }
+  .b2 .tot { font-size: 18px } .b2 .you { font-size: 20px } .b2 .you b { font-size: 60px } .b2 .you small { font-size: 18px }
+  .b2 .note { font-size: 16px }
+
+  /* 14 · join: what you get left, the form right */
+  .b2s[data-k="join"] { display: grid; grid-template-columns: 1fr 1fr; column-gap: 32px; row-gap: 14px; align-content: start }
+  .b2s[data-k="join"] > * { grid-column: 2 }
+  .b2s[data-k="join"] > .q { grid-column: 1 / -1 }
+  .b2s[data-k="join"] > .now { grid-column: 1; grid-row: 2 / span 8; align-self: start }
+  .b2 .now { padding: 22px 24px; gap: 14px; border-radius: 24px } .b2 .now p:not(.k) { font-size: 18px; grid-template-columns: 28px 1fr } .b2 .now i { width: 26px; height: 26px } .b2 .now .k { font-size: 13px }
+  .b2 .b2f .field input { height: 60px; font-size: 18px; border-radius: 16px }
+  .b2s[data-k="join"] .b2-go { width: 100% }
+}
+@media (min-width: 1024px) {
+  /* the words and the answers sit in the middle of the card, the green button at the bottom */
+  .b2s:not(.hk):not([data-k="plan"]):not([data-k="course"]):not([data-k="join"]) > .q { margin-top: auto }
+  .b2s.ask .b2-go[data-cont]:not(.on) { transform: translateY(40%) }
+}
+@media (min-width: 1024px) {
+  .b2 .b2-stack .b2-row { padding: 9px 0 }
+  .b2 .you b { font-size: 52px }
+  .b2s[data-k="offer"] > .b2bud { margin-block: -4px }
+  /* 14 · the left column opens on a photo of the tower, the whole card sits in the middle */
+  .b2s[data-k="join"] { align-content: center }
+  .b2s[data-k="join"] > .q { margin-bottom: 10px }
+  .b2s[data-k="join"] > .now { padding-top: 0; overflow: hidden }
+  .b2s[data-k="join"] > .now::before { content: ""; display: block; margin: 0 -24px 6px; aspect-ratio: 16 / 8; background: linear-gradient(180deg, rgba(9,17,45,0) 55%, rgba(9,17,45,.95)), url(/learn/burt_night_real.webp) center / cover }
+}
+@media (min-width: 1024px) {
+  .b2s[data-k="offer"] { gap: 12px }
+  .b2s[data-k="offer"] > .q { margin-top: 0 }
+  .b2s[data-k="offer"] .b2-stack .b2-row { padding: 7px 0 }
+  .b2s[data-k="offer"] > .ft { padding-top: 18px }
+}
