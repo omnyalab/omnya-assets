@@ -11,7 +11,7 @@ const B = (n: number) => `/advent/b/p${String(((n - 1) % 14) + 1).padStart(2, '0
 export const DOORS: Door[] = [
   { day: 1, img: B(1), card: '/advent/d01.webp', title: 'Lessons 01 and 02 of 3D AI Mastery', what: 'The first two lessons of our full course, word for word: the empty scene, and your subject in real measures.', href: '/advent/gifts/day-01-3d-ai-mastery-lessons-01-02.pdf', cta: 'Download the lessons' },
   { day: 2, img: B(2), title: 'The 8 things', what: 'Chapter 02 of Playbook 01: Casa Cresta, the eight things that turn a 3D into a photo clients pay for.', href: '/advent/gifts/day-02-playbook-01-the-8-things.pdf', cta: 'Download the chapter' },
-  { day: 3, img: B(3), title: 'The stadium in code', what: 'Chapter 01 of the Full Stadium guide, prompt 01 word for word.' },
+  { day: 3, img: B(3), title: 'The stadium in code', what: 'Chapter 01 of the Full Stadium guide: the whole bowl in three.js in real metres, prompt 01 word for word.', href: '/advent/gifts/day-03-full-stadium-the-stadium-in-code.pdf', cta: 'Download the chapter' },
   { day: 4, img: B(4), title: 'Copy a format that already won', what: 'Chapter 01 of Playbook 02, how to go viral in days, not years.' },
   { day: 5, img: B(5), title: 'The checklist before every delivery', what: 'The whole checklist we run before we send anything to a client.' },
   { day: 6, img: B(6), title: 'Classes and seats', what: 'Chapter 02 of the Full Plane guide.' },
