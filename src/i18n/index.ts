@@ -284,7 +284,7 @@ const en = {
     // app.ts), then the page goes back by itself to the launch prices above.
     bf: { tag: 'Black Friday', line: 'Interactive 3D, films, images and packages, up to €3,000 off', left: 'Ends in', units: ['d', 'h', 'm', 's'], rows: ['€1,490', '€2,900', '€4,900'], gulf: ['', '€3,900', '€6,900'], films: ['€690', '€1,050', '€1,790'], pilot: '€390', images: ['', '€490', '€890', '€1,090', '€449 / month'], packs: ['€990', '€1,690', '€2,690'] },
     // December (Nico 20/11): the same prices with a Christmas look, from 1/12 to 31/12
-    xm: { tag: 'Christmas', line: 'Christmas prices on everything, up to €3,000 off' },
+    xm: { tag: 'Christmas', line: '30% off everything, all December' },
     pilotMsg: 'hi nico, i saw the prices and i want to try one floor of my building',
     // 20/11 (Nico): every card opens its info, with a WhatsApp button and a message already written for that card
     askCta: 'Ask about it on WhatsApp',
@@ -941,7 +941,7 @@ const it: Dict = {
     i3Pilot: ['Prova un piano', '490 €', 'Incluso in ogni progetto', 'Il tuo edificio con un piano cliccabile, in un link che funziona su qualsiasi telefono, in 7 giorni. Prima paghi questo, poi decidi: se entro 30 giorni vai avanti con un progetto completo, quello che hai pagato vale come parte del primo pagamento.'],
     pilotCta: 'Prova prima un piano',
     bf: { tag: 'Black Friday', line: '3D interattivi, video, immagini e pacchetti, fino a 3.000 € in meno', left: 'Finisce tra', units: ['g', 'h', 'm', 's'], rows: ['1.490 €', '2.900 €', '4.900 €'], gulf: ['', '3.900 €', '6.900 €'], films: ['690 €', '1.050 €', '1.790 €'], pilot: '390 €', images: ['', '490 €', '890 €', '1.090 €', '449 € / mese'], packs: ['990 €', '1.690 €', '2.690 €'] },
-    xm: { tag: 'Natale', line: 'Prezzi di Natale su tutto, fino a 3.000 € in meno' },
+    xm: { tag: 'Natale', line: 'Tutto scontato del 30%, per tutto dicembre' },
     pilotMsg: 'ciao nico, ho visto i prezzi e voglio provare un piano del mio edificio',
     askCta: 'Chiedi info su WhatsApp',
     askMsg: 'ciao nico, ho visto {name} a {price} nel listino, mi dai più info per il mio progetto?',

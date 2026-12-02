@@ -3139,32 +3139,28 @@ html.px-bf .bf-off.bf-off.bf-off.bf-off { display: none !important; }
 .pbf__left b { font-weight: 600; font-variant-numeric: tabular-nums; color: #ffd21f; }
 @media (max-width: 599px) { .pbf { gap: 6px 10px; } .pbf__line { flex: 1 1 60%; } .pbf__left { margin-left: 0; width: 100%; } }
 /* S3: the discounted rows black, the price yellow, the label yellow */
-html.px-bf .pband .ptable tbody tr.bf-row { background: #111 !important; background-image: none !important; border-color: #111 !important; color: #fff !important; box-shadow: 0 30px 60px -32px rgba(0, 0, 0, 0.55) !important; }
-html.px-bf .pband .ptable tbody tr.bf-row .ptable__now { color: #ffd21f !important; }
-html.px-bf .pband .ptable tbody tr.bf-row .ptable__was { color: rgba(255, 255, 255, 0.5) !important; }
-html.px-bf .pband .ptable tbody tr.bf-row .ptable__each, html.px-bf .pband .ptable tbody tr.bf-row .ptable__unit { color: rgba(255, 255, 255, 0.7) !important; }
-html.px-bf .pband .ptable tbody tr.bf-row .pinfo { color: #fff; background: rgba(255, 255, 255, 0.12); border-color: rgba(255, 255, 255, 0.3); }
-html.px-bf .pband .ptable tbody tr.bf-row .ptable__pill { background: #ffd21f !important; color: #111 !important; }
-html .pband .ptable tr .ptable__price .ptable__save.ptable__bfs { background: linear-gradient(180deg, #ffe24a, #ffc400); color: #111; font-weight: 600; box-shadow: inset 0 0 0 1px rgba(17, 17, 17, 0.06); }
+html.px-bf:not(.px-xmas) .pband .ptable tbody tr.bf-row { background: #111 !important; background-image: none !important; border-color: #111 !important; color: #fff !important; box-shadow: 0 30px 60px -32px rgba(0, 0, 0, 0.55) !important; }
+html.px-bf:not(.px-xmas) .pband .ptable tbody tr.bf-row .ptable__now { color: #ffd21f !important; }
+html.px-bf:not(.px-xmas) .pband .ptable tbody tr.bf-row .ptable__was { color: rgba(255, 255, 255, 0.5) !important; }
+html.px-bf:not(.px-xmas) .pband .ptable tbody tr.bf-row .ptable__each, html.px-bf:not(.px-xmas) .pband .ptable tbody tr.bf-row .ptable__unit { color: rgba(255, 255, 255, 0.7) !important; }
+html.px-bf:not(.px-xmas) .pband .ptable tbody tr.bf-row .pinfo { color: #fff; background: rgba(255, 255, 255, 0.12); border-color: rgba(255, 255, 255, 0.3); }
+html.px-bf:not(.px-xmas) .pband .ptable tbody tr.bf-row .ptable__pill { background: #ffd21f !important; color: #111 !important; }
+html.px-bf:not(.px-xmas) .pband .ptable tr .ptable__price .ptable__save.ptable__bfs { background: linear-gradient(180deg, #ffe24a, #ffc400); color: #111; font-weight: 600; box-shadow: inset 0 0 0 1px rgba(17, 17, 17, 0.06); }
 /* Mobile: "Ends in" takes the whole bottom row of the strip (Nico 20/11) */
 @media (max-width: 599px) { .pbf__left { order: 3; width: calc(100% + 26px); margin: 4px -14px -12px -12px; padding: 9px 12px; border-top: 1px solid rgba(255, 255, 255, 0.14); border-radius: 0 0 18px 18px; background: rgba(255, 255, 255, 0.06); text-align: center; } }
 /* Hosting and Offline: smaller than the projects on desktop, so the "i" never runs into the price (Nico 20/11) */
 @media (min-width: 900px) { .pband .ptable--i3 tr.ptable__extra .ptable__qn, .pband .ptable--i3 tr.ptable__extra .ptable__now { font-size: clamp(28px, 2.5vw, 36px); } }
 /* Black Friday: the cards stay still, only the clock moves (Nico 20/11: the light across the cards is gone) */
-/* ---------- Christmas (December, Nico picked X4N on 20/11): red velvet and gold cards, a snow cap on top and snow falling
+/* 2/12 (Nico: «card sempre uguali, sennò è troppo trash»): in December the cards are the normal ones, only the strip on top is Christmas.
+   ---------- Christmas (December, Nico picked X4N on 20/11, cards dropped 2/12): red velvet and gold, a snow cap on top and snow falling
    slowly inside the cards and the strip. ?xs=1 previews it before December. ---------- */
-html.px-xmas .pband .ptable tbody tr.bf-row { border-color: #6d0f18 !important; box-shadow: 0 30px 60px -32px rgba(80, 6, 14, 0.55) !important; background: radial-gradient(120% 140% at 15% 0%, #a51a27 0%, #730f19 55%, #4e0a11 100%) !important; }
-html.px-xmas .pband .ptable tbody tr.bf-row .ptable__now { color: #f6d58a !important; }
-html.px-xmas .pband .ptable tr .ptable__price .ptable__save.ptable__bfs { background: linear-gradient(180deg, #f8de9a, #d9a94a); color: #3b0a0f; }
-html.px-xmas .pband .ptable tbody tr.bf-row .ptable__pill { background: #f6d58a !important; color: #3b0a0f !important; z-index: 3; }
 html.px-xmas .pbf { background: radial-gradient(120% 160% at 10% 0%, #a51a27, #6d0f18 70%); overflow: hidden; }
 html.px-xmas .pbf__tag { background: #f6d58a; color: #3b0a0f; }
 html.px-xmas .pbf__left b { color: #f6d58a; }
-html.px-xmas .pband .ptable tbody tr.bf-row::before { content: ""; position: absolute; z-index: 3; left: 0; right: 0; top: -6px; height: 24px; border-radius: inherit; border-bottom-left-radius: 0; border-bottom-right-radius: 0; background: #fff; -webkit-mask: url("/xmas/snow-mask.svg") repeat-x 0 0 / 120px 24px; mask: url("/xmas/snow-mask.svg") repeat-x 0 0 / 120px 24px; filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.16)); pointer-events: none; }
-html.px-xmas .pband .ptable tbody tr.bf-row::after, html.px-xmas .pbf::after { content: ""; position: absolute; inset: 0; z-index: 1; border-radius: inherit; pointer-events: none; background: radial-gradient(1.8px 1.8px at 10% 20%, rgba(255,255,255,.9) 50%, transparent 55%), radial-gradient(1.3px 1.3px at 32% 64%, rgba(255,255,255,.75) 50%, transparent 55%), radial-gradient(2.2px 2.2px at 56% 30%, rgba(255,255,255,.85) 50%, transparent 55%), radial-gradient(1.4px 1.4px at 78% 76%, rgba(255,255,255,.7) 50%, transparent 55%), radial-gradient(1.7px 1.7px at 90% 12%, rgba(255,255,255,.8) 50%, transparent 55%), radial-gradient(1.2px 1.2px at 44% 92%, rgba(255,255,255,.7) 50%, transparent 55%); background-size: 220px 160px; animation: xm-fall 9s linear infinite; }
+html.px-xmas .pbf::after { content: ""; position: absolute; inset: 0; z-index: 1; border-radius: inherit; pointer-events: none; background: radial-gradient(1.8px 1.8px at 10% 20%, rgba(255,255,255,.9) 50%, transparent 55%), radial-gradient(1.3px 1.3px at 32% 64%, rgba(255,255,255,.75) 50%, transparent 55%), radial-gradient(2.2px 2.2px at 56% 30%, rgba(255,255,255,.85) 50%, transparent 55%), radial-gradient(1.4px 1.4px at 78% 76%, rgba(255,255,255,.7) 50%, transparent 55%), radial-gradient(1.7px 1.7px at 90% 12%, rgba(255,255,255,.8) 50%, transparent 55%), radial-gradient(1.2px 1.2px at 44% 92%, rgba(255,255,255,.7) 50%, transparent 55%); background-size: 220px 160px; animation: xm-fall 9s linear infinite; }
 html.px-xmas .pbf > * { position: relative; z-index: 2; }
 @keyframes xm-fall { from { background-position: 0 0; } to { background-position: 30px 160px; } }
-@media (prefers-reduced-motion: reduce) { html.px-xmas .pband .ptable tbody tr.bf-row::after, html.px-xmas .pbf::after { animation: none; } }
+@media (prefers-reduced-motion: reduce) { html.px-xmas .pbf::after { animation: none; } }
 /* Try one floor: "Included in every project" sits on the card edge like "Our pick" (Nico 20/11) */
 .pband .ptable tr.ptable__pilot .ptable__pill { position: absolute; z-index: 3; left: 16px; top: 0; transform: translateY(-50%); margin: 0; height: 24px; padding: 0 10px; font-size: 12px; background: var(--ink); color: #fff; }
 @media (min-width: 900px) { .pband .ptable tr.ptable__pilot .ptable__pill { left: 24px; height: 26px; } }
@@ -3205,3 +3201,25 @@ html[data-pd="B1"] { --pd-a: 0.28; --pd-b: 8px; } html[data-pd="B2"] { --pd-a: 0
 @media (prefers-reduced-motion: reduce) { .c2__knot { animation: none; } }
 @media (hover: hover) { .c2__win:hover .c2__bg { transform: scale(1.09); } }
 @media (max-width: 899px) { .c2__knot { position: static; translate: none; width: 200px; margin: -10px auto 30px; display: block; } .c2__fade { background: linear-gradient(180deg, rgba(11,21,52,.9), rgba(11,21,52,.6)); } }
+
+/* ===== 2/12 (Nico): December = 30% off everything; the cards stay normal, the only Christmas thing is the strip
+   under the title (N3 on the board): a gold line, the number shines across, small gold sparkles twinkle, no box. ===== */
+.xmtop { display: none; }
+html.px-xmas .pbf { display: none !important; }
+html.px-xmas .xmtop { display: grid !important; }
+.xmtop { position: relative; grid-template-columns: auto 1fr auto; align-items: center; gap: 10px clamp(18px, 3vw, 40px); margin-top: clamp(28px, 4vw, 48px); }
+.xmtop__txt { display: grid; gap: 6px; min-width: 0; }
+.xmtop__tag { justify-self: start; display: inline-flex; align-items: center; height: 26px; padding: 0 12px; border-radius: 999px; font-size: 12px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; }
+.xmtop__line { font-size: clamp(18px, 1.8vw, 24px); font-weight: 500; letter-spacing: -.01em; }
+.xmtop__pct { font-size: clamp(56px, 7vw, 104px); line-height: .9; font-weight: 600; letter-spacing: -.05em; font-variant-numeric: tabular-nums; }
+.xmtop__left { white-space: nowrap; font-size: 15px; }
+.xmtop__left b { font-weight: 600; font-variant-numeric: tabular-nums; }
+@media (max-width: 699px) { .xmtop { grid-template-columns: auto 1fr; } .xmtop__left { grid-column: 1 / -1; } }
+.xmtop { padding-block: 8px; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 22px 0; }
+.xmtop__pct, .xmtop__tag { background: linear-gradient(100deg, #8a5a12 0%, #c9952f 30%, #fff2c4 45%, #c9952f 60%, #8a5a12 100%); background-size: 240% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: xm-shine 4.5s ease-in-out infinite; }
+.xmtop__tag { height: auto; padding: 0; border-radius: 0; font-size: 13px; }
+.xmtop__snow { position: absolute; inset: -14px 0; pointer-events: none; background: radial-gradient(2px 2px at 8% 30%, #d9a94a 50%, transparent 55%), radial-gradient(1.6px 1.6px at 24% 80%, #c9952f 50%, transparent 55%), radial-gradient(2.4px 2.4px at 47% 18%, #e8c46e 50%, transparent 55%), radial-gradient(1.5px 1.5px at 66% 70%, #c9952f 50%, transparent 55%), radial-gradient(2px 2px at 88% 26%, #d9a94a 50%, transparent 55%); background-size: 260px 120px; animation: xm-fall 12s linear infinite, xm-twinkle 2.6s ease-in-out infinite; opacity: .8; }
+.xmtop__left b { color: #a8741f; }
+@keyframes xm-shine { 0%, 100% { background-position: 100% 0; } 50% { background-position: 0 0; } }
+@keyframes xm-twinkle { 50% { opacity: .35; } }
+@media (prefers-reduced-motion: reduce) { .xmtop__snow, .xmtop__pct, .xmtop__tag { animation: none; } }
