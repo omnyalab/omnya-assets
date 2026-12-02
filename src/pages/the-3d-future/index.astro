@@ -52,8 +52,9 @@ const cdParts = [['d', 'days'], ['h', 'hours'], ['m', 'min'], ['s', 'sec']];
   window.__t3f = { off: off, v: v };
   // 28/11 (Nico, B2): whoever arrives from a link sees Buddy's card 1 at the first paint, not the long page for a moment
   // 1/12 (Nico): from the club card of /gift the loading of THE 3D FUTURE is already on screen at the first paint
-  if (q.get('from') === 'gift') { h.classList.add('t3l-run', 't3l-vis'); try { h.style.setProperty('--t3l-p', String(Math.min(.8, Math.max(.3, parseFloat(sessionStorage.getItem('t3l-p')) || .5)))); } catch (e) {} }
-  try { if (q.get('join') === '1' || (q.get('page') !== '1' && !localStorage.getItem('t3f-m') && !sessionStorage.getItem('t3f-e1'))) h.classList.add('jfirst'); } catch (e) {}
+  if (q.get('from') === 'gift' || q.get('from') === 'learn') { h.classList.add('t3l-run', 't3l-vis'); try { h.style.setProperty('--t3l-p', String(Math.min(.8, Math.max(.3, parseFloat(sessionStorage.getItem('t3l-p')) || .5)))); } catch (e) {} }
+  // 2/12 (Nico: «quando entri nella pagina non deve più uscire l'hero ma direttamente le card»): every entry opens on the cards, only ?page=1 shows the page
+  if (q.get('page') !== '1') h.classList.add('jfirst');
   try { var c = q.get('ig') || q.get('reel') || (location.hash.match(/[#&]ig=([^&]+)/) || [])[1] || ''; c = c.replace(/[^A-Za-z0-9_-]/g, '').slice(0, 60); if (c) { localStorage.setItem('omnya-ig', c); localStorage.setItem('omnya-ig-at', String(Date.now())); } } catch (e) {}
 })();
 </script>

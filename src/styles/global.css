@@ -3185,3 +3185,23 @@ html[data-pd="B1"] { --pd-a: 0.28; --pd-b: 8px; } html[data-pd="B2"] { --pd-a: 0
 .pinfo-pop { left: 50% !important; top: 50% !important; right: auto !important; bottom: auto !important; width: min(440px, calc(100vw - 32px)) !important; max-height: calc(100dvh - 40px); overflow: auto; transform: translate(-50%, calc(-50% + 18px)) scale(0.97) !important; transform-origin: center !important; }
 .pinfo-pop.is-open { transform: translate(-50%, -50%) !important; }
 .pinfo-pop { background: rgba(255, 255, 255, 0.97); }
+
+/* ===== 2/12 (Nico, board S2): «The 3D Future» on /learn, the blue window of the club ===== */
+/* S2 · the blue window */
+.c2 { padding-block: var(--section); }
+.c2__win { position: relative; display: grid; align-items: center; overflow: hidden; min-height: clamp(460px, 46vw, 640px); border-radius: clamp(22px, 2.4vw, 34px); color: #fff; text-decoration: none; background: #0b1534; isolation: isolate; box-shadow: 0 40px 90px -40px rgba(11, 21, 52, .55); }
+.c2__bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -2; transform: scale(1.04); transition: transform 1.6s cubic-bezier(.2,.7,.2,1); }
+.c2__fade { position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg, rgba(11,21,52,.92) 0%, rgba(11,21,52,.55) 48%, rgba(11,21,52,.1) 100%); }
+.c2__copy { padding: clamp(28px, 5vw, 72px); max-width: 640px; }
+.c2__tag { display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px 6px 10px; border: 1px solid rgba(120,160,255,.45); border-radius: 999px; background: rgba(30,60,140,.35); font-size: 13px; }
+.c2__tag i { width: 7px; height: 7px; border-radius: 50%; background: #4a8cff; box-shadow: 0 0 0 4px rgba(74,140,255,.25); }
+.c2__h { margin-top: 22px; font-family: Geist, var(--font); font-weight: 800; font-size: clamp(3rem, 8.4vw, 7.4rem); line-height: .86; letter-spacing: -.045em; }
+.c2__h span { background: linear-gradient(180deg, #8fb6ff, #2f6bff); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.c2__sub { margin-top: 22px; max-width: 34ch; font-size: clamp(1.05rem, 1.4vw, 1.3rem); line-height: 1.35; color: rgba(255,255,255,.86); }
+.c2__btn { display: inline-flex; align-items: center; gap: 14px; margin-top: 30px; min-height: 52px; padding: 0 24px; border-radius: 999px; background: #0a6cff; color: #fff; font-size: var(--fs-body); box-shadow: 0 12px 30px -10px rgba(10,108,255,.8); }
+.c2__knot { position: absolute; right: clamp(-40px, 2vw, 60px); top: 50%; width: clamp(220px, 30vw, 440px); translate: 0 -50%; filter: drop-shadow(0 30px 60px rgba(20,60,200,.5)); rotate: -16deg; animation: c2float 5.5s ease-in-out infinite; }
+/* Nico: «il loghetto storto, che va su e giù leggermente» */
+@keyframes c2float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-16px); } }
+@media (prefers-reduced-motion: reduce) { .c2__knot { animation: none; } }
+@media (hover: hover) { .c2__win:hover .c2__bg { transform: scale(1.09); } }
+@media (max-width: 899px) { .c2__knot { position: static; translate: none; width: 200px; margin: -10px auto 30px; display: block; } .c2__fade { background: linear-gradient(180deg, rgba(11,21,52,.9), rgba(11,21,52,.6)); } }

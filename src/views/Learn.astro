@@ -10,6 +10,7 @@ import EndCta from '../components/EndCta.astro';
 import Base from '../layouts/Base.astro';
 import Duo from '../components/Duo.astro';
 import Arrow from '../components/Arrow.astro';
+import T3FLoader from '../components/club/T3FLoader.astro';
 import BookCover from '../components/BookCover.astro';
 import TowerOffer from '../components/TowerOffer.astro';
 import { projects } from '../lib/data';
@@ -80,7 +81,8 @@ const buyData = (b: { id: string; a: string; b: string; price: string }) => ({
 });
 // 13/11 (Nico): the shelf shows the same finished covers as the funnels and the studio page, in the page's language
 const book = (id: string) => ({ mobile: `/studio/book_${id}_${lang}_mobile.webp`, srcset: `/studio/book_${id}_${lang}_mobile.webp 540w, /studio/book_${id}_${lang}.webp 900w` });
-const commImgs = ['/learn/cresta_living_real_mobile.webp', '/learn/dev_lobby_mobile.webp', '/learn/dev_dusk_mobile.webp'];
+// 2/12 (Nico): the link of the section opens THE 3D FUTURE straight on its cards; the price is only at the end of the cards
+const CLUB_IN = '/the-3d-future?join=1&from=learn&ig=learn';
 ---
 
 <Base page="learn" title={tower ? L.towerA : crestaPage ? `${L.crestaA} ${L.crestaB}` : blueprint ? L.freeA : w ? `${L.heroA} ${L.heroB} · ${w.label}` : `${L.heroA} ${L.heroB}`} seoTitle={!tower && !crestaPage && !blueprint && !w ? T.seo.learn.title : undefined} description={L.description} noindex={!!w}>
@@ -271,24 +273,22 @@ const commImgs = ['/learn/cresta_living_real_mobile.webp', '/learn/dev_lobby_mob
     </div>
   </section>
 
-  <!-- Community -->
-  <section class="lcomm wrap" aria-labelledby="comm-title">
-    <div class="lcomm__copy">
-      <h2 class="t-h1" id="comm-title" data-split>{L.communityA}</h2>
-      <p class="lcomm__sub" data-fade>{L.communityB} <img class="lcomm__skool" src="/learn/skool-logo.svg" alt="Skool" width="2783" height="905" loading="lazy" /></p>
-      <p class="t-sub lcomm__text" data-fade>{L.communityText}</p>
-      <a class="btn btn--fill" href={go('community')} data-fade>{L.communityCta} <Arrow /></a>
-    </div>
-    <ul class="lcomm__cards" aria-hidden="true">
-      {
-        L.communityCards.map((c, i) => (
-          <li class={`lcard lcard--${i + 1}`}>
-            <img data-src={commImgs[i]} alt="" decoding="async" />
-            <span>{c}</span>
-          </li>
-        ))
-      }
-    </ul>
+  <!-- 2/12 (Nico, board S2): «The 3D Future» is no longer "opening soon on Skool": the blue window of the club inside the
+       light page, the glass knot tilted and floating; «Step inside» plays the loading of THE 3D FUTURE and opens the club
+       straight on Buddy's cards (?join=1, the price only at the end of the cards) -->
+  <section class="c2 wrap" aria-labelledby="c2-title">
+    <link href="https://fonts.googleapis.com/css2?family=Geist:wght@800&display=swap" rel="stylesheet" />
+    <a class="c2__win" href={CLUB_IN} data-astro-reload data-t3l-go>
+      <img class="c2__bg" src="/club/bg-burj-fog.webp" alt="" loading="lazy" decoding="async" />
+      <span class="c2__fade" aria-hidden="true"></span>
+      <div class="c2__copy">
+        <p class="c2__tag"><i></i>{L.communityB}</p>
+        <h2 class="c2__h" id="c2-title">THE <span>3D</span><br />FUTURE</h2>
+        <p class="c2__sub">{L.communityText}</p>
+        <span class="c2__btn">{L.communityCta} <Arrow /></span>
+      </div>
+      <img class="c2__knot" src="/club/knot-760.webp" alt="" loading="lazy" decoding="async" />
+    </a>
   </section>
 
   <!-- "Are you sure?" (7/11): before paying for one playbook, the pack for the same or a little more -->
@@ -335,4 +335,25 @@ const commImgs = ['/learn/cresta_living_real_mobile.webp', '/learn/dev_lobby_mob
   {tower && <TowerOffer variant="end" />}
 
   <EndCta />
+<T3FLoader />
+<script is:inline>
+/* 2/12 (Nico): «Step inside» on the blue window: the loading of THE 3D FUTURE (logo and the ring that fills), then the club
+   opens on Buddy's cards and goes on from the same percentage, the same as the club card of /gift. Back from the club comes
+   here (the cards no longer add a step to the history). */
+(function () {
+  var a = document.querySelector('[data-t3l-go]'); if (!a || !window.T3L) return;
+  var warm = function () { if (a.dataset.warm) return; a.dataset.warm = 1;
+    [[a.href, 'document'], ['/club/join/hero-loop.webp', 'image']].forEach(function (x) { var l = document.createElement('link'); l.rel = 'prefetch'; l.href = x[0]; l.as = x[1]; document.head.appendChild(l); }); };
+  if ('IntersectionObserver' in window) new IntersectionObserver(function (es, o) { if (es.some(function (e) { return e.isIntersecting; })) { warm(); o.disconnect(); } }, { rootMargin: '600px 0px' }).observe(a);
+  a.addEventListener('pointerdown', warm, { passive: true });
+  a.addEventListener('click', function (e) {
+    if (e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    e.preventDefault(); var href = a.href;
+    T3L.set(0); T3L.show(); T3L.go(.72, 650);
+    setTimeout(function () { location.href = href; }, 420);
+  });
+  addEventListener('pagehide', function () { try { sessionStorage.setItem('t3l-p', String(T3L.p())); } catch (e) {} });
+  addEventListener('pageshow', function (e) { if (e.persisted) T3L.reset(); });
+})();
+</script>
 </Base>

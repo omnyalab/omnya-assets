@@ -110,6 +110,9 @@
   var cur = null, back = null, sheet = $('[data-sheet]');
   function showOv(ov, from) {
     back = from || document.activeElement; ov.hidden = false; cur = ov; h.classList.add('lock');
+    // 2/12 (Nico): the cards that open by themselves on entry add no step to the history, so Back leaves the club page
+    // (to Omnya Lab, the reel, the funnel) instead of closing the cards onto «Join for €9/month»
+    if (from === 'auto') return;
     try { history.pushState({ t3f: ov.dataset.ov }, ''); } catch (e) {}
   }
   function hideOv(fromPop) {
@@ -417,10 +420,10 @@
      closes them. Once per visit, never for a member this phone knows, never with ?page=1 */
   (function () {
     if (!P || !P.hidden) return;
-    if (q.get('join') === '1') { openPay(); return; }
-    var member = false; try { member = !!localStorage.getItem('t3f-m'); } catch (e) {}
-    if (q.get('page') === '1' || member || ss.get('t3f-e1')) { h.classList.remove('jfirst'); return; }
-    ss.set('t3f-e1', 1); openPay('auto');
+    if (q.get('join') === '1') { openPay('auto'); return; }
+    // 2/12 (Nico): every entry lands on the cards (no more once per visit or members-only exception); ?page=1 = the page
+    if (q.get('page') === '1') { h.classList.remove('jfirst'); return; }
+    openPay('auto');
   })();
   function openPay(from) {
     payReset();
