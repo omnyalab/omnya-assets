@@ -58,6 +58,13 @@ const P = {
   // 22/11 (Nico, 3D AI Mastery funnel, made by scripts/new-funnel): 3D AI Mastery €5.99, 3D AI Mastery €9.99
   'full-mastery': { items: ['price_1UeewgATIF7pxfqfUirsouDT'], back: 'full-mastery' }, // 4gM5kCckZ3bW7xQ8ap8so1a · 5,99
   'full-mastery-9': { items: ['price_1Ueey2ATIF7pxfqfzouZDTb6'], back: 'full-mastery' }, // 00w7sK84J8wg2dw62h8so1b · 9,99
+  // 3/12 (Nico: «butta tutto online»): the Full 3D AI Mastery with the 3D Builder skill, €5.99 + €4 = €9.99, one product
+  // «3D AI Mastery + The 3D Builder skill» (prod_Vk7LHoUbMVK8Dv, https://buy.stripe.com/14A14m70FfYIcSaaix8so1l). The page
+  // offers it in the purple pop-up when the buyer taps Pay on the Full, and swaps the open session to this price (UPGRADE below)
+  'full-mastery-skill': { items: ['price_1Uid6jATIF7pxfqfHdedcjQI'], back: 'full-mastery' },
+  // 3/12 (Nico, Z59): on the Mastery page «Get everything» is €59, the «Everything we teach» price of 9/11, back on sale
+  // (its old link 5kQcN4bgVbIs6tMeyN8so0C was off, the new one is https://buy.stripe.com/cNidR8et75k419sduJ8so1m)
+  'everything-59': { items: ['price_1UZlPGATIF7pxfqf9vf0kJhG'], back: 'everything' },
   // 22/11 (Nico): the Black Friday bundle of the 3D AI Mastery funnel only, "The 3 playbooks + 3D AI Mastery" €59 (prod_Vg117C0bAq1lGQ), until 27/11
   'pack-mastery': { items: ['price_1Ueez6ATIF7pxfqfgnssWzyu'], back: 'full-mastery', until: Date.parse('2026-11-27T23:59:59+01:00') }, // cNieVcgBf13OcSa4Yd8so1c · 59
   // 25/11 (Nico, Dubai Villa funnel, made by scripts/new-funnel): The Full Dubai Villa Blueprint €5.99, The Full Dubai Villa Blueprint €9.99
@@ -73,11 +80,37 @@ const P = {
   'black-friday': { items: ['price_1UcJPLATIF7pxfqf6pLZSXoy'], back: 'everything', until: Date.parse('2026-11-27T23:59:59+01:00') },
 };
 
+// 3/12 (Nico): the only swaps an open session may make, and only from the page that opened it: the Full Mastery (€5.99)
+// becomes the Full + the 3D Builder skill (€9.99) when the buyer says yes in the pop-up after tapping Pay. Stripe changes
+// the amount of the same session, so the card they already typed stays where it is (actions.runServerUpdate on the page)
+const UPGRADE = { 'full-mastery-skill': 'full-mastery' };
+
+async function upgrade(body) {
+  const to = String(body.p || ''), from = UPGRADE[to];
+  const id = String(body.update || '').split('_secret_')[0];
+  if (!from || !/^cs_(live|test)_[A-Za-z0-9]+$/.test(id)) return json({ error: 'bad upgrade' }, 400);
+  try {
+    const ses = await stripe.checkout.sessions.retrieve(id, { expand: ['line_items'] });
+    const items = ses.line_items?.data || [];
+    if (ses.status !== 'open') return json({ error: 'session closed' }, 409);
+    const have = items.map((it) => it.price?.id), want = P[to].items;
+    if (have.join() === want.join()) return json({ ok: true, same: true });
+    if (have.join() !== P[from].items.join()) return json({ error: 'not this product' }, 409);
+    // the old line is left out of the list, so Stripe removes it and keeps only the new one
+    await stripe.checkout.sessions.update(id, { line_items: want.map((price) => ({ price, quantity: 1 })), metadata: { from: 'watch-funnel', upgrade: to } });
+    return json({ ok: true });
+  } catch (e) {
+    console.error('[embed-checkout upgrade]', e.message);
+    return json({ error: 'could not update' }, 503);
+  }
+}
+
 export async function POST(request) {
   const pk = process.env.STRIPE_PUBLISHABLE_KEY;
   if (!stripe || !pk) return json({ error: 'not configured' }, 503);
   let body = {};
   try { body = await request.json(); } catch (e) {}
+  if (body.update) return upgrade(body);
   const p = P[body.p];
   if (!p) return json({ error: 'unknown product' }, 400);
   if (p.until && Date.now() > p.until) return json({ error: 'offer ended' }, 410);
