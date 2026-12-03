@@ -47,7 +47,7 @@ if ph.size == (1440, 2560):
     cov.paste(ph, ((W - ph.width) // 2, int(H * 0.2)))
 else:
     cx = float(os.environ.get('COVER_CX', '0.5')); zoom = float(os.environ.get('COVER_ZOOM', '1'))
-    ph = ph.crop((0, 0, ph.width, int(ph.height * 0.64)))
+    ph = ph.crop((0, 0, ph.width, int(ph.height * float(os.environ.get('COVER_CROP', '0.64')))))
     bk = max(W / ph.width, H * 0.66 / ph.height) * 1.1
     bg = ph.resize((int(ph.width * bk), int(ph.height * bk)), Image.LANCZOS).filter(ImageFilter.GaussianBlur(14 * K))
     cov.paste(bg, ((W - bg.width) // 2, int(H * 0.17)))
@@ -61,7 +61,9 @@ shade = np.clip((yy - 0.6) / 0.22, 0, 1) * 0.92 + np.clip((0.3 - yy) / 0.12, 0, 
 cov = Image.fromarray((a * (1 - shade) + np.array([16, 6, 8]) * shade).astype(np.uint8)); d = ImageDraw.Draw(cov)
 d.text((W / 2, H * 0.075), 'T H E   O M N Y A   A D V E N T', font=F('Semibold', 15 * K), fill=GOLD1, anchor='mm')
 gold_text(cov, (W / 2, H * 0.155), f'DAY {day}', F('Black', 74 * K))
-ft = F('Bold', 27 * K); y = H * 0.79
+ft = F('Bold', 27 * K); fs = F('Semibold', 13.5 * K)
+# two-line titles or subtitles start higher, so the last line never touches the signature
+y = H * 0.79 - (len(wrap(d, title, ft, W * 0.84)) - 1) * 31 * K - (len(wrap(d, sub, fs, W * 0.84)) - 1) * 17 * K
 y = centred_lines(d, wrap(d, title, ft, W * 0.84), y, ft, (255, 255, 255), 31 * K)
 y = centred_lines(d, wrap(d, sub, F('Semibold', 13.5 * K), W * 0.84), y + 8 * K, F('Semibold', 13.5 * K), CREAM, 17 * K)
 d.text((W / 2, H * 0.95), 'A gift from Nico · omnyalab.com', font=F('Medium', 11 * K), fill=(200, 190, 175), anchor='mm')
