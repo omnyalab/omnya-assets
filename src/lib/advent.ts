@@ -33,7 +33,7 @@ export const DOORS: Door[] = [
   { day: 21, img: B(21), title: 'Choose your floor', what: 'Chapter 02 of Playbook 03: the website that sells the floors.', href: '/advent/gifts/day-21-playbook-03-choose-your-floor.pdf', cta: 'Download the chapter' },
   { day: 22, title: 'The edit that keeps them watching', what: 'Chapter 04 of Playbook 02.', href: '/advent/gifts/day-22-playbook-02-the-edit-that-keeps-them-watching.pdf', cta: 'Download the chapter' },
   { day: 23, title: 'Make it look right', what: 'Lesson 03 of 3D AI Mastery.', href: '/advent/gifts/day-23-3d-ai-mastery-lesson-03-make-it-look-right.pdf', cta: 'Download the lesson' },
-  { day: 24, title: 'The big one', what: 'Our biggest gift, on Christmas Eve.' },
+  { day: 24, title: 'The big one', what: 'Our biggest gift, on Christmas Eve.', href: '/advent/gifts/day-24-the-christmas-launch-kit.pdf', cta: 'Download the kit' },
 ];
 
 export const opensAt = (day: number) => `2026-12-${String(day).padStart(2, '0')}T00:00:00+01:00`;
