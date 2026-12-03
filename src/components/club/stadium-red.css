@@ -56,11 +56,11 @@ body.cst[data-theme="light"] .A { --acc: #e01d3e; --acc2: #b81732 }
 @media (prefers-color-scheme: light) {
 body.cst:not([data-theme]) .A { --acc: #e01d3e; --acc2: #b81732 }
 }
-body.cst[data-theme="light"] .A .wm b, body.cst[data-theme="light"] .A .hx .g { background-image: linear-gradient(180deg, #ff6f87 0%, #ff2f52 55%, #d81d3c 100%) }
+body.cst[data-theme="light"] .A .hx .g { background-image: linear-gradient(180deg, #ff6f87 0%, #ff2f52 55%, #d81d3c 100%) }
 @media (prefers-color-scheme: light) {
-body.cst:not([data-theme]) .A .wm b, body.cst:not([data-theme]) .A .hx .g { background-image: linear-gradient(180deg, #ff6f87 0%, #ff2f52 55%, #d81d3c 100%) }
+body.cst:not([data-theme]) .A .hx .g { background-image: linear-gradient(180deg, #ff6f87 0%, #ff2f52 55%, #d81d3c 100%) }
 }
-body.cst .A .wm b, body.cst .ld .lw b, body.cst .A .hx .g, body.cst .A .top .wm b, body.cst .A .foot .wm b { background: linear-gradient(180deg, #fff2f4 0%, #ffa6b5 36%, #ff3f5f 70%, #e02443 100%); -webkit-background-clip: text; background-clip: text }
+body.cst .A .hx .g { background: linear-gradient(180deg, #fff2f4 0%, #ffa6b5 36%, #ff3f5f 70%, #e02443 100%); -webkit-background-clip: text; background-clip: text }
 body.cst .A .mk.knot { filter: drop-shadow(0 10px 18px rgba(255, 40, 76,.35)) drop-shadow(0 3px 5px rgba(78, 8, 19,.3)) }
 body.cst .A .hmk .mk.knot { filter: drop-shadow(0 24px 36px rgba(255, 40, 76,.4)) drop-shadow(0 6px 10px rgba(78, 8, 19,.3)) }
 body.cst .ld .lm .mk.knot { filter: drop-shadow(0 16px 28px rgba(255, 40, 76,.45)) }
@@ -179,8 +179,6 @@ body.cst .pphotoed { background:linear-gradient(145deg,#ff5a76,#d61d3c) center/c
 body.cst .pphotoed span { color:#45151d }
 @media (max-width: 899px) {
 body.cst .mhd { background: #45151d }
-body.cst .mhd a img { filter: drop-shadow(0 3px 10px rgba(255, 40, 76,.45)) }
-body.cst .mhd a b { background: linear-gradient(180deg, #fff2f4 0%, #ffa6b5 36%, #ff3f5f 70%, #e02443 100%); -webkit-background-clip: text; background-clip: text }
 }
 body.cst .A .chero::before { box-shadow: inset 0 0 0 1px rgba(255, 190, 201,.32) }
 body.cst .a2hs { background:#fdf8f9; color:#45151d }
@@ -196,7 +194,6 @@ body.cst.t3m { background: #45151d }
 body.cst .t3m :focus-visible { outline: 3px solid #ff8c9f }
 body.cst .app.A { background: radial-gradient(120% 520px at 50% 0%, #882737 0%, #5b1924 55%, #45151d 100%) no-repeat, #45151d }
 body.cst .A .mav { background: linear-gradient(140deg, #ff8c9f, #ff2a4e 55%, #d81d3c); box-shadow: 0 0 0 2px rgba(255,255,255,.22), 0 8px 20px rgba(255, 42, 78,.45) }
-body.cst .A .top .lockup img { filter: drop-shadow(0 4px 12px rgba(255, 40, 76,.4)) }
 body.cst .A .fl:hover { border-color: #ff8c9f; background: rgba(227, 0, 38,.28) }
 body.cst .A .fl b { background: rgba(255, 140, 159,.2); color: #ffd6dd }
 body.cst .A .fl .ic { color: #ff8c9f }
