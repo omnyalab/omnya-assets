@@ -177,7 +177,8 @@ export const allFiles = () => EVERY.flatMap((f) => [{ name: f.name, file: f.file
 // Builder skill, which is only here (Nico: «la skill sta solo nel 59»)
 // 25/11: the Rome joined the pack (the Black Friday card says "Rome too"): its Full guide
 // 29/11: the Burj Al Waha joined the pack (the Black Friday card says "Burj Al Waha too"): its Full guide
-const PACK = [FULL_TOWER, FULL_3D, FULL_BUILD, FULL_TOWERS, FULL_STADIUM, FULL_MIAMI, FULL_CITY, FULL_PLANE, FULL_VILLA, FULL_ROME, FULL_WAHA, WHITE_TO_REAL, REEL, BEFORE_IT_EXISTS, PROMPTS, CHECKLIST, SKILL, MIAMI_SKILL, HOUSE_SKILL, PLANE_SKILL, PLANE_KIT, VILLA_SKILL, ROME_SKILL, TOWER_SKILL];  // 3/12: the Tower Builder skill in every pack (the €59 counter-offer gets what the €69 Christmas pack gets)
+const PACK = [FULL_TOWER, FULL_3D, FULL_BUILD, FULL_TOWERS, FULL_STADIUM, FULL_MIAMI, FULL_CITY, FULL_PLANE, FULL_VILLA, FULL_ROME, FULL_WAHA, FULL_MASTERY, FULL_RIYADH, WHITE_TO_REAL, REEL, BEFORE_IT_EXISTS, PROMPTS, CHECKLIST, SKILL, MIAMI_SKILL, HOUSE_SKILL, PLANE_SKILL, PLANE_KIT, VILLA_SKILL, ROME_SKILL, TOWER_SKILL];  // 3/12: the Tower Builder skill in every pack (the €59 counter-offer gets what the €69 Christmas pack gets)
+// 3/12 (Nico, F1): the 3D AI Mastery course and the Riyadh guide were missing from the pack, while the Mastery page sells it as «the course + 3 playbooks»
 /** True for every Stripe product that is the pack, whatever its price: "Everything we teach" (€59),
     "Everything we teach · upgrade" (€53 after a Full guide) and "Everything we teach · thank you price" (€29, sent by hand). */
 export const isPack = (name) => /everything we teach/i.test(String(name || ''));
