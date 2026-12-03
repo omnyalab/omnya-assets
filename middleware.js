@@ -18,15 +18,21 @@ async function tokenKey() {   // the same as tokenKey() in api/_lib/club.js
   const base = process.env.STRIPE_WEBHOOK_SECRET || '';
   return base ? hex(await hmac(base, 'omnya-club-token')) : '';
 }
-export async function allowed(cookie, now = Date.now()) {
-  const m = /(?:^|;\s*)t3f_v=(\d{9,11})\.([A-Za-z0-9_-]{22})(?:;|$)/.exec(cookie || '');
+export async function allowed(cookie, now = Date.now(), name = 't3f_v', tag = 'hls') {
+  const m = new RegExp(`(?:^|;\\s*)${name}=(\\d{9,11})\\.([A-Za-z0-9_-]{22})(?:;|$)`).exec(cookie || '');
   if (!m || Number(m[1]) * 1000 < now) return false;
   const key = await tokenKey(); if (!key) return false;
-  const want = b64url(await hmac(key, `hls|${m[1]}`)).slice(0, 22);
+  const want = b64url(await hmac(key, `${tag}|${m[1]}`)).slice(0, 22);
   let diff = 0; for (let i = 0; i < 22; i++) diff |= want.charCodeAt(i) ^ m[2].charCodeAt(i);
   return diff === 0;
 }
+// 3/12 (Nico: «tutti i membri la vedono loccata? 100%?»): the Stadium films (…/stNN/…) open for members at 9:00 Rome on
+// Friday 4 December, like the page; before then only Nico's preview cookie t3f_vp (api/_lib/club.js, hlsPreviewCookie)
+export const STADIUM_OPENS = Date.parse('2026-12-04T08:00:00Z');
+export const stLocked = async (path, cookie, now = Date.now()) => /\/st\d{2}\//.test(path) && now < STADIUM_OPENS && !(await allowed(cookie, now, 't3f_vp', 'hlsp'));
 export default async function middleware(request) {
-  if (await allowed(request.headers.get('cookie'))) return next();
+  const cookie = request.headers.get('cookie');
+  if (await stLocked(new URL(request.url).pathname, cookie)) return new Response('This step opens on Friday 4 December at 9:00 (Rome).', { status: 403, headers: { 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'no-store' } });
+  if (await allowed(cookie)) return next();
   return new Response('Open the course from your link to THE 3D FUTURE.', { status: 403, headers: { 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'no-store' } });
 }

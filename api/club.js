@@ -24,7 +24,7 @@ import { sendMail } from './_lib/mail.js';
 import { host } from './_lib/config.js';
 import { signedHref, PAGE_TTL, HOUSE_SKILL_FILE } from './_lib/learn-files.js';
 import {
-  hlsCookie, LESSONS, progressSteps,
+  hlsCookie, hlsPreviewCookie, LESSONS, progressSteps,
   CLUB, ROUND, CHEAP_SEATS, EARLY, phaseAt, decide, priceId, seats, EMAIL, cleanEmail, cleanReceipt, firstName, signToken, readToken,
   limited, ipOf, receiptEmail, isBuyerEmail, isWaitlisted, fillWaitlist, backfill, lists, KEYS, PORTAL_URL,
   readMember, insideData, insideUrl, PREVIEW_EMAIL, noteBuild, sendInsideLink,
@@ -264,6 +264,7 @@ async function inside(req) {
   try {
     const d = await insideData(email), r = json(withCerts(email, d));
     if (d.state === 'open') { const c = hlsCookie(); if (c) r.headers.append('Set-Cookie', c); }   // the key to the course films
+    if (d.state === 'open' && d.allOpen) { const c = hlsPreviewCookie(); if (c) r.headers.append('Set-Cookie', c); } // 3/12: Nico's preview sees the Stadium films before 9:00
     if (d.state === 'unpaid') r.headers.append('Set-Cookie', `${HLS_COOKIE}=; Path=/club/course/v/; Max-Age=0; HttpOnly; Secure; SameSite=Lax`); // 28/11: paused, the course films stop
     if (d.state !== 'ended') r.headers.append('Set-Cookie', sessionCookie(new URL(req.url).searchParams.get('m'))); // 28/11: this device remembers the member
     if (d.state !== 'ended') await kv('HSET', 'omnya:club:seen', email, new Date().toISOString()).catch(() => {}); // 28/11: who opened the club, and when (Nico: «è già entrato qualcuno?»)

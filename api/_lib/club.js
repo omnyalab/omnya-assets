@@ -122,6 +122,14 @@ export function hlsCookie(now = Date.now()) {
   const exp = Math.floor(now / 1000) + 8 * 86400;
   return `${HLS_COOKIE}=${exp}.${mac(key, `hls|${exp}`)}; Path=/club/course/v/; Max-Age=${8 * 86400}; HttpOnly; Secure; SameSite=Lax`;
 }
+/** 3/12 (Nico: «sei sicuro che tutti i membri la vedono loccata? 100%?»): the Stadium films (stNN) are also locked on the
+    server until STADIUM_OPENS; before then only Nico's preview page gets this second cookie (middleware.js checks it). */
+export const HLS_PREVIEW = 't3f_vp';
+export function hlsPreviewCookie(now = Date.now()) {
+  const key = tokenKey(); if (!key) return '';
+  const exp = Math.floor(now / 1000) + 8 * 86400;
+  return `${HLS_PREVIEW}=${exp}.${mac(key, `hlsp|${exp}`)}; Path=/club/course/v/; Max-Age=${8 * 86400}; HttpOnly; Secure; SameSite=Lax`;
+}
 /** proof = 'r:<receipt>' or 'e:<email>'. '' when there is no key to sign with. */
 export function signToken(proof, ttl = DAY) {
   const key = tokenKey();

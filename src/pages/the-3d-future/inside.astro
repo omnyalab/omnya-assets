@@ -14,6 +14,7 @@
 // Everything personal comes from /api/club/inside (api/_lib/club.js
 // insideData) at every visit; the file links last one day. noindex.
 import '../../components/club/board-a.css';
+import '../../components/club/stadium-red.css'; // 3/12: the Stadium course page in red (generated, see the file)
 import { badgeB2 } from '../../components/club/badges';
 const BADGES: [string, string, string][] = [
   ['founder', 'Founder', 'One of the first 100 who reserved'],
@@ -966,7 +967,7 @@ const P = {
       return `<button type="button" class="csw${on ? ' on' : ''}" role="tab" aria-selected="${on}" data-cid="${esc(c.id)}"><img src="${esc((ls[0] && (ls[0].thumb || ls[0].img)) || '')}" alt="" loading="lazy"><span><b>${esc(c.t)}</b><small>${ls.some(l => l.src) ? `${k} of ${ls.length} steps` : `Opens ${c.id === 'samar' ? 'Saturday' : 'Friday'}, 9:00`}</small></span></button>` }).join('')
     if (!w.dataset.wired) { w.dataset.wired = '1'; w.addEventListener('click', e => { const b = e.target.closest('[data-cid]'); if (!b || b.dataset.cid === CO) return
       const v = $('[data-player]'); if (v) v.pause(); if (HLS) { HLS.destroy(); HLS = null }
-      CO = b.dataset.cid; LS = CUR().lessons || []; course(LS); paintSwitch(); paintHero() }) }
+      CO = b.dataset.cid; LS = CUR().lessons || []; course(LS); paintSwitch(); paintHero(); paintTheme() }) }
   }
   function course(ls) {
     LS = ls; const box = $('[data-lessons]'); if (!box) return
@@ -1527,6 +1528,9 @@ const P = {
       toast('The Stadium is open')
     }).catch(() => { if (++mxTries < 40) setTimeout(mxUnlock, 4000) })
   }
+  /* 3/12 (Nico: «la pagina dello stadio la voglio rossa di sfondo, accenti rossi più scuri, su tutto»): body.cst turns the
+     whole page red (components/club/stadium-red.css) while the Courses tab shows the Stadium course */
+  function paintTheme() { document.body.classList.toggle('cst', app.dataset.screen === 'course' && CO === 'stadium'); const t = document.querySelector('meta[name="theme-color"]'); if (t) t.content = document.body.classList.contains('cst') ? '#47121c' : '#0b1534' }
   function goStadium(play) {
     if (CO !== 'stadium' && STC()) { const v = $('[data-player]'); if (v) v.pause(); if (HLS) { HLS.destroy(); HLS = null }; CO = 'stadium'; LS = CUR().lessons || []; course(LS); paintSwitch(); const ch = $('[data-chead]'); if (ch) ch.innerHTML = cheadHTML() }
     show('course'); if (play && isOpenS(101)) pick(101, true, true); else if (play) toast('Opening the doors, one second')
@@ -1754,7 +1758,7 @@ const P = {
     if (k === 'guides' || k === 'skills') { target = k; k = 'vault' }
     if (k === 'user' && !($('[data-userv]') || {}).innerHTML) k = 'feed'
     if (!SCREENS.includes(k) || !$(`[data-v="${k}"]`)) k = 'home'
-    app.dataset.screen = k; if (budOn() && !tourMaybe(k)) buddyNudge(k)
+    app.dataset.screen = k; paintTheme(); if (budOn() && !tourMaybe(k)) buddyNudge(k)
     $$('.links [data-go], .tabin [data-go]').forEach(a => { if (a.dataset.go === k) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current') })
     const bg = $('[data-mbg]'); if (bg && BG[k] && !bg.src.endsWith(BG[k])) bg.src = BG[k]
     if (push !== false && location.hash !== '#' + k) try { history.pushState(null, '', '#' + k) } catch (e) {}
