@@ -25,7 +25,7 @@ const stripe = process.env.STRIPE_SECRET_KEY ? new Stripe(process.env.STRIPE_SEC
 // only the difference, €53, with the link /go/everything-upgrade. Only when the switch in _lib/learn-upgrade.js has the
 // Stripe link (while it is empty the email is exactly as before) and never to who paid for the pack or for anything else.
 const UPGRADE_URL = 'https://www.omnyalab.com/go/everything-upgrade';
-const UPGRADE_LINE = ['You already paid €5.99, so for you ', 'Everything we teach', ' is €53 instead of €59, with the four Full guides, the three playbooks, the prompt files and the checklist, and '];
+const UPGRADE_LINE = ['You already paid €5.99, so for you ', 'Everything we teach', ' is €59 instead of €69, with every Full guide, the three playbooks, the skills, the prompt files and the checklist, and '];
 // 20/11 (Nico, X2): from Sat 28/11/2026 00:00 Rome the email no longer offers it (the club card takes its place on the
 // thanks pages, components/FunnelUpgrade.astro removes the card there from the same moment)
 const UPGRADE_UNTIL = Date.parse('2026-11-28T00:00:00+01:00');

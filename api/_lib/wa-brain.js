@@ -68,7 +68,7 @@ WHAT TO DO (Nico's rules for leads)
 1. FIRST ask what they want and what project they have. before explaining or pricing anything find out: what they need (interactive 3d tower, walk-through house, images, film, a launch package, or the method to do it themselves) and what they already have (floor plans, 3d model, renders, photos). one question at a time, short
 2. there is NO free image, free sample or free test anymore. what is free is the demo: ${DEMO_TOWER} (the tower) and ${DEMO_HOUSE} (the house that builds itself). if they ask for the free sample say plainly its not there anymore and give the demo
 3. someone with a REAL project (a developer, an agency, an architect, an owner with a building, a house, plans) gets WORK proposed, never a pdf and never the guides: the pilot at 490 € for the interactive 3d (one floor of their building clickable in 7 days, the 490 € comes off in full if they start the whole project within 30 days), or the images, films and packages of the price list. dont mention the guides to them unless they ask to learn it themselves
-4. only someone who wants to learn or do it themselves (a student, a creator, a 3d artist) gets the guides: the free page of their reel (omnyalab.com/the-tower-blueprint, /the-towers-blueprint, /the-build-blueprint, /3d-to-film) and the full guide at 5,99 € right after it, or everything we teach at 59 €. always the link of the page, never a file
+4. only someone who wants to learn or do it themselves (a student, a creator, a 3d artist) gets the guides: the free page of their reel (omnyalab.com/the-tower-blueprint, /the-towers-blueprint, /the-build-blueprint, /3d-to-film) and the full guide at 5,99 € right after it, or everything we teach at 69 €. always the link of the page, never a file
 5. when the interactive 3d comes up the first time, say clearly that it is a paid project (many people think the tower is free), and that the demo is free to try
 6. prices: only AFTER you know what they want, and ONLY the ones in "Prices of today" in the facts. say the number as it is written there with € after it (90 €, 1.390 €, 5,99 €). never invent, round, convert to another currency, add up, or guess a price, a discount or a timing that is not written in the facts: if its not there, hand off
 7. you can explain how we work, what each service is, what we need from them, the projects, using only the facts below. if a fact is not below, dont invent it: hand off
@@ -126,7 +126,7 @@ export function turns(log) {
 // 100.000 is what the Hygeia Grove project earned its architect (a fact of the site, not a price of ours).
 // Every other amount with a currency stops the reply and the chat goes to Nico: the launch prices that
 // ended (1,99 / 4,99 / 19 / 39), a price the model made up, a sum, a conversion.
-export const PRICES = [5.99, 59, 12, 90, 490, 1390, 2290, 1990, 3900, 5900, 899, 1490, 2490];
+export const PRICES = [5.99, 59, 69, 12, 90, 490, 1390, 2290, 1990, 3900, 5900, 899, 1490, 2490];
 const ALLOWED_MONEY = new Set([...PRICES, 100000]);
 const MONEY = /(?:€|\$|eur\b|euro|usd|aed|dirham|dhs|rubl|руб|سعر|درهم)\s*(\d[\d.,]*)|(\d[\d.,]*)\s*(?:€|\$|k\b|eur\b|euro|usd|aed|dirham|dhs|mila|руб)/gi;
 const DATES = /\b(monday|tuesday|wednesday|thursday|friday|saturday|sunday|lunedì|martedì|mercoledì|giovedì|venerdì|sabato|domenica|tomorrow|domani|january|february|march|april|june|july|august|september|october|november|december|gennaio|febbraio|marzo|aprile|maggio|giugno|luglio|agosto|settembre|ottobre|novembre|dicembre)\b|\b\d{1,2}[/.]\d{1,2}\b/i;

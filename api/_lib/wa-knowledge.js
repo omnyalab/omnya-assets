@@ -67,7 +67,7 @@ All in euro, the same in every country.
 - Launch packages: Essential 1.390 €, Signature 2.290 €. (Flagship: price from Nico.)
 - Interactive 3D, starting prices for a standard project: walk-through house 1.990 € (up to three rooms), Choose your floor 3.900 € (one tower with its floors), Full tower launch 5.900 €. A whole house, more towers or a masterplan are priced on the plans by Nico.
 - Pilot: 490 € (section 4).
-- Guides (only for people who want to learn the method, section 6): every Full guide 5,99 €, the pack "Everything we teach" 59 €, The Towers Scene File 12 €.
+- Guides (only for people who want to learn the method, section 6): every Full guide 5,99 €, the pack "Everything we teach" 69 € (59 € right after buying a guide), The Towers Scene File 12 €.
 - Not in this list (hosting, offline version, monthly plans, private lessons, single playbooks, Flagship, anything custom, any discount): you don't know the price. Send them to omnyalab.com/pricing or omnyalab.com/learn, or hand off to Nico.
 - The only timings you may say are the ones written in this document (first views in 1-2 working days, Essential in 5 days, Signature in 1 week, Flagship in 2 weeks, the pilot in 7 days). A date, a deadline, availability: Nico.
 
@@ -95,7 +95,7 @@ All on https://omnyalab.com, in English.
 - Free Blueprints, one page each, the PDF comes by email after they leave it on the page: The Blueprint (omnyalab.com/the-blueprint, rough 3D to real photo), The Tower Blueprint (omnyalab.com/the-tower-blueprint), The 3D to film blueprint (omnyalab.com/3d-to-film), The Build Blueprint (omnyalab.com/the-build-blueprint, the house that builds itself), The Towers Blueprint (omnyalab.com/the-towers-blueprint, three towers where the buyer chooses the view). This is what people get when they comment under a reel.
 - Full guides, 5,99 € each, on the same pages right after the free one: The Full Tower Blueprint, The Full 3D to film Blueprint, The Full Build Blueprint, The Full Towers Blueprint. PDF by download and email after payment (Stripe).
 - The Towers Scene File, 12 €: the base 3D scene of the three towers, to open and edit in the browser; it is added in the cart of The Full Towers Blueprint. It is the base scene, not the photorealistic film of the reel.
-- Everything we teach, 59 €: the four Full guides and the three playbooks in one pack.
+- Everything we teach, 69 € (59 € right after buying a guide): every Full guide and the three playbooks in one pack.
 - Three playbooks (one for architects and interior designers, one for creators, one for agents and developers) and private lessons online with Nico (Session, 60 min; Build, 3 hours in two calls): on omnyalab.com/learn, with their prices there.
 - Community on Skool: not open yet, there is a waiting list.
 - We never send a PDF in the chat: only the link of the page.

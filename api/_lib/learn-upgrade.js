@@ -7,4 +7,5 @@
 // webhook cannot read the site's .ts files: src/lib/learn.ts takes it from this file, so there is one switch, not two.
 // Stripe product name: "Everything we teach · upgrade" (api/_lib/learn-files.js delivers the whole pack), back to
 // https://www.omnyalab.com/learn/thanks/everything?session_id={CHECKOUT_SESSION_ID}
-export const everythingUpgrade = 'https://buy.stripe.com/bJedR8acRbIs3hAbmB8so0F';
+// 3/12 (Nico): after a guide Everything is €59 instead of €69 (was the €53 link bJedR8acRbIs3hAbmB8so0F)
+export const everythingUpgrade = 'https://buy.stripe.com/5kQcN4bgVbIs6tMeyN8so0C';

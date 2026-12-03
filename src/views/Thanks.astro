@@ -143,15 +143,18 @@ const help = 'https://wa.me/393792220465?text=' + encodeURIComponent(lang === 'i
     {CLUB[Astro.props.id] && <RiyadhFuture kind={CLUB[Astro.props.id]} href={`/the-3d-future?ig=${CLUB[Astro.props.id]}`} cta="Build my 3D plan →" />}
     {Astro.props.id === 'full-riyadh' && <RiyadhBlackFriday />}
     {/* 18/11 (Nico, board R1): the Build thanks page like the Riyadh one, in the Build green */}
-    {Astro.props.id === 'full-build' && <RiyadhBlackFriday name="Build" book="/learn/bd_book_tight.webp" />}
-    {Astro.props.id === 'full-stadium' && <RiyadhBlackFriday name="Stadium" book="/learn/sd_book_tight.webp" />}
-    {Astro.props.id === 'full-plane' && <RiyadhBlackFriday name="Plane" book="/learn/pk_pb02.webp" side="/learn/pl_book_tight.webp" h="Right now, don’t miss this one" p="Our Christmas offer comes once a year, and what you just paid comes off the price" />}
+    {Astro.props.id === 'full-build' && <RiyadhBlackFriday name="Build" />}
+    {Astro.props.id === 'full-stadium' && <RiyadhBlackFriday name="Stadium" />}
+    {Astro.props.id === 'full-plane' && <RiyadhBlackFriday name="Plane" h="Right now, don’t miss this one" p="Our Christmas offer comes once a year, and the guide you just bought unlocks the lowest price" />}
     {/* 22/11 (Nico): who bought 3D AI Mastery is offered its own pack, «The 3 playbooks + 3D AI Mastery», not Everything: the course in the
         middle, €59 minus what they paid: €53 for who paid €5.99 (Nico, 22/11: «crea il link»; same product name, prod_Vg1NqsE8ogNXai, price_1UefKHATIF7pxfqfEwpi3Ydy) */}
-    {Astro.props.id === 'full-mastery' && <RiyadhBlackFriday book="/learn/mx_book_tight.webp" h="Right now, don’t miss this one" p="Our Christmas offer comes once a year, and what you just paid comes off the price" />}
-    {Astro.props.id === 'full-villa' && <RiyadhBlackFriday name="Dubai Villa and its skill" book="/learn/pk_pb02.webp" side="/learn/dv_book_tight.webp" h="Right now, don’t miss this one" p="Our Christmas offer comes once a year, and what you just paid comes off the price" />}
-    {Astro.props.id === 'full-rome' && <RiyadhBlackFriday name="Rome and its skill" book="/learn/pk_pb02.webp" side="/learn/ro_book_tight.webp" h="Right now, don’t miss this one" p="Our Christmas offer comes once a year, and what you just paid comes off the price" />}
-    {Astro.props.id === 'full-waha' && <RiyadhBlackFriday name="Burj Al Waha and the Tower Builder skill" book="/learn/pk_pb02.webp" side="/learn/wa_book_tight.webp" h="Right now, don’t miss this one" p="Our Christmas offer comes once a year, and what you just paid comes off the price" />}
+    {Astro.props.id === 'full-mastery' && <RiyadhBlackFriday name="" h="Right now, don’t miss this one" p="Our Christmas offer comes once a year, and the guide you just bought unlocks the lowest price" />}
+    {Astro.props.id === 'full-villa' && <RiyadhBlackFriday name="Dubai Villa and its skill" h="Right now, don’t miss this one" p="Our Christmas offer comes once a year, and the guide you just bought unlocks the lowest price" />}
+    {Astro.props.id === 'full-rome' && <RiyadhBlackFriday name="Rome and its skill" h="Right now, don’t miss this one" p="Our Christmas offer comes once a year, and the guide you just bought unlocks the lowest price" />}
+    {Astro.props.id === 'full-waha' && <RiyadhBlackFriday name="Burj Al Waha and the Tower Builder skill" h="Right now, don’t miss this one" p="Our Christmas offer comes once a year, and the guide you just bought unlocks the lowest price" />}
+
+    {/* 3/12 (Nico: «metti il coso di Natale su tutti»): the older funnels get the same card (it hides the €59 upgrade card while it runs) */}
+    {['full-tower', 'full-3d', 'full-city', 'full-towers', 'full-miami'].includes(Astro.props.id) && <RiyadhBlackFriday name={({ 'full-tower': 'Tower', 'full-3d': '3D', 'full-city': 'City', 'full-towers': 'Towers', 'full-miami': 'Miami' } as Record<string, string>)[Astro.props.id]} h="Right now, don’t miss this one" p="Our Christmas offer comes once a year, and the guide you just bought unlocks the lowest price" />}
 
     <header class="oto__head">
       <p class="oto__done" data-fade>{X.headA}</p>

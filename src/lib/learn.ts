@@ -84,7 +84,8 @@ export const products: { id: ProductId; checkout: string }[] = [
   { id: 'reel', checkout: 'https://buy.stripe.com/dRm3cu84J13O6tM1M18so0I' },
   { id: 'before-it-exists', checkout: 'https://buy.stripe.com/6oUaEWdp3eUEcSabmB8so0u' },
   // 24/11 (Nico: «rimetti 59»): all three at €59 = the Everything link (three playbooks + four Full guides); the €119 link was https://buy.stripe.com/9B67sK1Gl4g005oaix8so0J, the €79 one https://buy.stripe.com/14A8wO5WB6o82dwfCR8so03
-  { id: 'bundle', checkout: 'https://buy.stripe.com/5kQcN4bgVbIs6tMeyN8so0C' },
+  // 3/12 (Nico: «alzare a 69 ovunque»): the store pack is the Christmas €69 too; €59 only right after a guide
+  { id: 'bundle', checkout: 'https://buy.stripe.com/28EaEWdp38wg8BU3U98so1k' },
   { id: 'session', checkout: 'https://buy.stripe.com/7sY14m2KpfYI19s2Q58so04' },
   { id: 'build', checkout: 'https://buy.stripe.com/00w5kCacR27SbO6bmB8so05' },
   { id: 'community', checkout: '' },
@@ -165,7 +166,7 @@ export const products: { id: ProductId; checkout: string }[] = [
 
 /** Playbook prices from 13/11 (Nico): 02 "How to go viral in days, not years" is the dearest at €97, one by one €215, all three €119
     (before: 01 €79, 02 €49, 03 €39, all three €79). The pack stays €59, worth €238 one by one (4 Full at €5.99 + the three playbooks). */
-export const prices = { 'white-to-real': 79, reel: 97, 'before-it-exists': 39, bundle: 59, everything: 69, 'everything-upgrade': 53 } as const;
+export const prices = { 'white-to-real': 79, reel: 97, 'before-it-exists': 39, bundle: 69, everything: 69, 'everything-upgrade': 59 } as const;
 
 /**
  * After each purchase the checkout returns to /learn/thanks/<product>. That page makes one
