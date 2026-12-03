@@ -8,6 +8,8 @@ from PIL import Image, ImageDraw, ImageFont, ImageFilter
 import numpy as np
 
 day, story, src, p0, p1, title, sub, end1, end2, out = sys.argv[1:11]
+# optional 11th argument: the small last line of the end page (default: tomorrow's bauble)
+last = sys.argv[11] if len(sys.argv) > 11 else 'And tomorrow, a new bauble opens. See you there.'
 p0, p1 = int(p0), int(p1)
 SRC = fitz.open(src); R = SRC[p0].rect; K = 4                     # pixels per point
 W, H = int(R.width * K), int(R.height * K)
@@ -35,9 +37,25 @@ def wrap(d, text, font, maxw):
     out.append(cur); return out
 
 # --- cover: the story photo (without its text) full bleed, dark at the bottom, DAY N in gold
-ph = Image.open(story).convert('RGB'); ph = ph.crop((0, 0, ph.width, int(ph.height * 0.56)))
-k = max(W / ph.width, H * 0.62 / ph.height); ph = ph.resize((int(ph.width * k), int(ph.height * k)), Image.LANCZOS)
-cov = Image.new('RGB', (W, H), (16, 6, 8)); cov.paste(ph, ((W - ph.width) // 2, int(H * 0.2)))
+# a finished story (1440×2560) keeps its photo in the top 56%; a raw story photo (Seedream 1536×2720, no text) is set like the
+# stories: sharp in the middle, centred on the object (COVER_CX = the object's centre across the photo, 0-1), over its own blur
+import os
+ph = Image.open(story).convert('RGB'); cov = Image.new('RGB', (W, H), (16, 6, 8))
+if ph.size == (1440, 2560):
+    ph = ph.crop((0, 0, ph.width, int(ph.height * 0.56)))
+    k = max(W / ph.width, H * 0.62 / ph.height); ph = ph.resize((int(ph.width * k), int(ph.height * k)), Image.LANCZOS)
+    cov.paste(ph, ((W - ph.width) // 2, int(H * 0.2)))
+else:
+    cx = float(os.environ.get('COVER_CX', '0.5')); zoom = float(os.environ.get('COVER_ZOOM', '1'))
+    ph = ph.crop((0, 0, ph.width, int(ph.height * 0.64)))
+    bk = max(W / ph.width, H * 0.66 / ph.height) * 1.1
+    bg = ph.resize((int(ph.width * bk), int(ph.height * bk)), Image.LANCZOS).filter(ImageFilter.GaussianBlur(14 * K))
+    cov.paste(bg, ((W - bg.width) // 2, int(H * 0.17)))
+    k = H * 0.62 / ph.height * zoom; fg = ph.resize((int(ph.width * k), int(ph.height * k)), Image.LANCZOS)
+    m = np.ones((fg.height, fg.width), np.float32); e = int(fg.width * 0.14)
+    ramp = np.linspace(0, 1, e)[None, :]; m[:, :e] *= ramp; m[:, -e:] *= ramp[:, ::-1]
+    v = int(fg.height * 0.18); vr = np.linspace(1, 0, v)[:, None]; m[-v:, :] *= vr
+    cov.paste(fg, (int(W / 2 - cx * fg.width), int(H * 0.2)), Image.fromarray((m * 255).astype(np.uint8)))
 a = np.asarray(cov).astype(np.float32); yy = np.linspace(0, 1, H)[:, None, None]
 shade = np.clip((yy - 0.6) / 0.22, 0, 1) * 0.92 + np.clip((0.3 - yy) / 0.12, 0, 1) * 0.97
 cov = Image.fromarray((a * (1 - shade) + np.array([16, 6, 8]) * shade).astype(np.uint8)); d = ImageDraw.Draw(cov)
@@ -57,7 +75,7 @@ y = centred_lines(d, wrap(d, end1, fb, W * 0.8), y, fb, (255, 255, 255), 31 * K)
 fr = F('Medium', 13 * K); y += 14 * K
 for para in end2.split('|'):
     y = centred_lines(d, wrap(d, para.strip(), fr, W * 0.8), y, fr, (240, 232, 222), 18 * K) + 10 * K
-d.text((W / 2, y + 12 * K), 'And tomorrow, a new bauble opens. See you there.', font=F('Medium', 11 * K), fill=(220, 205, 190), anchor='mm')
+d.text((W / 2, y + 12 * K), last, font=F('Medium', 11 * K), fill=(220, 205, 190), anchor='mm')
 
 def as_page(doc, img):
     b = io.BytesIO(); img.save(b, 'JPEG', quality=90); p = doc.new_page(width=R.width, height=R.height); p.insert_image(R, stream=b.getvalue())
