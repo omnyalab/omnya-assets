@@ -1,6 +1,5 @@
 ---
 import Logo from './Logo.astro';
-import SampleCta from './SampleCta.astro';
 import { contact, demoHref } from '../lib/contact';
 import { t, langFromPath, localize, langs } from '../i18n';
 
@@ -57,7 +56,9 @@ const startsDark = page === 'home' || page === 'project' || page === 'studio' ||
 <div class="menu" id="menu" aria-hidden="true" data-menu>
   <ul class="menu__list">
     {
-      links.map((l) =>
+      // 3/12 (Nico, board M2): in the phone menu The 3D Future comes last, under Contact, and takes the place of the
+      // "Try the free demo" button (the demo stays in the desktop header and inside the pages)
+      [...links.filter((l) => l.key !== 'club'), ...links.filter((l) => l.key === 'club')].map((l) =>
         l.key === 'club' ? (
           // the club stands out in the phone menu: a small dark-blue glass card, the "3D" in light blue
           <li class="menu__club">
@@ -76,7 +77,6 @@ const startsDark = page === 'home' || page === 'project' || page === 'studio' ||
     }
   </ul>
   <div class="menu__foot">
-    <SampleCta class="menu__cta" data-m />
     <div class="menu__meta" data-m>
       <a href={`mailto:${contact.email}`}>{contact.email}</a>
       <a href={contact.instagram} target="_blank" rel="noopener">Instagram</a>

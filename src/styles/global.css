@@ -393,7 +393,7 @@ html.menu-open .hdr .logo__img--light { opacity: 0; }
 .menu__list a[aria-current='page'] { color: var(--mute); }
 .menu__list small { font-size: var(--fs-small); letter-spacing: 0; color: var(--mute); }
 /* 27/11: The 3D Future in the phone menu, a small dark-blue glass card */
-.menu__list .menu__club { border-bottom: 0; margin: 12px 0; }
+.menu__list .menu__club { border-bottom: 0; margin: 14px 0 0; }
 .menu__list .menu__club a {
   display: flex; padding: 16px 20px 18px; border-radius: 20px; color: #fff;
   background: radial-gradient(120% 120% at 0% 0%, #2a4fb8, #0a1533 70%);
@@ -3223,3 +3223,13 @@ html.px-xmas .xmtop { display: grid !important; }
 @keyframes xm-shine { 0%, 100% { background-position: 100% 0; } 50% { background-position: 0 0; } }
 @keyframes xm-twinkle { 50% { opacity: .35; } }
 @media (prefers-reduced-motion: reduce) { .xmtop__snow, .xmtop__pct, .xmtop__tag { animation: none; } }
+
+/* 3/12 (Nico, board G3): the Christmas label on the price cards in gold, the gold of the strip on top, text only
+   (no pill, no green), still and without the shine: the cards stay calm */
+html.px-bf.px-xmas .pband .ptable tr .ptable__price .ptable__save.ptable__bfs,
+html.px-xmas .ptable .ptable__save.ptable__bfs {
+  background: linear-gradient(100deg, #8a5a12 0%, #c9952f 45%, #8a5a12 100%) !important;
+  -webkit-background-clip: text !important; background-clip: text !important; color: transparent !important;
+  box-shadow: none !important; padding: 0 !important; height: auto !important;
+  font-weight: 600 !important; font-size: 13px !important; letter-spacing: 0.02em !important;
+}
