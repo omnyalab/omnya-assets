@@ -40,7 +40,8 @@ export async function finishedAt(email) {
   return p.f;
 }
 /** A step is open when it is the first one, or the one before it is finished. */
-export const isOpen = (d, n) => n === 1 || d.includes(n - 1);
+/** 3/12: the second course (The Stadium) uses 101-111, so the first step of every course is n % 100 === 1 */
+export const isOpen = (d, n) => n % 100 === 1 || d.includes(n - 1);
 /**
  * Saves where the member is in step n (t seconds) and, with done, marks it finished. A step that is not open yet is refused,
  * so nobody can skip ahead by calling the address by hand. Returns the new progress, or null when the step is not open.
@@ -52,12 +53,12 @@ function addWatch(p, sec) {
   const day = romeDay(); p.w = p.w || {}; p.w[day] = Math.min(86400, (p.w[day] || 0) + s);
   const keep = romeDay(new Date(Date.now() - 70 * 864e5)); for (const k of Object.keys(p.w)) if (k < keep) delete p.w[k];
 }
-export async function saveProgress(email, n, { t = 0, done = false, w = 0 } = {}, steps = 11) {
+export async function saveProgress(email, n, { t = 0, done = false, w = 0 } = {}, steps = 11, valid = null) {
   n = Number(n);
-  if (!Number.isInteger(n) || n < 1 || n > steps) return null;
+  if (!Number.isInteger(n) || (valid ? !valid.includes(n) : n < 1 || n > steps)) return null;
   const p = await getProgress(email);
   if (!isOpen(p.d, n)) return null;
-  if (done) { if (!p.d.includes(n)) p.d.push(n); p.d.sort((a, b) => a - b); delete p.t[n]; if (!p.f && p.d.length >= steps) p.f = new Date().toISOString(); }
+  if (done) { if (!p.d.includes(n)) p.d.push(n); p.d.sort((a, b) => a - b); delete p.t[n]; if (!p.f && p.d.filter((x) => x <= steps).length >= steps) p.f = new Date().toISOString(); /* p.f = SAMAR finished (the certificate) */ }
   else if (!p.d.includes(n)) { const s = Math.max(0, Math.min(36000, Math.round(Number(t) || 0))); if (s > 5) p.t[n] = s; }
   addWatch(p, w);
   await kv('HSET', K.progress, email, JSON.stringify(p));

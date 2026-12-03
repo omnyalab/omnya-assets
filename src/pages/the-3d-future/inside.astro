@@ -226,6 +226,14 @@ const SVG = Object.fromEntries(BADGES.map(([k]) => [k, badgeB2(k)]));
   .chead .eyebrow{display:inline-flex;width:max-content;padding:6px 14px;border-radius:999px;background:#ffffff10;border:1px solid var(--line);font:600 12.5px Geist,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--mute)}
   .chead h2{margin:0;font:700 clamp(30px,6vw,44px)/1.04 Geist,sans-serif;letter-spacing:-.035em}
   .chead p{margin:0;max-width:60ch;color:#cfdcf2;font-size:17px}
+  /* 3/12: the course pills (SAMAR, The Stadium) */
+  .cswitch{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 6px}
+  .chd{display:grid;gap:12px}
+  .csw{display:flex;align-items:center;gap:12px;min-height:56px;padding:8px 16px 8px 8px;border-radius:18px;background:#ffffff0d;border:1px solid var(--line);color:#fff;font:inherit;text-align:left;cursor:pointer;transition:background .2s,border-color .2s}
+  .csw img{width:56px;height:40px;object-fit:cover;border-radius:10px;flex:none}
+  .csw b{display:block;font:600 15px/1.2 Geist,sans-serif} .csw small{display:block;color:var(--mute2,#9fb0cf);font-size:13px;margin-top:2px}
+  .csw.on{background:#ffffff1f;border-color:#ffffff55}
+  .csw:focus-visible{outline:2px solid #fff;outline-offset:2px}
   .cd{display:flex;flex-wrap:wrap;align-items:center;gap:14px;margin-top:4px}
   .cd .num{display:flex;gap:8px}
   .cd .num span{display:grid;justify-items:center;min-width:62px;padding:8px 10px;border-radius:14px;background:#ffffff12;border:1px solid var(--line)}
@@ -816,7 +824,17 @@ const P = {
      video), saved by /api/club/progress so it follows the member on every device; the video starts again where they
      stopped. hls.js loads nothing before play (QA: the old cards loaded all eleven films). Nico's preview has every step open. */
   let PROG = { d: [], t: {} }, ALL = false, LS = [], SEL = 1, HLS = null, lastSave = 0, finishing = 0
-  const nn = n => String(n).padStart(2, '0')
+  /* 3/12 (Nico: «p2 e da domani è online alle 9:00»): two courses, SAMAR (steps 1-11) and The Stadium (101-111, so SAMAR's
+     progress never moves); LS = the lessons of the course on screen, CO its id, SAM = SAMAR's (badge and certificate) */
+  let COURSES = [], CO = 'samar', SAM = [], cdTimer = 0
+  const nn = n => String(n % 100).padStart(2, '0')
+  const L = n => LS.find(x => x.n === n)
+  const CUR = () => COURSES.find(c => c.id === CO) || { id: 'samar', t: 'SAMAR, floor by floor', k: 'floor by floor', lessons: LS, opens: '2026-11-28T08:00:00Z' }
+  const COPENS = () => Date.parse(CUR().opens) || OPENS
+  const isST = () => CO !== 'samar'
+  const NEXTF = () => Date.now() < Date.parse('2026-12-04T08:00:00Z') ? 'Friday 4 December' : 'Friday 11 December' // the next Friday course
+  const WHEN = () => isST() ? 'Friday 4 December at 9:00 (Rome)' : 'Saturday 28 November at 9:00 (Rome)'
+  const doneIn = (ls = LS) => ls.filter(l => PROG.d.includes(l.n)).length
   /* 28/11 (Nico): «all'inizio del corso di samar mettere il mio video … "watch before you start the course"» */
   const INTRO_SRC = () => innerWidth <= 700 ? '/club/intro-nico-v2-720.mp4' : '/club/intro-nico-v2.mp4'
   const HELLO = () => { if (PROG.h) return true; try { return !!localStorage.getItem('t3f-hello') } catch (e) { return false } }
@@ -842,44 +860,60 @@ const P = {
     if (play) v.play().catch(() => {})
   }
   const isDone = n => PROG.d.includes(n)
-  const isOpenS = n => { const l = LS[n - 1]; return !!(l && l.src) && (ALL || n === 1 || isDone(n - 1)) }
-  const curStep = () => { const l = LS.find(x => isOpenS(x.n) && !isDone(x.n)); return l ? l.n : (LS.length && LS.every(x => isDone(x.n)) ? LS.length : 1) }
+  const isOpenS = n => { const l = L(n); return !!(l && l.src) && (ALL || n % 100 === 1 || isDone(n - 1)) }
+  const curStep = () => { const l = LS.find(x => isOpenS(x.n) && !isDone(x.n)); return l ? l.n : (LS.length && LS.every(x => isDone(x.n)) ? LS[LS.length - 1].n : (LS[0] ? LS[0].n : 1)) }
   const ttlA = l => { const t = esc(l.t), k = esc(l.k || ''); return k && t.includes(k) ? t.replace(k, '<em>' + k + '</em>') : t }
   function rowsHTML() {
-    return introRow() + LS.map(l => { const o = isOpenS(l.n), dn = isDone(l.n), st = dn ? 'done' : o ? 'now' : 'lock'
-      const why = !l.src ? (Date.now() < OPENS ? 'Opens Saturday, 9:00' : 'Coming soon') : `Finish step ${nn(l.n - 1)} to open it`
+    return (isST() ? '' : introRow()) + LS.map(l => { const o = isOpenS(l.n), dn = isDone(l.n), st = dn ? 'done' : o ? 'now' : 'lock'
+      const why = !l.src ? (Date.now() < COPENS() ? (isST() ? 'Opens Friday, 9:00' : 'Opens Saturday, 9:00') : 'Coming soon') : `Finish step ${nn(l.n - 1)} to open it`
       return `<button type="button" class="crow ${st}${l.n === SEL ? ' sel' : ''}" data-step="${l.n}" aria-current="${l.n === SEL}" aria-label="Step ${nn(l.n)}, ${esc(l.t)}${dn ? ', watched' : o ? '' : ', locked'}">
         <span class="cth"><img src="${esc(l.thumb || l.img)}" alt="" loading="lazy"></span>
         <span class="ctx"><small>STEP ${nn(l.n)}${l.len ? ' · ' + esc(l.len) : ''}</small><b>${esc(l.t)}</b>${o || dn ? '' : `<i>${why}</i>`}</span>
         <span class="cst">${ic(dn ? 'check' : o ? 'play' : 'lock')}</span></button>` }).join('')
   }
   function metaHTML(l) {
-    const nx = LS[l.n], canNext = nx && isOpenS(nx.n) && isDone(l.n)
-    const kitB = l.n === 2 && CTX.d && CTX.d.kit ? `<a class="kitbtn" href="${esc(CTX.d.kit.href)}" download>${ic('down')}<span><b>Download the kit</b><small>${esc(CTX.d.kit.size)}</small></span></a>` : ''
+    const nx = L(l.n + 1), canNext = nx && isOpenS(nx.n) && isDone(l.n), fl = CUR().files
+    const kitB = l.n === 101 && fl ? `<a class="kitbtn" href="${esc(fl.href)}" download>${ic('down')}<span><b>${esc(fl.name)}</b><small>${esc(fl.size)} · ${esc(fl.note)}</small></span></a>` : l.n === 2 && CTX.d && CTX.d.kit ? `<a class="kitbtn" href="${esc(CTX.d.kit.href)}" download>${ic('down')}<span><b>Download the kit</b><small>${esc(CTX.d.kit.size)}</small></span></a>` : ''
     return `<span class="cno">Step ${nn(l.n)} of ${LS.length}${l.len ? ' · ' + esc(l.len) : ''}${isDone(l.n) ? `<span class="okc">${ic('check')}Watched</span>` : ''}</span><h3>${ttlA(l)}</h3><p>${esc(l.s || l.p)}</p>${kitB}${l.aff ? AFF : ''}${canNext ? `<button type="button" class="btn cta cnext" data-nextstep="${nx.n}">${ic('play')}<span>Next: step ${nn(nx.n)}</span></button>` : ''}`
   }
-  const progHTML = () => `<span>${PROG.d.length ? `${PROG.d.length} of ${LS.length} steps watched` : `${LS.length} steps · start with step 01`}</span><span class="bar"><i style="width:${(PROG.d.length / Math.max(1, LS.length) * 100).toFixed(1)}%"></i></span>`
+  const progHTML = () => `<span>${doneIn() ? `${doneIn()} of ${LS.length} steps watched` : `${LS.length} steps · start with step 01`}</span><span class="bar"><i style="width:${(doneIn() / Math.max(1, LS.length) * 100).toFixed(1)}%"></i></span>`
+  /* 3/12: the header of the course on screen, and the two course pills above it (SAMAR, The Stadium) */
+  function cheadHTML() {
+    const C = CUR(), kit = !isST() && CTX.open && CTX.d && CTX.d.kit
+    const lead = C.t.replace(C.k, '').trim()
+    return `<span class="eyebrow">${isST() ? 'New · Friday 4 December' : 'Your first course'}</span><h2>${esc(lead)} <span class="g">${esc(C.k)}</span></h2>
+          <p>${esc(C.p || '')}</p>
+          ${kit ? `<a class="kitbtn" href="${esc(CTX.d.kit.href)}" download>${ic('down')}<span><b>Download the kit</b><small>${esc(CTX.d.kit.size)} · the course is built on it</small></span></a>` : ''}`
+  }
+  function paintSwitch() {
+    const w = $('[data-cswitch]'); if (!w) return
+    w.innerHTML = COURSES.map(c => { const ls = c.lessons || [], k = doneIn(ls), on = c.id === CO
+      return `<button type="button" class="csw${on ? ' on' : ''}" role="tab" aria-selected="${on}" data-cid="${esc(c.id)}"><img src="${esc((ls[0] && (ls[0].thumb || ls[0].img)) || '')}" alt="" loading="lazy"><span><b>${esc(c.t)}</b><small>${ls.some(l => l.src) ? `${k} of ${ls.length} steps` : `Opens ${c.id === 'samar' ? 'Saturday' : 'Friday'}, 9:00`}</small></span></button>` }).join('')
+    if (!w.dataset.wired) { w.dataset.wired = '1'; w.addEventListener('click', e => { const b = e.target.closest('[data-cid]'); if (!b || b.dataset.cid === CO) return
+      const v = $('[data-player]'); if (v) v.pause(); if (HLS) { HLS.destroy(); HLS = null }
+      CO = b.dataset.cid; LS = CUR().lessons || []; course(LS); paintSwitch(); paintHero() }) }
+  }
   function course(ls) {
     LS = ls; const box = $('[data-lessons]'); if (!box) return
-    const live = ls.some(l => l.src); SEL = !HELLO() && !PROG.d.length ? 0 : curStep()
-    box.innerHTML = `<div class="cnow"><div class="cplay"><video playsinline controls preload="none" data-player aria-label="The video of the step"></video>${live ? '' : `<span class="csoon" data-csoon>${ic('lock')}Opens on Saturday 28 November at 9:00 (Rome)</span>`}</div><div class="cmeta" data-cmeta></div></div>
+    const live = ls.some(l => l.src); SEL = !isST() && !HELLO() && !doneIn() ? 0 : curStep()
+    box.innerHTML = `<div class="cnow"><div class="cplay"><video playsinline controls preload="none" data-player aria-label="The video of the step"></video>${live ? '' : `<span class="csoon" data-csoon>${ic('lock')}Opens on ${WHEN()}</span>`}</div><div class="cmeta" data-cmeta></div></div>
       <div class="clist" data-clist>${rowsHTML()}</div>
 `
     const pg = $('[data-cprog]'); if (pg) pg.innerHTML = progHTML()
-    $('[data-course]').hidden = false
-    box.addEventListener('click', e => {
+    $('[data-course]').hidden = false; const hd = $('[data-chead]'); if (hd) hd.innerHTML = cheadHTML()
+    if (!box.dataset.wired) box.dataset.wired = '1', box.addEventListener('click', e => {
       const nx = e.target.closest('[data-nextstep]'); if (nx) { pick(+nx.dataset.nextstep, true, true); return }
       const r = e.target.closest('[data-step]'); if (!r) return
       const n = +r.dataset.step
       if (n === 0) { pickIntro(true, true); return }
-      if (!isOpenS(n)) { toast(!LS[n - 1].src ? 'This step opens on Saturday 28 November at 9:00' : `Finish step ${nn(n - 1)} to open it`); return }
+      if (!isOpenS(n)) { toast(!(L(n) || {}).src ? `This step opens on ${WHEN().replace(' (Rome)', '')}` : `Finish step ${nn(n - 1)} to open it`); return }
       pick(n, true, true)
     })
     if (SEL === 0) pickIntro(false, false); else pick(SEL, false, false); track()
-    const cd = $('[data-cd]'), before = Date.now() < OPENS, tick = () => { const s = Math.max(0, Math.floor((OPENS - Date.now()) / 1000)); if (!s) { cd.hidden = true; return }
+    const OP = COPENS(), cd = $('[data-cd]'), before = Date.now() < OP, tick = () => { const s = Math.max(0, Math.floor((OP - Date.now()) / 1000)); if (!s) { cd.hidden = true; return }
       const u = { d: Math.floor(s / 86400), h: Math.floor(s % 86400 / 3600), m: Math.floor(s % 3600 / 60), s: s % 60 }
       cd.querySelectorAll('[data-u]').forEach(b => { b.textContent = b.dataset.u === 'd' ? u.d : String(u[b.dataset.u]).padStart(2, '0') }) }
-    if (cd) { tick(); if (before) setInterval(tick, 1000); else cd.hidden = true }
+    clearInterval(cdTimer); if (cd) { cd.hidden = false; const w = cd.querySelector('.when'); if (w) w.textContent = `Every step opens on ${WHEN()}`; tick(); if (before) cdTimer = setInterval(tick, 1000); else cd.hidden = true }
   }
   /* 28/11 (Nico: «il buddy deve sempre uscire in basso a destra che ti fa domande, con il loghetto»; «niente testi di completamento,
      umani alla Hormozi, gentili»): Buddy lives bottom right on every screen; once a day per screen he asks you something.
@@ -1022,7 +1056,7 @@ const P = {
   function pick(n, play, scroll) {
     if (n === 0) return pickIntro(play, scroll)
     const so = $('[data-csoon]'); if (so) so.hidden = false
-    const l = LS[n - 1], v = $('[data-player]'); if (!l || !v) return
+    const l = L(n), v = $('[data-player]'); if (!l || !v) return
     SEL = n; $('[data-cmeta]').innerHTML = metaHTML(l)
     $$('[data-clist] .crow').forEach(r => { const on = +r.dataset.step === n; r.classList.toggle('sel', on); r.setAttribute('aria-current', String(on)) })
     if (HLS) { HLS.destroy(); HLS = null }
@@ -1062,8 +1096,8 @@ const P = {
     post('/api/club/progress', { m, n, done: true, w: takeW() }).then(r => { if (r.ok && Array.isArray(r.d.d)) { PROG = { d: r.d.d, t: r.d.t || {} }; done() } else finishing = 0 }).catch(() => { finishing = 0 })
   }
   function afterFinish(n) {
-    const nx = LS[n]
-    $('[data-clist]').innerHTML = rowsHTML(); $('[data-cmeta]').innerHTML = metaHTML(LS[SEL - 1])
+    const nx = L(n + 1)
+    $('[data-clist]').innerHTML = rowsHTML(); if (L(SEL)) $('[data-cmeta]').innerHTML = metaHTML(L(SEL)); paintSwitch()
     const pg = $('[data-cprog]'); if (pg) pg.innerHTML = progHTML()
     if (nx) { const r = $(`[data-clist] [data-step="${nx.n}"]`); if (r) r.classList.add('fresh') }
     paintHero()
@@ -1259,7 +1293,7 @@ const P = {
   /* N1 + N2: an email when Friday's course is out (on unless they turn it off) and the Fridays in their calendar */
   function remindSheet() {
     const ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Omnya Lab//THE 3D FUTURE//EN', 'BEGIN:VEVENT', 'UID:fridays-3d-future@omnyalab.com', 'DTSTAMP:20261126T090000Z', 'DTSTART;VALUE=DATE:20261204', 'RRULE:FREQ=WEEKLY;BYDAY=FR', 'SUMMARY:THE 3D FUTURE · a new course', 'DESCRIPTION:A new course with the build of the week', 'URL:' + location.origin + location.pathname + '?m=' + encodeURIComponent(m), 'END:VEVENT', 'END:VCALENDAR'].join('\r\n')
-    openSheet(`<p class="s-eyebrow">Every Friday</p><h3 class="s-title" id="t3m-sh">A new course every Friday</h3><p class="s-text">The next one comes on Friday 4 December, with the build of the week.</p>
+    openSheet(`<p class="s-eyebrow">Every Friday</p><h3 class="s-title" id="t3m-sh">A new course every Friday</h3><p class="s-text">The next one comes on ${NEXTF()}, with the build of the week.</p>
       <label class="tog"><span>Email me when it's out<small>One email when the course is online, nothing else</small></span><input type="checkbox" data-remind${CTX.d.remind === false ? '' : ' checked'}></label>
       <a class="bigb ghost" href="data:text/calendar;charset=utf-8,${encodeURIComponent(ics)}" download="the-3d-future-fridays.ics">${ic('cal')}Add Fridays to my calendar</a>`)
     $('[data-remind]').addEventListener('change', e => { const on = e.target.checked
@@ -1358,9 +1392,9 @@ const P = {
   function certHTML() {
     const { d } = CTX, c = d.certs && d.certs[0]
     if (d.state !== 'open') return ''
-    if (!c) return `<div class="glass w wide2 span certw lockd"><span class="k">${ic('lock')}Your certificate<span class="r">${PROG.d.length} of ${LS.length || 11} steps</span></span>
+    if (!c) return `<div class="glass w wide2 span certw lockd"><span class="k">${ic('lock')}Your certificate<span class="r">${doneIn(SAM)} of ${SAM.length || 11} steps</span></span>
         <div class="certimg"><img src="/club/cert-sample.webp" alt="" loading="lazy"><span class="lk2">${ic('lock')}</span></div>
-        <p class="msmall">Finish all ${LS.length || 11} steps of SAMAR and your certificate shows up here, with your name on it.</p></div>`
+        <p class="msmall">Finish all ${SAM.length || 11} steps of SAMAR and your certificate shows up here, with your name on it.</p></div>`
     const base = `/api/club/cert?m=${encodeURIComponent(m)}&c=${encodeURIComponent(c.c)}`
     return `<div class="glass w wide2 span certw"><span class="k">${ic('trophy')}Your certificate<span class="r">${esc(c.title)}</span></span>
         <a class="certimg" href="${base}&f=pdf" download aria-label="Download your certificate as a PDF"><img src="${base}" alt="Your certificate of completion of ${esc(c.title)}, in the name of ${esc(c.name)}" loading="lazy"></a>
@@ -1368,19 +1402,19 @@ const P = {
         <p class="msmall">It stays here. Download it again whenever you want. ID ${esc(c.id)}</p></div>`
   }
   function heroHTML() {
-    const ls = LS, live = ls.some(l => l.src), before = Date.now() < OPENS, n = curStep(), cur = ls[n - 1] || { n: 1, t: '' }, k = PROG.d.length
-    const left = Math.max(0, OPENS - Date.now()), dd = Math.floor(left / 864e5), hh = Math.floor(left / 36e5) % 24, mm = Math.floor(left / 6e4) % 60
+    const ls = LS, live = ls.some(l => l.src), OP = COPENS(), before = Date.now() < OP, n = curStep(), cur = L(n) || { n: 1, t: '' }, k = doneIn(), C = CUR()
+    const left = Math.max(0, OP - Date.now()), dd = Math.floor(left / 864e5), hh = Math.floor(left / 36e5) % 24, mm = Math.floor(left / 6e4) % 60
     const tt = (l) => { const t = esc(l.t), w = esc(l.k || ''); return w && t.includes(w) ? t.replace(w, '<em class="kw">' + w + '</em>') : t }
     const all = ls.length && ls.every(l => PROG.d.includes(l.n))
-    return `<a class="chero" href="#course" data-go="${GO_COURSE}" aria-label="SAMAR, floor by floor: ${k} of ${ls.length} steps watched, open the course">
-        <img src="${esc(cur.img || '/club/course/step-01.webp')}" alt=""><span class="gz"></span><span class="grain2"></span>
+    return `<a class="chero" href="#course" data-go="${GO_COURSE}" aria-label="${esc(C.t)}: ${k} of ${ls.length} steps watched, open the course">
+        <img src="${esc(cur.img || (ls[0] && ls[0].img) || '/club/course/step-01.webp')}" alt=""><span class="gz"></span><span class="grain2"></span>
         <span class="ip">${ic('play')}${live ? 'Your course' : 'Your first course'}</span>
         <span class="chno"><b>${nn(cur.n)}</b><small>/${ls.length}</small></span>
         <span class="chbody">
-          <span class="cht">SAMAR, <em class="kw">floor by floor</em></span>
+          <span class="cht">${esc(C.t.replace(C.k, '')).trim()} <em class="kw">${esc(C.k)}</em></span>
           <span class="chs">${all ? 'Course finished · watch any step again' : `${k ? 'Next' : 'Start with'} step ${nn(cur.n)} · ${tt(cur)}`}</span>
           <span class="chdots" aria-hidden="true">${ls.map(l => `<i class="${PROG.d.includes(l.n) ? 'on' : l.n === cur.n && live && !all ? 'cur' : ''}"></i>`).join('')}</span>
-          <span class="chfoot"><span class="chcd">${before ? `Opens in <b>${dd ? `${dd}d ${hh}h` : `${hh}h ${String(mm).padStart(2, '0')}m`}</b> · Saturday 28 November, 9:00 (Rome)` : `${k} of ${ls.length} steps watched`}</span><span class="btn cta">${ic('play')}<span>${before ? `See the ${ls.length} steps` : all ? 'Watch again' : k ? `Continue · step ${nn(cur.n)}` : 'Start the course'}</span></span></span>
+          <span class="chfoot"><span class="chcd">${before ? `Opens in <b>${dd ? `${dd}d ${hh}h` : `${hh}h ${String(mm).padStart(2, '0')}m`}</b> · ${WHEN().replace(' at', ',')}` : `${k} of ${ls.length} steps watched`}</span><span class="btn cta">${ic('play')}<span>${before ? `See the ${ls.length} steps` : all ? 'Watch again' : k ? `Continue · step ${nn(cur.n)}` : 'Start the course'}</span></span></span>
         </span></a>`
   }
   function paintHero() { $$('.chero').forEach(h => { const w = document.createElement('div'); w.innerHTML = heroHTML().trim(); h.replaceWith(w.firstChild) }) }
@@ -1485,10 +1519,11 @@ const P = {
     const founder = nGift > 0, before = Date.now() < OPENS, open = d.state === 'open'
     // 27/11: progress and profile of this member (api/_lib/club-me.js); the Founder badge only for who has it (QA: a grey one
     // reminds a member they came late); Tower = the eleven steps watched
-    PROG = { d: (d.progress && d.progress.d) || [], t: (d.progress && d.progress.t) || {}, h: d.progress && d.progress.h, w: (d.progress && d.progress.w) || {} }; ALL = !!d.allOpen; LS = d.lessons || []
+    PROG = { d: (d.progress && d.progress.d) || [], t: (d.progress && d.progress.t) || {}, h: d.progress && d.progress.h, w: (d.progress && d.progress.w) || {} }; ALL = !!d.allOpen; SAM = d.lessons || []; COURSES = Array.isArray(d.courses) && d.courses.length ? d.courses : [{ id: 'samar', t: 'SAMAR, floor by floor', k: 'floor by floor', lessons: SAM, opens: '2026-11-28T08:00:00Z' }]
+    CO = COURSES.length > 1 && SAM.length && SAM.every(l => PROG.d.includes(l.n)) ? COURSES[1].id : COURSES[0].id; LS = CUR().lessons || []
     // 28/11 (Nico): «il welcome from Nico dura un giorno solo: dopo che la persona lo ha guardato e passano 24 ore da quando è entrata si toglie»
     const joined = Math.max(Date.parse(d.since || '') || 0, OPENS), showHello = !(HELLO() && Date.now() - joined > 864e5)
-    const BL = BADGES.filter(([k]) => k !== 'founder' || founder), courseDone = LS.length > 0 && LS.every(l => PROG.d.includes(l.n))
+    const BL = BADGES.filter(([k]) => k !== 'founder' || founder), courseDone = SAM.length > 0 && SAM.every(l => PROG.d.includes(l.n))
     const earned = BL.map(([k]) => (k === 'founder' && founder) || (k === 'first' && !!d.posted) || (k === 'tower' && courseDone)), nOn = earned.filter(Boolean).length
     const now = new Date(), hr = +new Intl.DateTimeFormat('en-GB', { hour: 'numeric', hourCycle: 'h23', timeZone: 'Europe/Rome' }).format(now)
     const greet = hr < 5 ? 'Good evening' : hr < 12 ? 'Good morning' : hr < 18 ? 'Good afternoon' : 'Good evening'
@@ -1500,11 +1535,9 @@ const P = {
     const top = `<nav class="top mnav" aria-label="THE 3D FUTURE"><div class="topin"><a class="lockup" href="/the-3d-future"><img src="/club/knot-96.webp" alt="" width="32" height="32"><span class="wm">THE <b>3D</b> FUTURE</span></a>
       <div class="links">${TABS.map(([k, , t]) => `<a href="#${k}" data-go="${k}">${t}</a>`).join('')}</div><span class="rgt"><a class="mavlink" href="#me" data-go="me" aria-label="Your profile">${mavH(first, '')}</a><button type="button" class="hbg" data-menu aria-label="Open the menu" aria-expanded="false"><span></span><span></span><span></span></button></span></div></nav>`
     const courseBlock = `<section class="course" data-course hidden>
-        <div class="chead"><span class="eyebrow">Your first course</span><h2>SAMAR, <span class="g">floor by floor</span></h2>
-          <p>Eleven steps, from an empty folder to a tower online where buyers choose their floor, built the real way we build them for our clients.</p>
+        <div class="chead">${COURSES.length > 1 ? `<div class="cswitch" data-cswitch role="tablist" aria-label="Your courses"></div>` : ''}<div class="chd" data-chead>${cheadHTML()}</div>
           <div class="cprog" data-cprog></div>
-          ${open && d.kit ? `<a class="kitbtn" href="${esc(d.kit.href)}" download>${ic('down')}<span><b>Download the kit</b><small>${esc(d.kit.size)} · the course is built on it</small></span></a>` : ''}
-          <div class="cd" data-cd><div class="num"><span><b data-u="d">0</b><small>days</small></span><span><b data-u="h">00</b><small>hours</small></span><span><b data-u="m">00</b><small>min</small></span><span><b data-u="s">00</b><small>sec</small></span></div><span class="when">Every step opens on Saturday 28 November at 9:00 (Rome)</span></div></div>
+          <div class="cd" data-cd><div class="num"><span><b data-u="d">0</b><small>days</small></span><span><b data-u="h">00</b><small>hours</small></span><span><b data-u="m">00</b><small>min</small></span><span><b data-u="s">00</b><small>sec</small></span></div><span class="when">Every step opens on ${WHEN()}</span></div></div>
         <div class="cA" data-lessons></div>
         </section>`
     const left = Math.max(0, OPENS - Date.now()), dd = Math.floor(left / 864e5), hh = Math.floor(left / 36e5) % 24
@@ -1523,7 +1556,7 @@ const P = {
     const courseV = `<div data-v="course"><div class="mtop"><div><h1>Courses</h1><p class="msub">A new course every Friday, with the build of the week</p></div></div>
       <div class="ccourse" id="course-list">${courseBlock}</div>
       ${d.state === 'open' ? `<div class="mgrid">${certHTML()}</div>` : ''}
-      <div class="mgrid"><div class="glass w span nextc"><span class="k">${ic('lock')}Next course<span class="r">Friday 4 December</span></span><span class="big">4<small>Dec</small></span><p class="lede2">The next course comes with the build of the week.</p></div></div></div>`
+      <div class="mgrid"><div class="glass w span nextc"><span class="k">${ic('lock')}Next course<span class="r">Friday 11 December</span></span><span class="big">11<small>Dec</small></span><p class="lede2">The next course comes with the build of the week.</p></div></div></div>`
     /* 27/11 (Nico, board «Le card del club», V2 «più fighe, da funnel»): each build as the cover of its funnel */
     const COVER = { towers: ['Three towers', 'You choose the view'], riyadh: ['The Riyadh', 'Mega tower'], stadium: ['A stadium', 'You pick your seat'], house: ['A house', 'That builds itself on scroll'], plane: ['A plane', 'You pick your seat'], miami: ['Miami', 'From the real map'] }
     const VB = d.vault || []
@@ -1533,9 +1566,9 @@ const P = {
         <span class="vx-top"><span class="vx-n">Build ${nn(i + 1)}</span><span class="vx-ty">${esc(b.type)}</span></span>
         <span class="vx-cov"><span class="vx-eb">How to build</span><b class="vx-h">${esc(c[0])}</b><span class="vx-p">${esc(c[1])}</span></span>
         <span class="vx-bar"><span class="vx-bt"><b>${nf} files</b><small>Full guide included</small></span><span class="vx-get">Open${ic('chev')}</span></span></article>` }).join('')
-      + `<article class="vx vx-soon" tabindex="0" role="button" data-next aria-label="Next build, Friday 4 December"><span class="vx-mys"></span>
+      + `<article class="vx vx-soon" tabindex="0" role="button" data-next aria-label="Next build, ${NEXTF()}"><span class="vx-mys"></span>
         <span class="vx-top"><span class="vx-n">Build ${nn(VB.length + 1)}</span><span class="vx-ty">${ic('lock')}Locked</span></span>
-        <span class="vx-cov"><span class="vx-eb">Coming Friday</span><b class="vx-h">Next build</b><span class="vx-p">Friday 4 December</span></span></article>`
+        <span class="vx-cov"><span class="vx-eb">Coming Friday</span><b class="vx-h">Next build</b><span class="vx-p">${NEXTF()}</span></span></article>`
     const vxN = VB.length + 1
     const vault = `<div data-v="vault">
       <div class="mtop"><div><h1>The Vault</h1><p class="msub">${open ? `${(d.vault || []).length} builds open · a new one every Friday` : `${(d.counts && d.counts.vault) || ''} builds · they open Saturday at 9:00`}</p></div></div>
@@ -1569,7 +1602,7 @@ const P = {
     root.insertAdjacentHTML('beforebegin', top); document.body.insertAdjacentHTML('afterbegin', `<div class="mhd"><a href="#home" data-go="home" aria-label="THE 3D FUTURE, Home"><img src="/club/knot-96.webp" alt="" width="28" height="28">THE <b>3D</b> FUTURE</a></div>`)
     root.innerHTML = home + courseV + vault + chal + gifts + me + '<div data-v="user" data-userv></div>'
     app.insertAdjacentHTML('beforeend', tabs)
-    if (d.lessons) course_(d.lessons)
+    if (LS.length) { course_(LS); paintSwitch() }
     document.body.insertAdjacentHTML('beforeend', `<button type="button" class="hbfab" data-menu aria-label="Open the menu" aria-expanded="false"><span></span><span></span><span></span>${founder ? '<i class="dotg" aria-hidden="true"></i>' : ''}</button>`)
     wire()
     loadFeed()
@@ -1612,7 +1645,7 @@ const P = {
       const cm = e.target.closest('[data-cmt]'); if (cm) { postSheet(cm.dataset.cmt); return }
       const sh = e.target.closest('[data-share]'); if (sh) { doShare(sh.dataset.share); return }
       const b = e.target.closest("[data-vb]"); if (b) { openBuild(+b.dataset.vb); return }
-      if (e.target.closest('[data-next]')) { toast('The next build opens Friday 4 December'); return }
+      if (e.target.closest('[data-next]')) { toast(`The next build opens ${NEXTF()}`); return }
       if (e.target.closest('[data-sheetx]')) closeSheet()
       const up = e.target.closest('[data-uprof]'); if (up && up.dataset.uprof) { openUser(up.dataset.uprof); return }
       const bd = e.target.closest('[data-bdk]'); if (bd) { openBadge(bd.dataset.bdk, bd.dataset.bdon === '1', !!bd.closest('[data-userv]')); return }

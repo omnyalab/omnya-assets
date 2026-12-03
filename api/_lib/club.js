@@ -184,6 +184,41 @@ export const LESSONS = [
   { n: 10, t: 'The real page', p: 'Photos and clips inside the real page, a name for every floor, online with Netlify and tested on the phone.', k: "real page", s: "Your tower online, with a name and a light for every floor.", img: '/club/course/step-10.webp', src: hls(10), poster: '/club/course/poster-10.webp', thumb: '/club/course/thumb-10.webp', len: '2:37' },
   { n: 11, t: 'The reel and the sale', p: 'The reel that gets the views, the caption that gets the comments, and how to sell your tower to a developer.', k: "the sale", s: "The reel that gets the views, and how to sell your tower.", img: '/club/course/step-11.webp', src: hls(11), poster: '/club/course/poster-11.webp', thumb: '/club/course/thumb-11.webp', len: '2:32' },
 ];
+/** 3/12 (Nico: «p2 e da domani è online alle 9:00 di mattina»): the second course, The Stadium, eleven steps like SAMAR,
+    online Friday 4/12 at 9:00 Rome. Its steps are numbered 101-111 in the same progress record, so SAMAR's 1-11 never move;
+    each step opens at 90% of the one before (P2), step 101 is open from the start. Films: corso-stadio in VideoHub, HLS like
+    SAMAR in the same members-only folder; FILES = the course's prompts (stadium-course-files.zip), shown under step 1. */
+export const STADIUM_OPENS = Date.parse('2026-12-04T08:00:00Z');
+const stHls = (n) => `${COURSE_V}st${String(n).padStart(2, '0')}/master.m3u8`;
+const stImg = (n, k) => `/club/course/stadium/${k}-${String(n).padStart(2, '0')}.webp`;
+export const STADIUM_FILES = { name: 'The course files', href: `${COURSE_V}stadium-course-files.zip`, size: '6 KB', note: 'every message of the course, ready to copy, in the folder prompts. Unzip it on your Desktop.' };
+const ST = [
+  [1, 'Start here: set up from zero', 'Never used Claude Code? A computer, Chrome, a Claude plan, and ten minutes: everything installed from zero, one click at a time.', 'from zero', "Never used Claude Code? Ten minutes and you're ready."],
+  [2, "What you'll build", 'A real website where people choose their seat in 3D, from the stand to the view from their seat, and who buys it.', 'build', 'A stadium where people pick their seat in 3D, from one message.'],
+  [3, 'Get the Stadium skill', 'What a skill is, where to download the Stadium Builder from the Vault, and how Claude installs it for you.', 'skill', 'The skill from the Vault, installed in Claude in two minutes.'],
+  [4, 'Inside the skill', 'The instructions Claude follows, the template, the config, the guides, and the shortcuts to test any step.', 'inside', 'What Claude reads, and the settings that shape your stadium.'],
+  [5, 'Plan your stadium', 'Name, city, sport, size, colours, prices and language: the seven answers, and how we chose ours.', 'plan', 'Seven answers that decide how good your stadium looks.'],
+  [6, 'The first message', 'One message, and Claude copies the template, fills the config, measures every seat and checks every screen.', 'first message', 'One message, and Claude builds the stadium and counts every seat.'],
+  [7, 'Walk through it like a buyer', 'From the stadium above to the view from your seat, the VIP upgrade and the ticket, and why each screen sells.', 'buyer', 'Every screen, what it does, and why it sells.'],
+  [8, 'Make it yours', 'Night and floodlights, sold out stands, club colours, another language, VIP boxes and LED boards, one message each.', 'yours', 'Night, sold out, colours, language: one message, one change.'],
+  [9, 'Check it like a pro', 'Fourteen screenshots on phone and desktop, what to look at in each one, and how to ask Claude for a fix.', 'check', 'Fourteen screenshots and a checklist before anyone sees it.'],
+  [10, 'Online for free', 'Your folder on Netlify Drop, a free account, a good name for the link, and the test on your phone.', 'online', 'A real link in one minute, that works on every phone.'],
+  [11, 'The reel and the sale', 'How our stadium reel was made, from the 3D frames to photos, clips and the hook, and how to sell a stadium to a club.', 'the sale', 'The reel that got 2.5 million views, and how to sell your stadium.'],
+];
+/** len = the real length of each rendered film, written by corso-stadio/pubblica/pubblica.py when its stream is in place (a step
+    with a length is online, one without stays locked as «coming soon») */
+const ST_LEN = {"1": "4:20", "10": "2:01", "11": "2:54", "2": "2:29", "3": "2:54", "4": "2:41", "5": "3:00", "6": "2:53", "7": "2:46", "8": "2:40", "9": "2:07"};
+export const STADIUM = ST.map(([n, t, p, k, s]) => ({ n: 100 + n, t, p, k, s, img: stImg(n, 'poster'), poster: stImg(n, 'poster'), thumb: stImg(n, 'thumb'), src: ST_LEN[n] ? stHls(n) : '', len: ST_LEN[n] || '' }));
+/** The courses of the members' page: SAMAR first, then The Stadium (its films only from 9:00 on 4/12, or for Nico's preview) */
+export const courses = (preview = false) => {
+  const open = preview || Date.now() >= STADIUM_OPENS;
+  return [
+    { id: 'samar', t: 'SAMAR, floor by floor', k: 'floor by floor', p: 'Eleven steps, from an empty folder to a tower online where buyers choose their floor, built the real way we build them for our clients.', lessons: LESSONS, opens: '2026-11-28T08:00:00Z' },
+    { id: 'stadium', t: 'The Stadium, seat by seat', k: 'seat by seat', p: 'Eleven steps, from an empty computer to a stadium online where fans pick their seat in 3D, built with one message and the Stadium skill.', lessons: open ? STADIUM : STADIUM.map((l) => ({ ...l, src: '' })), opens: new Date(STADIUM_OPENS).toISOString(), files: open ? STADIUM_FILES : null },
+  ];
+};
+/** every step number a member may save progress on right now (api/club.js) */
+export const progressSteps = () => [...LESSONS.map((l) => l.n), ...(Date.now() >= STADIUM_OPENS ? STADIUM.filter((l) => l.src).map((l) => l.n) : [])];
 const fileLink = (f, ttl) => ({ name: f.name, href: `${SITE_URL}${signedHref(f.file, ttl)}`, zip: f.kind === 'zip', note: f.note || '' });
 /** 26/11 (Nico, G2): the cover of each founders' gift, the real covers of the files, on the page «Your gifts» */
 const GIFT_COVERS = { 'en/playbook-01-from-a-3d-to-a-photo-clients-pay-for.pdf': '/learn/pk_pb01.webp', 'en/playbook-02-how-to-go-viral-in-days-not-years.pdf': '/learn/pk_pb02.webp', 'en/playbook-03-the-launch-kit-that-sells-a-tower.pdf': '/learn/pk_pb03.webp', 'en/3d-ai-mastery.pdf': '/learn/3d_cover_full.webp' };
@@ -219,6 +254,7 @@ function openData(base, gift) {
   return {
     ...base, state: 'open',
     lessons: LESSONS,
+    courses: courses(!!base.allOpen),
     kit: KIT,
     skill: fileLink(CLUB_COURSE_SKILL, DAY),
     house: fileLink({ name: 'The House Builder skill', file: HOUSE_SKILL_FILE, kind: 'zip' }, DAY),
