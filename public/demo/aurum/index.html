@@ -1,0 +1,449 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>AURUM</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300&family=Inter:wght@400;500&display=swap">
+<style>
+/* AURUM v2 (28/11). Niente più video da "cercare" a ogni scroll: i fotogrammi delle clip si disegnano su un canvas (zero lag).
+   Scritte: arrivano al centro con un velo nero leggero e poi spariscono (?testo=1..5, cinque prove).
+   Interattivo: punti d'oro dentro la foto per andare avanti e il menu "Rooms" per scegliere dove andare. */
+:root{ --ink:#fbf4f6; --gold:#d9b56e; --night:#0f0b14 }
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:var(--night);color:var(--ink);font-family:"Inter",-apple-system,sans-serif;-webkit-font-smoothing:antialiased}
+body{overscroll-behavior:none}
+button{all:unset;cursor:pointer}
+button:focus-visible{outline:1px solid var(--gold);outline-offset:4px}
+#palco{position:fixed;inset:0;overflow:hidden;background:var(--night)}
+#tela{position:absolute;inset:0;width:100%;height:100%;display:block}
+.strato{position:fixed;inset:0;pointer-events:none;opacity:0}
+#velo{z-index:2;background:#000}
+#velor{z-index:2;background:radial-gradient(ellipse 62% 46% at 50% 50%,rgba(0,0,0,.78) 0%,rgba(0,0,0,.5) 42%,rgba(0,0,0,0) 100%)}
+#banda{z-index:2;inset:auto 0;top:50%;height:44vh;margin-top:-22vh;background:linear-gradient(180deg,rgba(0,0,0,0),rgba(0,0,0,.58) 24%,rgba(0,0,0,.58) 76%,rgba(0,0,0,0));opacity:1;transform:scaleY(0)}
+#filo{z-index:3;inset:auto 0;top:50%;height:1px;background:linear-gradient(90deg,transparent,var(--gold) 30%,var(--gold) 70%,transparent)}
+#nero{z-index:7;background:#050308}
+#scritta{position:fixed;inset:0;z-index:3;display:grid;place-items:center;pointer-events:none;text-align:center;padding:0 16px}
+#scritta .blocco{display:grid;justify-items:center;gap:18px;opacity:0}
+#scritta .num{font:300 italic clamp(16px,1.5vw,22px)/1 "Cormorant Garamond",serif;letter-spacing:.2em;display:flex;align-items:center;gap:16px}
+#scritta .num i{display:block;height:1px;width:0;background:var(--gold)}
+#scritta .tit{font:300 clamp(30px,5.8vw,92px)/1.05 "Cormorant Garamond",serif;text-transform:uppercase;letter-spacing:.36em;margin-right:-.36em;text-wrap:balance;max-width:94vw}
+#scritta .tit.grande{font-size:clamp(54px,10.5vw,164px);letter-spacing:.4em;margin-right:-.4em}
+#scritta .tit .w{display:inline-block;white-space:nowrap}
+#scritta .tit .l{display:inline-block}
+#scritta .sotto{font:500 11px/1.4 "Inter",sans-serif;letter-spacing:.32em;text-transform:uppercase}
+#scritta .cine{font-size:clamp(40px,7.4vw,124px)}
+/* barra in alto, piccola */
+#top{position:fixed;left:0;right:0;top:0;z-index:5;display:flex;justify-content:space-between;align-items:center;padding:max(22px,env(safe-area-inset-top)) max(26px,env(safe-area-inset-right)) 0 max(26px,env(safe-area-inset-left));pointer-events:none}
+#top .marchio{font:300 19px/1 "Cormorant Garamond",serif;letter-spacing:.46em;text-transform:uppercase;text-shadow:0 1px 18px rgba(0,0,0,.35)}
+#stanze{pointer-events:auto;position:relative;display:flex;align-items:center;gap:14px;padding:8px 0;font:500 10px/1 "Inter",sans-serif;letter-spacing:.34em;margin-right:-.34em;text-transform:uppercase;text-shadow:0 1px 14px rgba(0,0,0,.45)}
+#stanze em{font:300 italic 21px/1 "Cormorant Garamond",serif;letter-spacing:.06em;text-transform:none}
+#stanze i{display:block;width:1px;height:18px;background:var(--gold);opacity:.8}
+#stanze::after{content:"";position:absolute;left:0;right:.34em;bottom:0;height:1px;background:var(--gold);transform:scaleX(0);transform-origin:right;transition:transform .5s cubic-bezier(.2,.7,.2,1)}
+#stanze:hover::after,#stanze:focus-visible::after{transform:scaleX(1);transform-origin:left}
+/* 28/11 Nico: niente scritte che entrano ed escono al centro. AURUM all'inizio e alla fine segue lo scroll (nessun ritardo),
+   dentro c'è solo una scritta fissa in basso a sinistra che cambia a ogni stanza */
+#scritta,#velo,#velor,#banda,#filo{display:none}
+#hero{position:fixed;inset:0;z-index:3;display:grid;place-items:center;pointer-events:none;text-align:center;opacity:0;padding:0 16px}
+#hero::before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse 70% 55% at 50% 50%,rgba(20,10,30,.28),rgba(20,10,30,0) 75%)}
+#hero .in{position:relative;display:grid;justify-items:center;gap:20px}
+#hero h1{font:300 clamp(54px,10.5vw,164px)/1 "Cormorant Garamond",serif;letter-spacing:.4em;margin-right:-.4em;text-transform:uppercase;text-shadow:0 2px 40px rgba(20,10,30,.35)}
+#hero i{display:block;width:72px;height:1px;background:var(--gold)}
+#hero p{font:500 11px/1.4 "Inter",sans-serif;letter-spacing:.34em;margin-right:-.34em;text-transform:uppercase}
+#angolo{position:fixed;left:0;bottom:0;width:70vw;height:46vh;z-index:3;pointer-events:none;opacity:0;background:radial-gradient(ellipse at 0% 100%,rgba(12,8,18,.5),rgba(12,8,18,.18) 45%,rgba(12,8,18,0) 72%)}
+#dida{position:fixed;left:max(32px,env(safe-area-inset-left));bottom:max(36px,calc(env(safe-area-inset-bottom) + 24px));z-index:4;pointer-events:none;display:grid;gap:12px;opacity:0;text-shadow:0 1px 18px rgba(10,6,16,.5)}
+#dida .riga{display:flex;align-items:center;gap:16px}
+#dida em{font:300 italic 24px/1 "Cormorant Garamond",serif;color:var(--gold);letter-spacing:.04em;min-width:1.5em}
+#dida b{display:block;width:34px;height:1px;background:var(--gold);opacity:.9}
+#dida span{font:300 clamp(24px,2.6vw,40px)/1 "Cormorant Garamond",serif;letter-spacing:.24em;text-transform:uppercase;white-space:nowrap}
+#dida small{font:500 10px/1 "Inter",sans-serif;letter-spacing:.34em;text-transform:uppercase;opacity:.9;padding-left:102px}
+#dida.cambia .riga,#dida.cambia small{animation:dida .26s cubic-bezier(.2,.7,.2,1)}
+@keyframes dida{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:none}}
+#stanze em,#stanze i{display:none}
+@media (max-width:700px){ #dida span{font-size:21px;letter-spacing:.18em} #dida small{padding-left:0} }
+#linea{position:fixed;left:0;bottom:0;height:1px;width:100%;z-index:5;background:rgba(251,244,246,.8);transform-origin:left;transform:scaleX(0)}
+/* i punti d'oro per scegliere dove andare: cerchio sottile, un filo d'oro e il nome scritto pulito */
+#punti{position:fixed;inset:0;z-index:4;pointer-events:none}
+.punto{position:absolute;left:0;top:0;width:54px;height:54px;margin:-27px 0 0 -27px;pointer-events:auto;opacity:0;visibility:hidden}
+.punto .anello,.punto .onda{position:absolute;inset:0;border-radius:50%;border:1.5px solid var(--gold)}
+.punto .anello{transition:transform .5s cubic-bezier(.2,.7,.2,1),background .4s;background:radial-gradient(circle,rgba(10,8,14,.3),rgba(10,8,14,.08) 62%,rgba(10,8,14,0) 72%);box-shadow:0 0 14px rgba(10,8,14,.18)}
+.punto .centro{position:absolute;left:50%;top:50%;width:8px;height:8px;margin:-4px 0 0 -4px;border-radius:50%;background:#fff;box-shadow:0 0 12px 2px rgba(217,181,110,.85)}
+.punto .filo{position:absolute;left:100%;top:50%;width:46px;height:1px;margin-left:8px;background:linear-gradient(90deg,var(--gold),rgba(217,181,110,.25));transform-origin:left;transform:scaleX(0)}
+.punto .et{position:absolute;left:calc(100% + 66px);top:50%;transform:translateY(-50%);white-space:nowrap;display:grid;gap:7px;opacity:0;text-shadow:0 0 20px rgba(30,16,40,.5),0 1px 3px rgba(0,0,0,.3)}
+.punto.sx .filo{left:auto;right:100%;margin:0 8px 0 0;transform-origin:right;background:linear-gradient(270deg,var(--gold),rgba(217,181,110,.25))}
+.punto.sx .et{left:auto;right:calc(100% + 66px);text-align:right}
+.punto .et::before{content:"";position:absolute;inset:-34px -60px;z-index:-1;background:radial-gradient(closest-side,rgba(10,8,14,.24),rgba(10,8,14,.1) 55%,rgba(10,8,14,0));filter:blur(10px)}
+.punto .et small{font:500 10px/1 "Inter",sans-serif;letter-spacing:.38em;text-transform:uppercase;color:var(--gold)}
+.punto .et span{font:400 23px/1 "Cormorant Garamond",serif;letter-spacing:.2em;text-transform:uppercase}
+.punto.su .filo{left:50%;top:auto;bottom:100%;width:1px;height:var(--h,44px);margin:0 0 8px;transform-origin:bottom;background:linear-gradient(0deg,var(--gold),rgba(217,181,110,.2))}
+.punto.su .et{left:50%;top:auto;bottom:calc(100% + var(--h,44px) + 18px);justify-items:center;text-align:center}
+.punto:hover .anello,.punto:focus-visible .anello{transform:scale(1.18);background:rgba(217,181,110,.12)}
+/* menu delle stanze */
+#menu{position:fixed;inset:0;z-index:6;display:none;background:rgba(9,7,13,.8)}
+#menu .ant{position:absolute;inset:0;overflow:hidden}
+#menu .ant img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0}
+#menu .ant::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(9,7,13,.86),rgba(9,7,13,.55) 55%,rgba(9,7,13,.35))}
+#menu .dentro{position:relative;height:100%;display:grid;align-content:center;padding:80px max(26px,7vw);gap:6px}
+#menu .cap{font:500 10px/1 "Inter",sans-serif;letter-spacing:.32em;text-transform:uppercase;color:var(--gold);margin-bottom:18px}
+#menu ol{list-style:none;display:grid;gap:2px}
+#menu li button{display:grid;grid-template-columns:3.2em 1fr;align-items:baseline;padding:6px 0;opacity:.5;transition:opacity .25s}
+#menu li button:hover,#menu li button.qui,#menu li button.su{opacity:1}
+#menu li em{font:300 italic clamp(15px,1.4vw,20px)/1 "Cormorant Garamond",serif;letter-spacing:.1em;color:var(--gold)}
+#menu li span{font:300 clamp(26px,3.6vw,52px)/1.1 "Cormorant Garamond",serif;letter-spacing:.24em;text-transform:uppercase}
+#menu .chiudi{position:absolute;right:max(26px,env(safe-area-inset-right));top:max(22px,env(safe-area-inset-top));padding:8px 0;display:flex;align-items:center;gap:14px;font:500 10px/1 "Inter",sans-serif;letter-spacing:.34em;text-transform:uppercase}
+#menu .chiudi b{position:relative;width:18px;height:18px}
+#menu .chiudi b::before,#menu .chiudi b::after{content:"";position:absolute;left:0;right:0;top:50%;height:1px;background:var(--gold);transform:rotate(45deg)}
+#menu .chiudi b::after{transform:rotate(-45deg)}
+#carica{position:fixed;inset:0;display:grid;place-items:center;z-index:9;background:var(--night);transition:opacity .8s}
+#carica div{display:grid;justify-items:center;gap:22px}
+#carica span{font:300 30px/1 "Cormorant Garamond",serif;letter-spacing:.42em;margin-right:-.42em;text-transform:uppercase}
+#carica i{display:block;width:140px;height:1px;background:rgba(251,244,246,.18);position:relative;overflow:hidden}
+#carica b{position:absolute;inset:0;background:var(--ink);transform-origin:left;transform:scaleX(0)}
+#carica.via{opacity:0;pointer-events:none}
+#cursore{position:fixed;z-index:10;left:0;top:0;width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:50%;border:1.5px solid #fff;background:rgba(255,255,255,.22);box-shadow:0 2px 14px rgba(0,0,0,.35);pointer-events:none;display:none}
+@media (max-width:700px){ .punto .et span{font-size:16px;letter-spacing:.16em} .punto .filo{width:26px} .punto .et{left:calc(100% + 44px)} .punto.sx .et{right:calc(100% + 44px)} #top .marchio{font-size:16px} }
+</style>
+</head>
+<body>
+<div id="palco"><canvas id="tela"></canvas></div>
+<div id="velo" class="strato"></div><div id="velor" class="strato"></div><div id="banda" class="strato"></div><div id="filo" class="strato"></div>
+<div id="scritta"><div class="blocco"><div class="num"><i></i><span></span><i></i></div><h2 class="tit"></h2><div class="sotto"></div></div></div>
+<div id="hero"><div class="in"><h1>Aurum</h1><i></i><p></p></div></div>
+<div id="angolo"></div>
+<div id="dida"><div class="riga"><em></em><b></b><span></span></div><small></small></div>
+<div id="punti"></div>
+<div id="top"><span class="marchio">Aurum</span><button id="stanze" aria-haspopup="dialog"><em></em><i></i>Rooms</button></div>
+<div id="linea"></div>
+<div id="menu" role="dialog" aria-label="Rooms"><div class="ant"></div><div class="dentro"><div class="cap">Choose where to go</div><ol></ol></div><button class="chiudi">Close<b></b></button></div>
+<div id="nero" class="strato"></div>
+<div id="carica"><div><span>Aurum</span><i><b></b></i></div></div>
+<div id="cursore"></div>
+<div id="pista" style="width:1px"></div>
+<script>
+// ---------- il giro: 8 fermate (foto) e 7 clip fra una e l'altra ----------
+const FPS = 24;
+const CLIP = [['K1', 121], ['K2', 73], ['K3', 73], ['K4', 73], ['K5', 97], ['K6', 73], ['K7', 145], ['K8', 121]].map(([n, f]) => ({ n, f, dur: f / FPS }));
+const STANZE = ['The Yacht', 'The Stern', 'The Aft Deck', 'The Salon', 'The Dining Room', 'The Corridor', "The Owner's Suite", 'At Sunset', 'The Open Sea'];
+const NF = STANZE.length, NC = NF - 1;   // 9 fermate, 8 clip
+const SOTTO = ['A ninety-two metre superyacht', 'The beach club · two jet skis', 'Glass pool · onyx bar', 'Main deck', 'A table for twelve', 'Lower deck', 'Full beam · the sea at the windows', 'Aurum · 92 m', 'Ninety-two metres · the open sea'];
+const ROM = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX'];
+const PONTI = ['At sea', 'The stern', 'Main deck · aft', 'Main deck', 'Main deck · forward', 'Lower deck', 'Lower deck · full beam', 'At sea · sunset', 'The open sea'];
+// dove sta, dentro ogni foto, il punto d'oro che porta avanti (x, y in frazione della foto 16:9)
+const PUNTI = [
+  { x: .72, y: .555, a: 1, et: 'The Stern', su: .23 }, { x: .49, y: .53, a: 2, et: 'The Aft Deck' }, { x: .50, y: .40, a: 3, et: 'The Salon' },
+  { x: .35, y: .47, a: 4, et: 'The Dining Room' }, { x: .48, y: .40, a: 5, et: 'The Corridor' }, { x: .50, y: .48, a: 6, et: "The Owner's Suite" },
+  { x: .90, y: .40, a: 7, et: 'Out to sea', sx: true }, { x: .56, y: .42, a: 8, et: 'The Open Sea', su: .23 }, { x: .505, y: .49, a: 0, et: 'Begin again', pre: 'Back aboard', su: .3 }];
+const Q = new URLSearchParams(location.search);
+// dove stanno i fotogrammi: in locale uno per file (1600x900); nella board 4 per foglio (2x2) per stare nel limite dei file
+const PACCO = Object.assign({ cartella: 'fotogrammi', per: 1, foto: 'foto_sito' }, window.AURUM || {});
+const TESTO = Math.min(Math.max(+(Q.get('testo') || 1), 1), 5), AUTO = Q.has('auto'), REC = Q.has('rec'), DEMO = Q.has('demo');
+const FERMA0 = Q.has('fermata') ? +Q.get('fermata') : 0;
+const SCEGLI = (Q.get('modo') || 'scegli') !== 'scroll';   // ?modo=scroll: solo scroll, niente punti e niente Rooms
+const VH_SEC = 48, VH_STOP = 38, FINE = 3.2;
+const tratti = [], fermate = [], C = [0]; let Y = 0;
+for (let i = 0; i < NF; i++) {
+  const fm = { tipo: 'foto', i, y0: Y, y1: Y + VH_STOP }; tratti.push(fm); fermate.push(fm); Y += VH_STOP;
+  if (i < NC) { const L = CLIP[i].dur * VH_SEC; tratti.push({ tipo: 'clip', i, y0: Y, y1: Y + L, dur: CLIP[i].dur }); Y += L; C.push(C[i] + CLIP[i].dur); }
+}
+const TOT = Y;
+document.getElementById('pista').style.height = `calc(${TOT}vh + 100vh)`;
+const vhPx = () => innerHeight / 100;
+const clamp = (v, a, b) => Math.min(Math.max(v, a), b);
+const sm = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+const eo = t => 1 - Math.pow(1 - t, 3), eio = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+const centro = i => fermate[i].y0 + VH_STOP * .5;
+function stato(y) {
+  const tr = tratti.find(s => y >= s.y0 && y < s.y1) || tratti[tratti.length - 1];
+  const k = (y - tr.y0) / (tr.y1 - tr.y0);
+  return { tr, k, ferma: tr.tipo === 'foto', n: tr.tipo === 'foto' ? tr.i : (k < .5 ? tr.i : tr.i + 1) };
+}
+const sDaY = y => { const st = stato(y); return st.ferma ? C[st.tr.i] : C[st.tr.i] + st.k * st.tr.dur; };
+function yDaS(s) {
+  for (let i = 0; i < NC; i++) if (s <= C[i + 1] + 1e-6) { const tr = tratti[2 * i + 1], k = clamp((s - C[i]) / CLIP[i].dur, 0, 1); return tr.y0 + k * (tr.y1 - tr.y0); }
+  return centro(NC);
+}
+
+// ---------- elementi ----------
+const $ = s => document.querySelector(s);
+const tela = $('#tela'), ctx = tela.getContext('2d', { alpha: false }), palco = $('#palco');
+const velo = $('#velo'), velor = $('#velor'), banda = $('#banda'), filo = $('#filo'), nero = $('#nero');
+const blocco = $('#scritta .blocco'), num = blocco.querySelector('.num'), numT = num.querySelector('span'), tit = blocco.querySelector('.tit'), sotto = blocco.querySelector('.sotto');
+const hero = $('#hero'), heroP = hero.querySelector('p'), dida = $('#dida'), angolo = $('#angolo');
+let didaN = -1, heroLato = '';
+const marchio = $('#top .marchio'), btnStanze = $('#stanze'), linea = $('#linea'), menu = $('#menu'), cursore = $('#cursore');
+const FOTO = new Array(NF).fill(null);   // le foto ferme, già decodificate (ImageBitmap)
+const mini = Array.from({ length: NF }, (_, i) => { const im = new Image(); im.alt = ''; im.src = `foto_mini/foto${i + 1}.jpg`; menu.querySelector('.ant').appendChild(im); return im; });
+const voci = STANZE.map((s, i) => { const li = document.createElement('li'); li.innerHTML = `<button><em>${ROM[i]}</em><span>${s}</span></button>`; menu.querySelector('ol').appendChild(li); const b = li.firstChild;
+  b.addEventListener('mouseenter', () => anteprima = i); b.addEventListener('focus', () => anteprima = i); b.addEventListener('click', () => { chiudiMenu(); vai(i); }); return b; });
+menu.querySelector('ol').addEventListener('mouseleave', () => anteprima = -1);
+const punti = PUNTI.map((p, i) => { const b = document.createElement('button'); b.className = 'punto' + (p.sx ? ' sx' : ''); b.setAttribute('aria-label', p.et);
+  b.innerHTML = `<span class="onda"></span><span class="anello"></span><span class="centro"></span><span class="filo"></span><span class="et"><small>${p.pre || 'Next'}</small><span>${p.et}</span></span>`;
+  b.addEventListener('click', () => vai(p.a)); $('#punti').appendChild(b); return b; });
+
+// ---------- fotogrammi ----------
+// Si scaricano tutti (file piccoli, restano in memoria compressi) e si decodificano in anticipo solo quelli
+// vicini a dove sei, come ImageBitmap pronte: quando scorri il fotogramma è già lì, zero attese.
+const OFF = []; { let o = 0; CLIP.forEach(c => { OFF.push(o); o += c.f; }); }
+const NTOT = OFF[NC - 1] + CLIP[NC - 1].f;
+const daG = g => { let i = NC - 1; while (i > 0 && g < OFF[i]) i--; return [i, g - OFF[i]]; };
+const FILE = CLIP.map(c => new Array(Math.ceil(c.f / PACCO.per)).fill(null));
+const coda = []; CLIP.forEach((c, i) => { for (let s = 0; s < FILE[i].length; s++) coda.push([i, s]); });
+let caricati = 0; const totFile = coda.length;
+const LOCALE = location.protocol === 'file:';
+function carica() {
+  return new Promise(fine => {
+    let attivi = 0, idx = 0;
+    const via = () => {
+      while (attivi < 8 && idx < coda.length) {
+        const [i, s] = coda[idx++]; attivi++;
+        const url = `${PACCO.cartella}/${CLIP[i].n}/${String(s + 1).padStart(3, '0')}.jpg`;
+        const p = LOCALE ? new Promise((ok, ko) => { const im = new Image(); im.onload = () => ok(im); im.onerror = ko; im.src = url; }) : fetch(url).then(r => { if (!r.ok) throw 0; return r.blob(); });
+        p.then(b => { FILE[i][s] = b; }).catch(() => {}).finally(() => { attivi--; caricati++; segnaCarico(); if (caricati === totFile) fine(); else via(); });
+      }
+    };
+    via();
+  });
+}
+const barra = $('#carica b');
+function segnaCarico() { barra.style.transform = `scaleX(${Math.min(caricati / FILE[0].length, 1)})`; }
+const BMP = new Map(), PR = new Map();
+function chiedi(g) {
+  if (BMP.has(g)) return Promise.resolve(BMP.get(g)); if (PR.has(g)) return PR.get(g);
+  const [i, f] = daG(g), sorg = FILE[i][Math.floor(f / PACCO.per)]; if (!sorg) return Promise.resolve(null);
+  let p;
+  if (PACCO.per === 1) p = createImageBitmap(sorg);
+  else { const L = Math.sqrt(PACCO.per), q = f % PACCO.per; p = createImageBitmap(sorg, (q % L) * PACCO.tw, Math.floor(q / L) * PACCO.th, PACCO.tw, PACCO.th); }
+  p = p.then(bm => { PR.delete(g); BMP.set(g, bm); return bm; }).catch(() => { PR.delete(g); return null; });
+  PR.set(g, p); return p;
+}
+// tiene pronta una finestra di fotogrammi attorno a dove sei (più avanti che indietro, nel verso in cui vai)
+let gUlt = 0, verso = 1;
+function finestra(g) {
+  if (g !== gUlt) verso = g > gUlt ? 1 : -1; gUlt = g;
+  const AV = 60, IN = 24, ordine = [];
+  for (let d = 0; d <= Math.max(AV, IN); d++) { if (d <= (verso > 0 ? AV : IN)) ordine.push(g + d); if (d && d <= (verso > 0 ? IN : AV)) ordine.push(g - d); }
+  for (const k of ordine) { if (PR.size >= 6) break; if (k >= 0 && k < NTOT && !BMP.has(k) && !PR.has(k)) chiedi(k); }
+  if (BMP.size > 150) for (const [k, bm] of BMP) if (k < g - 40 || k > g + 80) { bm.close(); BMP.delete(k); }
+}
+let disegnato = '', mancante = -1;
+function misura() { const s = Math.min(devicePixelRatio || 1, 2880 / innerWidth, 2); tela.width = Math.round(innerWidth * s); tela.height = Math.round(innerHeight * s); disegnato = ''; }
+function rettangolo(W, H) { const s = Math.max(W / 16, H / 9); const w = 16 * s, h = 9 * s; return { x: (W - w) / 2, y: (H - h) / 2, w, h }; }
+// disegna il fotogramma g e sopra, se serve, la foto ferma n con la sua trasparenza
+function disegna(g, n, a) {
+  const chiave = g + ':' + n + ':' + a.toFixed(3); if (chiave === disegnato) return;
+  const r = rettangolo(tela.width, tela.height); let ok = true;
+  if (!(a >= 1 && FOTO[n])) {
+    let bm = BMP.get(g);
+    if (!bm) { ok = false; mancante = g; for (let d = 1; d < 40 && !bm; d++) bm = BMP.get(g - d * verso) || BMP.get(g + d * verso); }
+    if (bm) ctx.drawImage(bm, r.x, r.y, r.w, r.h); else if (!FOTO[n]) return;
+  }
+  if (a > 0 && FOTO[n]) { ctx.globalAlpha = Math.min(a, 1); ctx.drawImage(FOTO[n], r.x, r.y, r.w, r.h); ctx.globalAlpha = 1; }
+  disegnato = ok ? chiave : '';
+}
+let statMancanti = 0, statDisegni = 0;
+
+// ---------- scritte: 5 prove, tutte al centro con un velo nero leggero, poi spariscono ----------
+let lettere = [];
+function preparaScritta(n) {
+  const grande = n === 0 || n === NC, testo = grande ? 'Aurum' : STANZE[n];
+  tit.className = 'tit' + (grande ? ' grande' : '') + (TESTO === 5 && !grande ? ' cine' : '');
+  tit.innerHTML = testo.split(' ').map(w => `<span class="w">${[...w].map(c => `<span class="l">${c}</span>`).join('')}</span>`).join(' ');
+  lettere = [...tit.querySelectorAll('.l')];
+  numT.textContent = grande ? '' : ROM[n]; num.style.display = grande ? 'none' : '';
+  sotto.textContent = SOTTO[n];
+  [velo, velor, banda, filo].forEach(e => { e.style.opacity = 0; }); banda.style.transform = 'scaleY(0)';
+  tit.style.cssText = ''; num.style.opacity = 0; sotto.style.opacity = 0; lettere.forEach(l => l.style.cssText = '');
+  num.querySelectorAll('i').forEach(e => e.style.width = (TESTO === 5 || TESTO === 3) ? '0px' : '28px');
+}
+function scrivi(t, vis) {
+  const V = TESTO, fuori = t > FINE + .2 || vis <= 0.001;
+  blocco.style.opacity = fuori ? 0 : vis;
+  if (fuori) { [velo, velor, filo].forEach(e => e.style.opacity = 0); banda.style.transform = 'scaleY(0)'; return; }
+  const tutto = (a, b, c, d) => sm(a, b, t) * (1 - sm(c, d, t));
+  if (V === 1) {        // VELO: velo nero su tutto, il nome si stringe dalla sfocatura e poi si scioglie
+    velo.style.opacity = .42 * tutto(0, .5, 2.3, 3.1) * vis;
+    const a = tutto(.2, 1.0, 2.25, 2.95), b = 10 * (1 - sm(.2, 1.1, t)) + 8 * sm(2.25, 2.95, t), ls = .62 - .26 * eo(sm(.15, 1.3, t)) + .08 * sm(2.25, 2.95, t);
+    tit.style.opacity = a; tit.style.filter = `blur(${b.toFixed(2)}px)`; tit.style.letterSpacing = ls + 'em'; tit.style.marginRight = -ls + 'em';
+    num.style.opacity = sotto.style.opacity = tutto(.6, 1.3, 2.15, 2.8);
+  } else if (V === 2) { // LUCE: velo tondo al centro, il nome entra come una luce da sinistra ed esce a destra
+    velor.style.opacity = .95 * tutto(0, .6, 2.4, 3.15) * vis;
+    const p = -12 + 132 * eio(sm(.15, 1.35, t)), q = -12 + 132 * eio(sm(2.05, 2.95, t));
+    const m = `linear-gradient(90deg,transparent ${q - 12}%,#000 ${q}%,#000 ${p - 12}%,transparent ${p}%)`;
+    tit.style.webkitMaskImage = tit.style.maskImage = m; tit.style.opacity = 1;
+    num.style.opacity = sotto.style.opacity = tutto(.7, 1.4, 2.0, 2.6);
+  } else if (V === 3) { // SIPARIO: una fascia nera si apre dal centro, il nome esce dalla riga e poi si richiude in un filo d'oro
+    const ap = eio(sm(0, .6, t)) * (1 - eio(sm(2.35, 2.95, t)));
+    banda.style.opacity = vis; banda.style.transform = `scaleY(${ap.toFixed(4)})`;
+    filo.style.opacity = (sm(0, .12, t) * (1 - sm(.3, .6, t)) + sm(2.75, 2.95, t) * (1 - sm(3.0, 3.35, t))) * vis;
+    const h = 50 * (1 - eo(sm(.25, .95, t))) + 50 * eio(sm(2.3, 2.85, t));
+    tit.style.clipPath = `inset(${h.toFixed(2)}% -20% ${h.toFixed(2)}% -20%)`; tit.style.opacity = 1;
+    num.style.opacity = sotto.style.opacity = tutto(.6, 1.2, 2.1, 2.6);
+  } else if (V === 4) { // LETTERE: velo nero, le lettere arrivano una a una e se ne vanno una a una
+    velo.style.opacity = .38 * tutto(0, .45, 2.5, 3.15) * vis;
+    lettere.forEach((l, i) => {
+      const s0 = .18 + i * .045, e0 = 2.05 + i * .03, a = sm(s0, s0 + .45, t) * (1 - sm(e0, e0 + .38, t));
+      const yy = .35 * (1 - eo(sm(s0, s0 + .5, t))) - .3 * sm(e0, e0 + .4, t), b = 6 * (1 - sm(s0, s0 + .45, t)) + 5 * sm(e0, e0 + .38, t);
+      l.style.opacity = a; l.style.transform = `translateY(${yy.toFixed(3)}em)`; l.style.filter = `blur(${b.toFixed(2)}px)`;
+    });
+    num.style.opacity = sotto.style.opacity = tutto(.8, 1.4, 2.0, 2.5);
+  } else {              // CINEMA: velo più pieno, nome grande che si avvicina piano, fili d'oro che si aprono
+    velo.style.opacity = (.55 * sm(0, .6, t) - .2 * sm(1.2, 2.2, t)) * (1 - sm(2.45, 3.2, t)) * vis;
+    const sc = 1.06 - .06 * eo(sm(0, 3.0, t)) - .02 * sm(2.45, 3.1, t);
+    blocco.style.transform = `scale(${sc.toFixed(4)})`;
+    tit.style.opacity = tutto(.3, 1.2, 2.4, 3.05); tit.style.filter = `blur(${(4 * (1 - sm(.3, 1.2, t))).toFixed(2)}px)`;
+    const w = 90 * eo(sm(.5, 1.5, t)); num.querySelectorAll('i').forEach(e => e.style.width = w + 'px');
+    num.style.opacity = sotto.style.opacity = tutto(.5, 1.2, 2.3, 2.9);
+  }
+}
+
+// ---------- stato del giro ----------
+let y = REC || AUTO ? centro(FERMA0) : 0, tempo = 0, viaggio = null, arrivo = { n: -1, t0: 0 }, vis = 0, scritta = { n: -1, t0: -99 }, lasciata = true;
+let menuAperto = false, menuA = 0, anteprima = -1, ant = new Array(NF).fill(0), ignora = 0;
+function vai(n) {
+  n = clamp(n, 0, NC); const st = stato(y), s = sDaY(y);
+  if (viaggio) return;
+  if (st.ferma && st.tr.i === n) { arrivo.n = -1; return; }
+  if (C[n] > s + 1e-3) { const D = C[n] - s, vel = Math.max(1, D / 6.5); viaggio = { tipo: 'avanti', s0: s, s1: C[n], T: D / vel, t: 0, dest: n }; arrivo.n = -1; }
+  else viaggio = { tipo: 'dissolvi', dest: n, t: 0, saltato: false };
+}
+function sincronizza() { if (REC || AUTO) return; ignora = 2; scrollTo(0, y * vhPx()); }
+function avanzaViaggio(dt) {
+  const v = viaggio; v.t += dt;
+  if (v.tipo === 'avanti') { const k = Math.min(v.t / v.T, 1); y = yDaS(v.s0 + (v.s1 - v.s0) * k); if (k >= 1) { y = centro(v.dest); viaggio = null; sincronizza(); } }
+  else { if (!v.saltato && v.t >= .45) { y = centro(v.dest); v.saltato = true; arrivo.n = -1; } if (v.t >= 1.05) { viaggio = null; sincronizza(); } }
+}
+const annulla = () => { if (viaggio && viaggio.tipo === 'avanti') { viaggio = null; sincronizza(); } };
+addEventListener('wheel', annulla, { passive: true }); addEventListener('touchstart', annulla, { passive: true });
+function apriMenu() { menuAperto = true; menu.style.display = 'block'; anteprima = -1; voci.forEach((b, i) => b.classList.toggle('qui', i === stato(y).n)); }
+function chiudiMenu() { menuAperto = false; }
+btnStanze.addEventListener('click', apriMenu); menu.querySelector('.chiudi').addEventListener('click', chiudiMenu);
+addEventListener('keydown', e => {
+  if (e.key === 'Escape' && menuAperto) { chiudiMenu(); return; }
+  if (menuAperto) return;
+  const s = sDaY(y);
+  if (['ArrowDown', 'ArrowRight', ' ', 'PageDown'].includes(e.key)) { e.preventDefault(); const i = C.findIndex(c => c > s + 1e-3); if (i >= 0) vai(i); }
+  if (['ArrowUp', 'ArrowLeft', 'PageUp'].includes(e.key)) { e.preventDefault(); let i = -1; C.forEach((c, k) => { if (c < s - 1e-3) i = k; }); if (i >= 0) vai(i); }
+});
+addEventListener('resize', () => { misura(); });
+
+// ---------- la demo registrata per la board (cursore finto che sceglie) ----------
+const cur = { x: innerWidth * .62, y: innerHeight * .78, da: null, a: null, t0: 0, dur: 1, clic: -9 };
+const centroEl = el => { const r = el.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; };
+const posPunto = () => centroEl(punti[stato(y).tr.i].querySelector('.anello'));
+const DEMO_EV = [
+  { t: 3.7, muovi: posPunto, dur: .9 }, { t: 4.9, clic: () => vai(4) },
+  { t: 11.0, muovi: () => centroEl(btnStanze), dur: .8 }, { t: 12.0, clic: apriMenu },
+  { t: 12.9, muovi: () => centroEl(voci[2].querySelector('span')), dur: .5, hover: 2 }, { t: 13.9, muovi: () => centroEl(voci[4].querySelector('span')), dur: .5, hover: 4 },
+  { t: 14.9, muovi: () => centroEl(voci[6].querySelector('span')), dur: .55, hover: 6 }, { t: 16.2, clic: () => { chiudiMenu(); vai(6); } },
+  { t: 25.9, muovi: posPunto, dur: .9 }, { t: 27.1, clic: () => vai(7) }];
+let demoI = 0;
+function demo() {
+  while (demoI < DEMO_EV.length && tempo >= DEMO_EV[demoI].t) {
+    const ev = DEMO_EV[demoI++];
+    if (ev.muovi) { cur.da = { x: cur.x, y: cur.y }; cur.a = ev.muovi(); cur.t0 = tempo; cur.dur = ev.dur; if (ev.hover != null) { anteprima = ev.hover; voci.forEach((b, i) => b.classList.toggle('su', i === ev.hover)); } }
+    if (ev.clic) { cur.clic = tempo; ev.clic(); }
+  }
+  if (cur.a) { const k = eio(clamp((tempo - cur.t0) / cur.dur, 0, 1)); cur.x = cur.da.x + (cur.a.x - cur.da.x) * k; cur.y = cur.da.y + (cur.a.y - cur.da.y) * k; }
+  const c = tempo - cur.clic, s = c >= 0 && c < .3 ? 1 - .28 * Math.sin(Math.PI * c / .3) : 1;
+  cursore.style.transform = `translate(${cur.x}px,${cur.y}px) scale(${s.toFixed(3)})`;
+}
+function auto() {
+  if (viaggio) return; const st = stato(y); if (!st.ferma || arrivo.n !== st.tr.i) return;
+  const t = tempo - arrivo.t0, n = st.tr.i;
+  if (n < NC && t > 2.2) vai(n + 1); else if (n === NC && t > 4) vai(0);
+}
+
+// ---------- un passo del giro ----------
+function passo(dt) {
+  tempo += dt;
+  if (viaggio) avanzaViaggio(dt);
+  else if (AUTO) auto();
+  else if (!REC) { const target = scrollY / vhPx(); if (ignora > 0) { ignora--; } else { y += (target - y) * (1 - Math.exp(-dt * 9)); if (Math.abs(target - y) < .01) y = target; } }
+  if (DEMO) demo();
+  y = clamp(y, 0, TOT - .001);
+  const st = stato(y), inViaggio = viaggio && (viaggio.tipo === 'avanti' || !viaggio.saltato);
+  const qui = st.ferma && !inViaggio ? st.tr.i : -1;
+  if (qui !== -1 && qui !== arrivo.n) arrivo = { n: qui, t0: tempo };
+  if (!st.ferma && !viaggio) arrivo.n = -1;
+  // la scritta parte quando arrivi a una fermata e va fino in fondo anche se riprendi a scorrere;
+  // riparte solo su una fermata nuova, o sulla stessa se eri uscito e lei aveva già finito
+  if (qui !== -1) { if (qui !== scritta.n || (lasciata && tempo - scritta.t0 > FINE)) { scritta = { n: qui, t0: tempo }; preparaScritta(qui); vis = 1; } lasciata = false; }
+  else if (!inViaggio) lasciata = true;
+  vis = menuAperto ? Math.max(0, vis - dt * 5) : (scritta.n >= 0 ? 1 : 0);
+  const t = tempo - arrivo.t0;
+  // quadro della clip
+  let g, fn, fa;
+  if (st.ferma) { g = st.tr.i === 0 ? 0 : OFF[st.tr.i - 1] + CLIP[st.tr.i - 1].f - 1; fn = st.tr.i; fa = 1; }
+  else { const ci = st.tr.i, s = st.k * st.tr.dur, d = st.tr.dur; g = OFF[ci] + Math.round(st.k * (CLIP[ci].f - 1));
+    // la foto ferma sfuma via all'inizio della clip e torna alla fine (le foto sono più nitide dei fotogrammi)
+    if (s < d / 2) { fn = ci; fa = 1 - sm(0, .22, s); } else { fn = ci + 1; fa = sm(d - .22, d, s); } }
+  finestra(g);
+  mancante = -1; disegna(g, fn, fa); statDisegni++; if (mancante >= 0) statMancanti++;
+  // scritte
+  // AURUM all'inizio e alla fine: segue lo scroll, niente tempi
+  const hA = 1 - sm(14, 46, y), hB = sm(fermate[NC].y0 - 70, fermate[NC].y0 + 4, y), hv = Math.max(hA, hB);
+  const lato = hA >= hB ? 'a' : 'b';
+  if (lato !== heroLato) { heroP.textContent = lato === 'a' ? SOTTO[0] : SOTTO[NC]; heroLato = lato; }
+  hero.style.opacity = hv.toFixed(3); hero.style.visibility = hv > .002 ? 'visible' : 'hidden';
+  // la scritta fissa in basso a sinistra: cambia subito a ogni stanza (a metà della clip)
+  const dv = clamp(1 - hA * 1.7, 0, 1) * clamp(1 - hB * 1.7, 0, 1);
+  if (st.n !== didaN) { dida.querySelector('em').textContent = ROM[st.n]; dida.querySelector('span').textContent = STANZE[st.n]; dida.querySelector('small').textContent = PONTI[st.n];
+    if (didaN !== -1) { dida.classList.remove('cambia'); void dida.offsetWidth; dida.classList.add('cambia'); } didaN = st.n; }
+  dida.style.opacity = dv.toFixed(3); angolo.style.opacity = dv.toFixed(3);
+  // punti d'oro
+  const r = rettangolo(innerWidth, innerHeight);
+  punti.forEach((b, i) => {
+    const on = SCEGLI && i === arrivo.n && qui === i && !menuAperto ? sm(.2, .6, t) : 0;
+    b.style.opacity = on; b.style.visibility = on > .01 ? 'visible' : 'hidden';
+    if (on > .01) {
+      const p = PUNTI[i]; const px = clamp(r.x + p.x * r.w, 44, innerWidth - 44), py = clamp(r.y + p.y * r.h, 90, innerHeight - 60);
+      b.style.transform = `translate(${px}px,${py}px)`; b.style.left = '0px'; b.style.top = '0px'; b.classList.toggle('su', !!p.su); if (p.su) b.style.setProperty('--h', Math.max(30, py - (r.y + p.su * r.h) - 30) + 'px'); b.classList.toggle('sx', !p.su && (!!p.sx || px > innerWidth * .6));
+      const ph = (tempo * .6) % 1; const o = b.firstChild; o.style.transform = `scale(${(1 + ph * .9).toFixed(3)})`; o.style.opacity = (.55 * (1 - ph) * (1 - ph)).toFixed(3);
+      const tt = t - .35, su = !!p.su; b.querySelector('.filo').style.transform = `${su ? 'scaleY' : 'scaleX'}(${eo(sm(.05, .65, tt)).toFixed(3)})`; const e = b.querySelector('.et'); const k = sm(.35, .95, tt); e.style.opacity = k.toFixed(3);
+      e.style.transform = su ? `translate(-50%,${(10 * (1 - eo(k))).toFixed(2)}px)` : `translate(${((b.classList.contains('sx') ? 1 : -1) * 10 * (1 - eo(k))).toFixed(2)}px,-50%)`;
+    }
+  });
+  // barra in alto e linea
+  marchio.style.opacity = (1 - hv).toFixed(3);
+  linea.style.transform = `scaleX(${(y / TOT).toFixed(4)})`;
+  // passaggio al nero quando si torna indietro dal menu
+  nero.style.opacity = viaggio && viaggio.tipo === 'dissolvi' ? (sm(0, .45, viaggio.t) * (1 - sm(.45, 1.05, viaggio.t))).toFixed(3) : 0;
+  // menu
+  menuA += ((menuAperto ? 1 : 0) - menuA) * (1 - Math.exp(-dt * 12));
+  if (!menuAperto && menuA < .01) { menuA = 0; menu.style.display = 'none'; }
+  menu.style.opacity = menuA.toFixed(3); menu.querySelector('.dentro').style.transform = `translateY(${((1 - menuA) * 18).toFixed(2)}px)`;
+  const scelta = anteprima >= 0 ? anteprima : stato(y).n;
+  ant.forEach((v, i) => { ant[i] = v + ((i === scelta ? 1 : 0) - v) * (1 - Math.exp(-dt * 9)); mini[i].style.opacity = ant[i].toFixed(3); });
+}
+// per registrare la board: tempo finto, un passo alla volta
+window.__motore = { step: async (n, fps) => { for (let i = 0; i < n; i++) { passo(1 / fps); if (mancante >= 0) { await chiedi(mancante); disegnato = ''; mancante = -1; passo(0); } } }, vai, apriMenu, chiudiMenu, metti: v => { y = v; }, centro, tratti, stat: () => ({ mancanti: statMancanti, disegni: statDisegni, pronte: BMP.size }) };
+let ultimo = performance.now();
+function ciclo(ora) { const dt = Math.min((ora - ultimo) / 1000, .1); ultimo = ora; passo(dt); requestAnimationFrame(ciclo); }
+
+// ---------- partenza ----------
+misura();
+if (DEMO) cursore.style.display = 'block';
+if (!SCEGLI) { btnStanze.style.display = 'none'; $('#punti').style.display = 'none'; }
+const caricaFoto = i => new Promise(ok => { const im = new Image(); im.onload = () => createImageBitmap(im).then(bm => { FOTO[i] = bm; ok(); }).catch(() => ok()); im.onerror = () => ok(); im.src = `${PACCO.foto}/foto${i + 1}.jpg`; });
+const tutti = carica();
+const primiFile = new Promise(r => { const t = setInterval(() => { if (FILE[0].every(Boolean) || caricati >= totFile) { clearInterval(t); r(); } }, 40); });
+const g0 = REC || AUTO ? (FERMA0 === 0 ? 0 : OFF[FERMA0 - 1] + CLIP[FERMA0 - 1].f - 1) : 0;
+const primi = primiFile.then(() => Promise.all(Array.from({ length: 30 }, (_, k) => chiedi(Math.max(0, g0 - 6) + k))));
+const pronte = [primi, caricaFoto(REC || AUTO ? FERMA0 : 0), document.fonts.ready];
+if (REC) pronte.push(tutti, ...mini.map(im => im.decode().catch(() => {})));
+Promise.all(pronte).then(() => {
+  $('#carica').classList.add('via');
+  if (REC || AUTO) { y = centro(FERMA0); } else y = clamp(scrollY / vhPx(), 0, TOT - .001);
+  passo(0);
+  const altre = Promise.all([...Array(NF).keys()].map(i => FOTO[i] ? null : caricaFoto(i)));
+  if (REC) altre.then(() => { document.body.dataset.pronto = '1'; }); else { requestAnimationFrame(ciclo); document.body.dataset.pronto = '1'; }
+});
+// in locale la pagina si ricarica da sola quando il sito viene aggiornato (così vedi sempre l'ultima versione)
+if (!REC && /^(localhost|127\.0\.0\.1)$/.test(location.hostname)) { let lm = null; setInterval(() => fetch(location.pathname, { method: 'HEAD', cache: 'no-store' }).then(r => { const v = r.headers.get('Last-Modified'); if (lm && v && v !== lm) location.reload(); lm = v; }).catch(() => {}), 2500); }
+</script>
+<script defer src="/demo/cta.js"></script>
+<script defer src="/demo/mark.js"></script>
+<script defer src="/demo/fullscreen.js"></script>
+</body>
+</html>
