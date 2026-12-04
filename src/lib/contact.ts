@@ -19,8 +19,9 @@ export const contact = {
 
 // Pre-filled messages follow the page language (i18n, messages).
 
-/** The live demo the site sends people to (10/11): the tower with the floors to click. Phones are sent to its /m/ page by vercel.json. */
-export const demoHref = (lang: Lang) => `${lang === 'it' ? '/it' : ''}/demo/choose-your-floor/`;
+/** The live demo the site sends people to. 4/12 (Nico): Burj Al Waha, the newest tower, where you pick a floor and walk into the rooms;
+ *  the old SAMAR choose-your-floor stays online but no button points to it any more (the WhatsApp bot sends the same demo). */
+export const demoHref = (lang: Lang) => `${lang === 'it' ? '/it' : ''}/demo/burj-al-waha/`;
 
 export function sampleLinks(lang: Lang) {
   // 10/11 (Nico): no more "I'd like to request a free sample". The round WhatsApp button, the footer and the contact
