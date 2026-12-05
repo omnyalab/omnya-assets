@@ -5,7 +5,7 @@
 // then every free guide that is live today, each one opening its own funnel (opt-in → watch page → Full → thanks), so the
 // funnels keep doing the selling. No guide prices here: each funnel shows its own, and the hub never shows a price
 // the visitor won't find on the next page. Titles, covers and links are the ones of the live funnel pages.
-import { OPEN, FOUNDERS_END, VALUE } from '../components/club/data';
+import { OPEN, FOUNDERS_END, XMAS_END, VALUE } from '../components/club/data';
 
 /** 28/11 (Nico: «più generali, quello che puoi fare anche tu»): the hub's own numbers, not the club's.
     6.5M views in 20 days (Nico, 28/11). Instagram of @omnyalab read by Tana (Graph API) on 28/11 09:00: +4,574 followers in 7 days,
@@ -48,7 +48,7 @@ const arrow = '<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true
 const check = '<svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 ---
 <!doctype html>
-<html lang="en" data-phase="open" data-t-open={Date.parse(OPEN)} data-t-close={Date.parse(FOUNDERS_END)}>
+<html lang="en" data-phase="open" data-t-open={Date.parse(OPEN)} data-t-close={Date.parse(FOUNDERS_END)} data-t-xmas={Date.parse(XMAS_END)} data-xmas="on">
 <head>
 <meta charset="utf-8">
 <title>{title}</title>
@@ -57,7 +57,8 @@ const check = '<svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true
 /* the club's price of the moment, before the first paint (Europe/Rome, the same clock as /the-3d-future; ?at= previews) */
 (function () { var h = document.documentElement, q = new URLSearchParams(location.search);
   var at = Date.parse((q.get('at') || '').replace(' ', '+')), t = isNaN(at) ? Date.now() : at;
-  h.setAttribute('data-phase', t < +h.dataset.tOpen ? 'early' : t < +h.dataset.tClose ? 'open' : 'after'); })();
+  h.setAttribute('data-phase', t < +h.dataset.tOpen ? 'early' : t < +h.dataset.tClose ? 'open' : 'after');
+  h.setAttribute('data-xmas', t < +h.dataset.tXmas ? 'on' : 'off'); })(); // 5/12 Nico: Christmas sale €9.99 until 31/12 23:59
 </script>
 <meta name="description" content={description}>
 <link rel="canonical" href={canonical}>
@@ -161,7 +162,8 @@ const check = '<svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true
         </div>
         <div class="or">
           <p class="was"><s>€150+ on our site</s></p>
-          <p class="price"><b data-when="early open">€9</b><b data-when="after">€19</b><span>a month</span></p>
+          <p class="price"><b data-when="early open">€9</b><b data-when="after" data-xmas-on>€9.99</b><b data-when="after" data-xmas-off>€19</b><span>a month</span></p>
+          <p class="lock" data-when="after" data-xmas-on>Christmas sale · €9.99 a month, all December</p>
           <p class="lock" data-when="early open">locked for as long as you stay, if you join by Friday 4 December</p>
           <p class="lock" data-when="after">€9 a month if you bought one of our guides</p>
           <p class="tag" data-when="early"><i></i>Open for everyone today at 18:00</p>
@@ -191,7 +193,7 @@ const check = '<svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true
     <div class="in c">
       <h2 class="h2">Build the <span class="kw">3D</span> that sells</h2>
       <a class="btn cta" href={CLUB}>
-        <span data-when="early open">Join for €9/month</span><span data-when="after">Join for €19/month</span>
+        <span data-when="early open">Join for €9/month</span><span data-when="after" data-xmas-on>Join for €9.99/month</span><span data-when="after" data-xmas-off>Join for €19/month</span>
         <Fragment set:html={arrow} />
       </a>
       <a class="lnk" href="#free">or start with a free guide</a>
@@ -215,6 +217,7 @@ a { color: inherit; text-decoration: none }
 html[data-phase="early"] [data-when]:not([data-when~="early"]),
 html[data-phase="open"] [data-when]:not([data-when~="open"]),
 html[data-phase="after"] [data-when]:not([data-when~="after"]) { display: none !important }
+html[data-xmas="on"] [data-xmas-off], html[data-xmas="off"] [data-xmas-on] { display: none !important }
 
 .g { --mute: rgba(255,255,255,.74); --faint: rgba(255,255,255,.52); --line: rgba(255,255,255,.12); --apple: #0071e3; --apple-hi: #0a7cf0; overflow-x: clip }
 .in { max-width: 1120px; margin: 0 auto; padding: 0 16px }

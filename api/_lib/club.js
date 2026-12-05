@@ -38,13 +38,18 @@ export const CHEAP_SEATS = 100;
 export const FOUNDERS_ROUND = true;
 /** the founders' €9 for everyone: from the doors opening until Fri 4/12 23:59 Rome */
 export const foundersAt = (now = Date.now()) => FOUNDERS_ROUND && now < FOUNDERS_END;
+// 5/12 Nico («deve essere a 9,99… fai Christmas sale per tutto il mese di dicembre»): from Sat 5/12 00:00 to Thu 31/12
+// 23:59 Rome who joins pays €9.99 a month (the price stays on their subscription); from 1/1/2027 €19 again. Guide buyers €9.
+export const XMAS_END = Date.parse('2027-01-01T00:00:00+01:00');
+export const xmasAt = (now = Date.now()) => now >= FOUNDERS_END && now < XMAS_END;
 const LIVE = new Set(['active', 'trialing', 'past_due']);
 
-/** The four live Stripe prices of the product "THE 3D FUTURE" (prod_Vf8pJEQunN0guK, 20/11), written here like the funnel
+/** The five live Stripe prices of the product "THE 3D FUTURE" (prod_Vf8pJEQunN0guK, 20/11), written here like the funnel
     prices of api/embed-checkout.js; the env variable, when it is set on Vercel, takes its place. Never from the page. */
 export const PRICES = {
   M9: { eur: 9, env: 'CLUB_PRICE_M9', id: 'price_1UdoXdATIF7pxfqf6XDiZBM9', plan: 'month' }, // €9 a month
   M19: { eur: 19, env: 'CLUB_PRICE_M19', id: 'price_1UdoXdATIF7pxfqfuAmUNY34', plan: 'month' }, // €19 a month
+  M999: { eur: 9.99, env: 'CLUB_PRICE_M999', id: 'price_1UjGo3ATIF7pxfqf3DvlW8bJ', plan: 'month' }, // €9.99 a month, Christmas sale (5/12)
   Y90: { eur: 90, env: 'CLUB_PRICE_Y90', id: 'price_1UdoXdATIF7pxfqfrq5TEnf9', plan: 'year' }, // €90 a year
   Y190: { eur: 190, env: 'CLUB_PRICE_Y190', id: 'price_1UdoXdATIF7pxfqfa6wu7qpT', plan: 'year' }, // €190 a year
 };
@@ -60,16 +65,16 @@ export function phaseAt(now = Date.now()) {
  * The price decision, with nothing around it (no Stripe, no Redis), so it can be tested on its own (scripts/club-test.mjs).
  * buyer = a proven guide buyer, waitlisted = the email is on the club waitlist (taken, the seats, is no longer part of
  * the price since 23/11 and is only accepted so the old calls still work).
- * → { ok: true, phase, key: 'M9'|'M19'|'Y90'|'Y190', eur } or { ok: false, phase, error: 'closed'|'early' }
+ * → { ok: true, phase, key: 'M9'|'M999'|'M19'|'Y90'|'Y190', eur } or { ok: false, phase, error: 'closed'|'early' }
  */
 export function decide({ now = Date.now(), taken = 0, buyer = false, waitlisted = false, plan = 'month' } = {}) {
   const phase = phaseAt(now);
   // 25/11: before the doors open it is a reservation: the founders' €9, nothing charged until EARLY
   if (phase === 'before') { if (now < RESERVE_FROM) return { ok: false, phase, error: 'closed' }; const key = plan === 'year' ? 'Y90' : 'M9'; return { ok: true, phase, key, eur: PRICES[key].eur, reserve: true }; }
   if (phase === 'early' && !buyer && !waitlisted) return { ok: false, phase, error: 'early' };
-  // until 4/12 everyone pays €9; after it, only who bought one of our guides
-  const low = foundersAt(now) || buyer;
-  const key = plan === 'year' ? (low ? 'Y90' : 'Y190') : low ? 'M9' : 'M19';
+  // until 4/12 everyone pays €9; after it, only who bought one of our guides; 5/12-31/12 the Christmas sale, €9.99 (€90 a year)
+  const low = foundersAt(now) || buyer, xmas = xmasAt(now);
+  const key = plan === 'year' ? (low || xmas ? 'Y90' : 'Y190') : low ? 'M9' : xmas ? 'M999' : 'M19';
   return { ok: true, phase, key, eur: PRICES[key].eur };
 }
 

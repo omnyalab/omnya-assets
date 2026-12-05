@@ -7,7 +7,7 @@
   var h = document.documentElement, q = new URLSearchParams(location.search);
   var T = window.__t3f || { off: 0, v: h.getAttribute('data-v') || 'a' };
   var now = function () { return Date.now() + T.off; };
-  var E = +h.dataset.tEarly, O = +h.dataset.tOpen, C = +h.dataset.tClose, SEATS = 100;
+  var E = +h.dataset.tEarly, O = +h.dataset.tOpen, C = +h.dataset.tClose, X = +h.dataset.tXmas || 0, SEATS = 100;
   var phaseAt = function (t) { return t < E ? 'before' : t < O ? 'early' : t < C ? 'open' : 'after'; };
   var phase = h.getAttribute('data-phase');
   var RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -53,10 +53,13 @@
       var n = Math.min(SEATS, taken); box.hidden = false; $('[data-left]').textContent = String(SEATS - n);
       $$('[data-seatbar] i').forEach(function (i, k) { var f = Math.max(0, Math.min(1, (n - k * 5) / 5)); i.className = f >= 1 ? 'on' : f > 0 ? 'part' : ''; i.style.setProperty('--f', Math.round(f * 100) + '%'); });
     }
-    // 23/11: the whole founders' round is €9, the 100 are the gifts; 24/11: after 4/12 €19, €9 for a proven guide buyer
-    var eur = phase === 'after' && !proof ? '€19' : '€9';
+    // 23/11: the whole founders' round is €9, the 100 are the gifts; 24/11: after 4/12 €19, €9 for a proven guide buyer;
+    // 5/12 (Nico): the Christmas sale, €9.99 until 31/12 23:59 Rome
+    var eur = eurNow();
     $$('[data-eur]').forEach(function (e) { if (e.textContent !== eur) e.textContent = eur; });
   }
+  function xmasNow() { return phase === 'after' && !proof && now() < X; }
+  function eurNow() { return phase !== 'after' || proof ? '€9' : xmasNow() ? '€9.99' : '€19'; }
   var seatsTimer = null;
   function loadSeats() {
     var raw = q.get('seats');
@@ -412,8 +415,9 @@
     if (cel) { try { cel.destroy(); } catch (e) {} cel = null; } if (cbox && cbox.parentNode) { cbox.parentNode.removeChild(cbox); } cbox = null;
     actions = null; setStage('ask'); pbox.className = 'paybox'; pbox.innerHTML = ''; perr.textContent = ''; $('[data-early]', P).hidden = true;
     goBtn.disabled = false; goBtn.textContent = 'Join the club';
-    var eur = phase === 'after' && !proof ? '€19' : '€9';
+    var eur = eurNow();
     $$('[data-payeur],[data-payeur2]', P).forEach(function (x) { x.textContent = eur; });
+    $$('[data-xbox]', P).forEach(function (x) { x.hidden = !xmasNow(); });
     var th = $('.jthen b', P); if (th) th.textContent = eur + '/month';
   }
   /* 27/11 (Nico, E1): whoever arrives from a link (the sticker, a reel, a funnel) lands on Buddy's cards; «See the whole page»

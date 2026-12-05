@@ -7,6 +7,8 @@ export const EARLY = '2026-11-28T09:00:00+01:00'; // doors open for the waitlist
 export const OPEN = '2026-11-28T14:50:00+01:00'; // doors open for everyone (28/11 Nico: «apri le porte ora», carousel at 15:00; was 18:00)
 // 24/11 Nico: «le porte son sempre aperte»: 4/12 23:59 ends only the founders' €9, the doors stay open at €19
 export const FOUNDERS_END = '2026-12-05T00:00:00+01:00'; // the first moment after Fri 4/12 23:59
+// 5/12 Nico: Christmas sale, €9.99 a month for who joins from 5/12 to 31/12 23:59 Rome (api/_lib/club.js XMAS_END), then €19
+export const XMAS_END = '2027-01-01T00:00:00+01:00';
 export const SEATS = 100; // the founders' gifts (23/11): the whole round is €9
 
 export const NAME = { a: 'THE 3D FUTURE', b: '3D THAT SELLS' } as const;
