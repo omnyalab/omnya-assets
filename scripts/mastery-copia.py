@@ -23,6 +23,8 @@ SP = os.path.expanduser('~/Desktop/Social Posts/Settimana 5-9 dic/TUTTO 7-9 dic/
 # id: (prefisso, parola, reel, data, nome del progetto per i commenti, gancio messo sopra al reel finché non è uscito)
 # Dopo che il reel esce: rimettere i primi 10 s del reel vero preso da Instagram (r_<id>_<data>.mp4), come per Manta e Waha.
 COPIE = {
+    # /manta (2/12): copertine blu già approvate (manta-2dic) e il reel vero già preso da Instagram
+    'manta': ('mt', 'RESORT', '/learn/watch/r_manta_2dic.mp4', '2dic', 'Manta Retreat', None),
     'f1': ('f1', 'F1', SP + '04 Dom 6 - 13.00 e 18.30 TRIAL F1/video.mp4', '6dic', 'F1 Yas Marina choose your seat', SP + '04 Dom 6 - 13.00 e 18.30 TRIAL F1/13.00 gancio A normale.png'),
     'marina': ('mw', 'DUBAI', SP + '09 Lun 13.00 TRIAL - Marina Wave/09 video.mp4', '6dic', 'Marina Wave', SP + '09 Lun 13.00 TRIAL - Marina Wave/09 M1 gancio A normale.png'),
     'clouds': ('cl', 'CLOUDS', SP + '12 Mar 18.00 REEL NORMALE - Alta Selva/12 video.mp4', '6dic', 'Alta Selva, the tower above the clouds', SP + '12 Mar 18.00 REEL NORMALE - Alta Selva/12 R2 gancio A normale.png'),
@@ -38,6 +40,12 @@ def sub1(s, old, new, what):
 
 
 def reel(id_, video, data, gancio=None):
+    if video.startswith('/learn/watch/'):  # reel già sul sito (preso da Instagram dopo l'uscita): si usa com'è
+        poster = video.replace('/r_', '/p_').replace('.mp4', '.jpg')
+        for f in (video, poster):
+            if not os.path.exists(os.path.join(R, 'public' + f)):
+                sys.exit(f'FERMO: manca {f}')
+        return video, poster
     out = os.path.join(R, f'public/learn/watch/r_{id_}_{data}.mp4'); poster = os.path.join(R, f'public/learn/watch/p_{id_}_{data}.jpg')
     if not os.path.exists(video):
         sys.exit(f'FERMO: manca il video del reel {video}')

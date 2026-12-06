@@ -21,9 +21,10 @@ interface Props {
   next: string; // the old /sent page (no longer linked from here, kept for the pages that pass it)
   hero: string; // the blurred photo behind
   kind?: 'towers' | 'build' | 'tower' | 'stadium' | 'miami' | 'riyadh' | 'plane' | 'mastery' | 'villa' | 'rome' | 'waha';
+  cover?: string; // the opt-in's free cover: a Mastery copy shows its own books (6/12)
   mail?: boolean; // 13/11 (Nico, S5): the glass Apple Mail compose that writes itself and sends, then the watch page
 }
-const { hero, kind = 'towers', mail = false } = Astro.props;
+const { hero, kind = 'towers', mail = false, cover = '' } = Astro.props;
 const MAILS = { waha: ['FREE Burj Al Waha Blueprint', 'omnya-lab-burj-al-waha-blueprint.pdf'], rome: ['FREE Rome Blueprint', 'omnya-lab-rome-blueprint.pdf'], villa: ['FREE Dubai Villa Blueprint', 'omnya-lab-dubai-villa-blueprint.pdf'], mastery: ['FREE 3D AI Mastery Blueprint', 'omnya-lab-3d-ai-mastery-free-guide.pdf'], plane: ['FREE Plane Blueprint', 'omnya-lab-plane-blueprint.pdf'], riyadh: ['FREE Riyadh Blueprint', 'omnya-lab-riyadh-blueprint.pdf'], miami: ['FREE Miami Blueprint', 'omnya-lab-miami-blueprint.pdf'], stadium: ['FREE Stadium Blueprint', 'omnya-lab-stadium-blueprint.pdf'], towers: ['FREE Towers Blueprint', 'omnya-lab-towers-blueprint.pdf'], build: ['FREE Build Blueprint', 'omnya-lab-build-blueprint.pdf'], tower: ['FREE Tower Blueprint', 'omnya-lab-tower-blueprint.pdf'] };
 const [subj, pdfName] = MAILS[kind];
 const isBuild = kind === 'build';
@@ -40,6 +41,9 @@ const K = {
   build: { book: '/learn/bd_book_tight.webp', alt: 'The Full Build Blueprint', free: '/learn/bd_cover_book.webp', full: '/go/full-build', scene: '' },
   tower: { book: '/learn/tw_book.webp', alt: 'The Full Tower Blueprint', free: '/learn/tw_cover_free.webp', full: '/go/full-tower', scene: '' },
 }[kind];
+// 6/12 (Nico): the copies of the Mastery for each reel (/f1, /marina, /manta…) show their own books here too: the opt-in passes its cover,
+// and <prefix>_cover_book.webp has its Full book beside it as <prefix>_book_tight.webp (scripts/mastery-copia.py)
+if (kind === 'mastery' && cover && /\/learn\/[a-z0-9]+_cover_book\.webp$/.test(cover)) { K.free = cover; K.book = cover.replace('_cover_book', '_book_tight'); }
 const bookSrc = K.book, bookAlt = K.alt, freeSrc = K.free; // freeSrc: the FREE blueprint's own cover
 const ard = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v15M5.5 12.5L12 19l6.5-6.5"/></svg>';
 const burst = Array.from({ length: 44 }, (_, i) => {
