@@ -1427,6 +1427,14 @@ html[lang='it'] .ptable__each[data-label]::after { content: ' a vista'; }
 @media (min-width: 900px) {
   .prices { display: grid; grid-template-columns: 5fr 7fr; column-gap: var(--g); align-items: start; }
   .prices__title { grid-column: 1; grid-row: 1 / 5; }
+/* 6/12: "Prices in AED at today's exchange rate" and the button back to euro (pages.ts, fxNote) */
+.fx-note .fx-switch { font: inherit; color: var(--ink, currentColor); background: none; border: 0; padding: 0; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+@media (max-width: 899px) {
+  html[data-fx] .pband .ptable__qn { white-space: normal !important; }
+  html[data-fx] .pband .ptable .ptable__price { font-size: min(var(--fs-sub), 5vw) !important; }
+  html[data-fx] .pband .ptable tr.is-best .ptable__price { font-size: min(var(--fs-h3), 6.6vw) !important; }
+  html[data-fx] .dxb-table td { font-size: min(var(--fs-sub), 4.6vw); }
+}
   .prices > :not(.prices__title) { grid-column: 2; }
   /* every row is the same grid, so the columns line up and the highlighted
      row can be a rounded band that sticks out without moving its content */

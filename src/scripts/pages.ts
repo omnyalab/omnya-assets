@@ -247,23 +247,129 @@ export function applyZone(root: ParentNode) {
     if (text) el.textContent = text;
   });
 }
+/* ---------- 6/12 (Nico): the prices in the visitor's own currency. /api/geo also answers the currency of the country
+   and today's rate (European Central Bank); the euro prices in the price tables (.ptable on /pricing, .dxb-table on the
+   Dubai page) and in the info cards are shown converted and rounded (AED 16,600, £3,250), each "You save" is worked out
+   from the two converted prices so the sums add up, and a line under the first table says the rate is today's and that
+   you pay in euro, with a button to see the euro prices. Euro countries, unknown countries and a failed call: euros.
+   The original euro text stays in fxOrig, so painting again never converts twice. ?cc=AE previews a country on localhost. ---------- */
+type Fx = { cur: string; rate: number; date: string };
+let fx: Fx | null = null;
+const fxOrig = new WeakMap<Text, string>();
+const FX_SEL = '.ptable, .dxb-table, .pinfo-pop__name, [data-fx]';
+const fxIt = () => document.documentElement.lang.startsWith('it');
+const fxOff = () => { try { return sessionStorage.getItem('omnya-fx-off') === '1'; } catch { return false; } };
+const fxOn = () => !!fx && fx.cur !== 'EUR' && fx.rate > 0 && !fxOff();
+const eurOf = (t: string) => Number((fxIt() ? t.replace(/\./g, '').replace(',', '.') : t.replace(/,/g, '')) || 0);
+// rounded to a step that reads as a price: 77, 385, 3,250, 16,600, 4,10,000 → 410,000
+const fxNice = (x: number) => {
+  const step = x < 100 ? 1 : x < 1e3 ? 5 : x < 1e4 ? 10 : x < 1e5 ? 100 : x < 1e6 ? 1e3 : 10 ** (Math.floor(Math.log10(x)) - 2);
+  return Math.round(x / step) * step;
+};
+const fxLocal = (eur: number) => fxNice(eur * fx!.rate);
+const fxSym = (cur: string) => {
+  try { return new Intl.NumberFormat('en-US', { style: 'currency', currency: cur }).formatToParts(0).find((p) => p.type === 'currency')?.value || cur; } catch { return cur; }
+};
+const fxFmt = (n: number) => {
+  const g = String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, fxIt() ? '.' : ',');
+  const sym = fxSym(fx!.cur);
+  return fxIt() ? `${g} ${sym}` : /^[A-Z]{2,}$/.test(sym) ? `${sym} ${g}` : `${sym}${g}`;
+};
+const FX_RE = /€\s?(\d[\d.,]*\d|\d)|(\d[\d.,]*\d|\d)\s?€/g;
+const fxScopes = (root: ParentNode) => {
+  const list = [...root.querySelectorAll<HTMLElement>(FX_SEL)];
+  if (root instanceof HTMLElement && root.matches(FX_SEL)) list.unshift(root);
+  return list;
+};
+const fxTexts = (el: Node) => {
+  const out: Text[] = [];
+  const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+  while (w.nextNode()) out.push(w.currentNode as Text);
+  return out;
+};
+/** The euro text of an element as it was written, even after it has been converted (for the WhatsApp message). */
+export const fxPlain = (el: Element) => fxTexts(el).map((n) => fxOrig.get(n) ?? n.data).join('');
+const fxFirstEur = (el: Element | null) => {
+  if (!el) return 0;
+  FX_RE.lastIndex = 0;
+  const m = FX_RE.exec(fxPlain(el));
+  return m ? eurOf(m[1] ?? m[2]) : 0;
+};
+/** "AED 13,600 (€3,430)" when the price is shown converted, "€3,430" when it is in euro. */
+const fxBoth = (el?: Element) => {
+  if (!el) return '';
+  const seen = (el.textContent || '').trim();
+  const eur = fxPlain(el).trim();
+  return seen === eur ? eur : `${seen} (${eur})`;
+};
+export function applyFx(root: ParentNode) {
+  const on = fxOn();
+  fxScopes(root).forEach((scope) => {
+    fxTexts(scope).forEach((n) => {
+      const src = fxOrig.get(n) ?? n.data;
+      if (!src.includes('€')) return;
+      fxOrig.set(n, src);
+      const next = on ? src.replace(FX_RE, (_m, a, b) => fxFmt(fxLocal(eurOf(a ?? b)))) : src;
+      if (n.data !== next) n.data = next;
+    });
+    if (!on) return;
+    // "You save": the struck price minus the new one, both as shown, so the three numbers add up
+    scope.querySelectorAll<HTMLElement>('.ptable__save').forEach((el) => {
+      const cell = el.parentElement;
+      const sale = el.classList.contains('bf-on') ? '.bf-on' : '.bf-off';
+      const was = fxFirstEur(cell?.querySelector(`.ptable__was${sale}`) ?? null);
+      const now = fxFirstEur(cell?.querySelector(`.ptable__now${sale}`) ?? null);
+      if (!was || !now) return;
+      fxTexts(el).forEach((n) => {
+        const src = fxOrig.get(n);
+        if (src) n.data = src.replace(FX_RE, () => fxFmt(fxLocal(was) - fxLocal(now)));
+      });
+    });
+  });
+  document.documentElement.toggleAttribute('data-fx', on); // global.css: on phones the longer prices get a little smaller
+  fxNote();
+}
+function fxNote() {
+  const it = fxIt();
+  document.querySelectorAll<HTMLElement>('[data-fx-note]').forEach((p) => {
+    if (!fx || fx.cur === 'EUR' || !(fx.rate > 0)) { p.hidden = true; return; }
+    const on = fxOn();
+    const line = on
+      ? (it ? `Prezzi in ${fx.cur} al cambio di oggi: si paga in euro.` : `Prices in ${fx.cur} at today's exchange rate: you pay in euro.`)
+      : (it ? 'Prezzi in euro.' : 'Prices in euro.');
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'fx-switch';
+    btn.textContent = on ? (it ? 'Mostra in euro' : 'Show in euro') : (it ? `Mostra in ${fx.cur}` : `Show in ${fx.cur}`);
+    btn.addEventListener('click', () => {
+      try { on ? sessionStorage.setItem('omnya-fx-off', '1') : sessionStorage.removeItem('omnya-fx-off'); } catch {}
+      applyFx(document);
+    });
+    p.replaceChildren(`${line} `, btn);
+    p.hidden = false;
+  });
+}
 export function priceZone() {
-  if (!document.querySelector('[data-geo-gulf], [data-geo-190], [data-geo-off]') && !document.querySelector('template[id^="info-"]')) return;
+  if (!document.querySelector('[data-geo-gulf], [data-geo-190], [data-geo-off]') && !document.querySelector('template[id^="info-"]') && !document.querySelector(FX_SEL)) return;
   const paint = () => {
     applyZone(document);
     document.querySelectorAll<HTMLTemplateElement>('template[id^="info-"]').forEach((t) => applyZone(t.content));
     document.documentElement.dataset.zone = zone || '';
+    applyFx(document);
   };
   if (zone !== null) return paint();
+  const local = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+  const cc = local ? (new URLSearchParams(location.search).get('cc') || '').toUpperCase() : '';
   try {
-    const kept = sessionStorage.getItem('omnya-zone');
-    if (kept !== null) { zone = kept; return paint(); }
+    const kept = cc ? null : sessionStorage.getItem('omnya-geo');
+    if (kept) { const g = JSON.parse(kept); zone = g.zone; fx = g.fx; return paint(); }
   } catch {}
-  fetch('/api/geo')
+  fetch(`/api/geo${/^[A-Z]{2}$/.test(cc) ? `?cc=${cc}` : ''}`)
     .then((r) => (r.ok ? r.json() : null))
     .then((g) => {
       zone = g && (g.zone === 'gulf' || g.zone === 'west') ? g.zone : '';
-      try { sessionStorage.setItem('omnya-zone', zone); } catch {}
+      fx = g && typeof g.currency === 'string' && g.rate > 0 ? { cur: g.currency, rate: g.rate, date: g.date || '' } : null;
+      try { if (!cc) sessionStorage.setItem('omnya-geo', JSON.stringify({ zone, fx })); } catch {}
       paint();
     })
     .catch(() => {});
@@ -364,11 +470,12 @@ export function priceInfo() {
     stopAll();
     body.replaceChildren(...content);
     applyZone(body); // a card made before the zone was known gets its price here
+    applyFx(body); // 6/12: and in the visitor's currency
     // 20/11 (Nico): the WhatsApp button carries a message written for this card, with the price the visitor sees now
     const wa = body.querySelector<HTMLAnchorElement>('[data-wa-name]');
     if (wa) {
       const shown = [...body.querySelectorAll<HTMLElement>('.pinfo-pop__name > span:not(:first-child)')].find((e) => getComputedStyle(e).display !== 'none');
-      const msg = (pop.dataset.waMsg || '').replace('{name}', wa.dataset.waName || '').replace('{price}', (shown?.textContent || '').trim());
+      const msg = (pop.dataset.waMsg || '').replace('{name}', wa.dataset.waName || '').replace('{price}', fxBoth(shown)); // 6/12: what they saw, and the euro price we invoice
       wa.href = `https://wa.me/393792220465?text=${encodeURIComponent(msg)}`;
     }
     pop.setAttribute('aria-label', b.getAttribute('aria-label') || '');

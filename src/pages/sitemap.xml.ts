@@ -10,7 +10,11 @@ const url = (p: string) => {
   return `<url><loc>${en}</loc>${alt}</url><url><loc>${it}</loc>${alt}</url>`;
 };
 
+// 6/12 (Nico, ID): search pages that exist in English only (Base.astro onlyLang), no Italian alternate
+const enOnly = ['/interactive-3d-real-estate-dubai'];
+const urlEn = (p: string) => `<url><loc>${site + p}</loc></url>`;
+
 export const GET: APIRoute = () =>
-  new Response(`<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">${pages.map(url).join('')}</urlset>`, {
+  new Response(`<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">${pages.map(url).join('')}${enOnly.map(urlEn).join('')}</urlset>`, {
     headers: { 'Content-Type': 'application/xml' },
   });

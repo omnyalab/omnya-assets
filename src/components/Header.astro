@@ -5,8 +5,10 @@ import { t, langFromPath, localize, langs } from '../i18n';
 
 interface Props {
   page: string;
+  /** A page that exists in one language only (Base.astro, onlyLang): the other language links to its home. */
+  onlyLang?: string;
 }
-const { page } = Astro.props;
+const { page, onlyLang } = Astro.props;
 const path = Astro.url.pathname;
 const lang = langFromPath(path);
 const T = t(lang);
@@ -39,7 +41,7 @@ const startsDark = page === 'home' || page === 'project' || page === 'studio' ||
         langs.map((l, i) => (
           <>
             {i > 0 && <span class="lang__sep" aria-hidden="true">/</span>}
-            <a href={localize(path, l)} hreflang={l} lang={l} aria-current={l === lang ? 'true' : undefined} data-lang-link>
+            <a href={onlyLang && l !== onlyLang ? localize('/', l) : localize(path, l)} hreflang={l} lang={l} aria-current={l === lang ? 'true' : undefined} data-lang-link>
               {l.toUpperCase()}
             </a>
           </>

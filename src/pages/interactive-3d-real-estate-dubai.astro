@@ -1,0 +1,220 @@
+---
+// 6/12 (Nico, ID «dobbiamo essere i primi dappertutto»): the search page for "interactive 3D real estate Dubai".
+// Google shows no map and no directory for this search, only small studios, 360° tours and one developer page, so a
+// clear page with live demos and written prices can rank first without reviews or a Dubai address.
+// English only (onlyLang): the buyers are in the Gulf. Prices come from the same i18n rows and the same zone/sale
+// markers as /pricing (data-geo-*, bf-on/bf-off), so a visitor in the UAE sees the Gulf prices and December its offer.
+import Base from '../layouts/Base.astro';
+import Arrow from '../components/Arrow.astro';
+import EndCta from '../components/EndCta.astro';
+import I3dCard from '../components/I3dCard.astro';
+import { t } from '../i18n';
+import { demoHref, contact, sampleLinks } from '../lib/contact';
+
+const lang = 'en' as const;
+const T = t(lang);
+const links = sampleLinks(lang);
+const P = T.pricing;
+const num = (v: string) => Number(v.replace(/[^\d]/g, ''));
+const money = (n: number) => `€${String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ',')}`;
+// the same December rule as views/Pricing.astro: 30% off, rounded down to the euro under €200 and to the €10 above
+const XM_PCT = 30;
+const xmN = (n: number) => (n < 200 ? Math.floor((n * (100 - XM_PCT)) / 100) : Math.floor((n * (100 - XM_PCT)) / 1000) * 10);
+const xmS = (v: string) => v.replace(/\d[\d.,]*/, (m) => String(xmN(num(m))).replace(/\B(?=(\d{3})+(?!\d))/g, ','));
+const xmL = `${P.xm.tag} −${XM_PCT}%`;
+const gulfRows = [1, 2]; // Choose your floor, Full tower launch: full price in the Gulf, as on /pricing
+const rowNote = ['A house that builds itself as you scroll, and you walk inside. Up to three rooms.', 'Clickable floors, the view from every floor, and which apartments are free or sold.', 'Choose your floor with a 60-second film, 15 images and the reels, from the same work.'];
+
+const steps = [
+  ['Choose', 'The tower opens in its real setting. Buyers move along the façade and every floor lights up with its size, view and price.'],
+  ['Check availability', 'Available and sold apartments are marked on every floor, so buyers ask only for what they can still buy.'],
+  ['Walk inside', 'One click and the camera flies to that floor and inside, with the real view from its windows.'],
+];
+const uses = [
+  ['Sales gallery', 'On the big screen in your sales office, also without internet with the offline version.'],
+  ['Brokers', 'One link every broker can send on WhatsApp, the same for everyone.'],
+  ['Ads and Instagram', 'The same 3D gives you the launch film, the images and the reels.'],
+  ['Before it is built', 'We make it from your plans, so you can sell before construction starts.'],
+];
+const faq = [
+  ['How much does an interactive 3D website cost?', `You can start with Try one floor: your building with one floor you can click, online in 7 days, and if you go ahead within 30 days what you paid counts towards the full project. Every price, with any current offer, is written in the table on this page. Hosting and support are ${P.i3Extras[0][1]}.`],
+  ['How long does it take?', 'It depends on the package. Try one floor is online in 7 days, and every full project is delivered within 3 weeks of the first payment. Before you pay, we confirm the dates with you: if our calendar is full in that period, we tell you then.'],
+  ['Do buyers need an app or a powerful computer?', 'No. It opens from a link in the browser, on iPhone, Android and desktop.'],
+  ['What do you need from us?', 'Floor plans, sections and elevations, the finishes or a mood board, your logo, and the list of units with sizes and prices if you want them on the floors.'],
+  ['Can it run in our sales gallery?', `Yes. It runs on the big screen with internet, and the offline version (${P.i3Extras[1][1]}) runs on the sales office screen without it.`],
+  ['Can you do it for a project that is not built yet?', 'Yes, that is what it is for. Towers, villa communities and masterplans are made from the plans, months before handover.'],
+  ['Who owns it after the launch?', 'Once it is paid, you use it to market and sell your project with no time limit. We keep the link online and fast with hosting and support.'],
+];
+const site = 'https://www.omnyalab.com';
+const schema = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'Service',
+      name: 'Omnya Gallery: interactive 3D real estate websites', // 6/12 Nico: G1, the name of our interactive 3D
+      serviceType: 'Interactive 3D website for real estate sales',
+      provider: { '@id': `${site}/#studio` },
+      areaServed: [{ '@type': 'City', name: 'Dubai' }, { '@type': 'Country', name: 'United Arab Emirates' }, { '@type': 'Country', name: 'Saudi Arabia' }],
+      url: `${site}/interactive-3d-real-estate-dubai`,
+    },
+    { '@type': 'FAQPage', mainEntity: faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) },
+  ],
+};
+---
+
+<Base
+  page="dubai"
+  onlyLang="en"
+  title="Interactive 3D real estate in Dubai"
+  seoTitle="Interactive 3D Real Estate Websites in Dubai | Omnya Lab"
+  description="Interactive 3D websites for off-plan projects in Dubai: buyers choose a floor, see what is free and walk inside, on any phone. Live demos and written prices."
+>
+  <script slot="head" type="application/ld+json" set:html={JSON.stringify(schema)} />
+
+  <section class="phead wrap dxb-head">
+    <p class="label" data-fade>Dubai · Off-plan sales</p>
+    <h1 class="t-display" data-split="intro">Interactive 3D websites <span class="mute">for off-plan projects in Dubai</span></h1>
+    <p class="t-sub dxb-lead" data-fade="0.3" data-intro>Omnya Gallery turns your tower or villa community into a 3D website. Buyers choose a floor, check what is available and walk inside, from a link that opens on any phone.</p>
+    <div class="dxb-btns" data-fade>
+      <a class="btn btn--fill" href={demoHref(lang)} data-astro-reload data-sample>Try the live demo <Arrow /></a>
+      <a class="btn" href="#prices">See prices <Arrow /></a>
+    </div>
+    <ul class="dxb-facts" data-fade>
+      <li>Try one floor online in 7 days</li>
+      <li>Works on any phone, no app</li>
+      <li>Made from your floor plans</li>
+    </ul>
+  </section>
+
+  <section class="plist wrap" aria-labelledby="dxb-demos">
+    <div class="label plist__head" data-fade>
+      <h2 class="t-h2" id="dxb-demos" data-split>Try the demos <span class="mute">as your buyers will</span></h2>
+      <p class="dxb-note" data-fade>Concept projects we built to show how it works. Work for our clients stays private until their launch, and we show it in a call.</p>
+    </div>
+    <div class="plist__grid">
+      <I3dCard id="waha" slot={0} />
+      <I3dCard id="aether" slot={1} />
+      <I3dCard id="towers" slot={2} />
+      <I3dCard id="ballur" slot={3} />
+      <I3dCard id="house" slot={4} ar="4 / 5" />
+    </div>
+  </section>
+
+  <section class="wrap dxb-sec" aria-labelledby="dxb-how">
+    <h2 class="t-h2" id="dxb-how" data-split>How it works <span class="mute">choose, check, walk inside</span></h2>
+    <p class="t-sub dxb-intro" data-fade>Not a 360° virtual tour. Buyers move around the whole tower, pick a unit, check it is available and walk inside it.</p>
+    <ol class="dxb-steps">
+      {steps.map(([h, p], i) => (
+        <li data-fade><span class="dxb-n">{String(i + 1).padStart(2, '0')}</span><h3 class="t-h3">{h}</h3><p>{p}</p></li>
+      ))}
+    </ol>
+  </section>
+
+  <section class="wrap dxb-sec" aria-labelledby="dxb-uses">
+    <h2 class="t-h2" id="dxb-uses" data-split>One link <span class="mute">for sales galleries, brokers and ads</span></h2>
+    <dl class="dxb-uses" data-fade>
+      {uses.map(([h, p]) => (<div><dt>{h}</dt><dd>{p}</dd></div>))}
+    </dl>
+  </section>
+
+  <section class="wrap dxb-sec" id="prices" aria-labelledby="dxb-prices">
+    <h2 class="t-h2" id="dxb-prices" data-split>Prices <span class="mute">written down</span></h2>
+    <p class="dxb-xm bf-on" data-fade>{P.xm.tag}: {P.xm.line}</p>
+    <table class="dxb-table" data-fade>
+      <caption class="sr-only">Interactive 3D prices</caption>
+      <tbody>
+        <tr>
+          <th scope="row">{P.i3Pilot[0]}<small>Your building with one floor you can click, in 7 days. It counts towards the full project if you go ahead within 30 days.</small></th>
+          <td>
+            <s class="bf-on">{P.i3Pilot[1]}</s>
+            <span class="bf-off">{P.i3Pilot[1]}</span>
+            <span class="bf-on">{xmS(P.i3Pilot[1])}</span>
+          </td>
+        </tr>
+        {P.i3Rows.map(([name, was, price], i) => (
+          <tr>
+            <th scope="row">{name}<small>{rowNote[i]}</small></th>
+            <td>
+              <s class="bf-off" data-geo-off={gulfRows.includes(i) ? 'gulf' : undefined}>{was}</s>
+              <span class="bf-off" data-geo-gulf={gulfRows.includes(i) ? was : undefined}>{price}</span>
+              <s class="bf-on" data-geo-gulf={gulfRows.includes(i) ? was : undefined}>{price}</s>
+              <span class="bf-on" data-geo-gulf={gulfRows.includes(i) ? xmS(was) : undefined}>{xmS(price)}</span>
+            </td>
+          </tr>
+        ))}
+        {P.i3Extras.map(([name, price]) => (
+          <tr class="dxb-extra"><th scope="row">{name}</th><td><span>{price}</span></td></tr>
+        ))}
+      </tbody>
+    </table>
+    <p class="dxb-star" data-fade>{P.i3Star} <span class="bf-on">{xmL} until 31 December.</span></p>
+    <p class="dxb-star fx-note" data-fx-note hidden></p>
+    <div class="dxb-btns" data-fade>
+      <a class="btn btn--sm" href="/pricing">All prices, images and films <Arrow /></a>
+      <a class="btn btn--sm" href="/work">See our renders and films <Arrow /></a>
+    </div>
+  </section>
+
+  <section class="wrap dxb-sec" aria-labelledby="dxb-talk">
+    <h2 class="t-h2" id="dxb-talk" data-split>Talk to us <span class="mute">about your project</span></h2>
+    <p class="t-sub dxb-intro" data-fade>From our studio in Venice we work with developers all over the world, Dubai included. Send your plans and we usually answer the same day.</p>
+    <div class="dxb-btns" data-fade>
+      <a class="btn btn--fill" href={links.whatsapp} target="_blank" rel="noopener">WhatsApp <Arrow /></a>
+      <a class="btn" href={`mailto:${contact.email}`}>{contact.email} <Arrow /></a>
+      <a class="btn" href={contact.bookCall}>Book a 30-minute call <Arrow /></a>
+    </div>
+  </section>
+
+  <section class="wrap dxb-sec" aria-labelledby="dxb-faq">
+    <h2 class="t-h2" id="dxb-faq" data-split>FAQ <span class="mute">for developers</span></h2>
+    <div class="dxb-faq">
+      {faq.map(([q, a]) => (
+        <details data-fade><summary>{q}</summary><p>{a}</p></details>
+      ))}
+    </div>
+  </section>
+
+  <EndCta />
+</Base>
+
+<style>
+  .dxb-head { padding-bottom: clamp(40px, 6vw, 80px); }
+  .dxb-head .label { margin-bottom: clamp(18px, 2vw, 28px); }
+  .dxb-lead { max-width: 34ch; margin-top: clamp(20px, 2.4vw, 32px); }
+  .dxb-btns { display: flex; flex-wrap: wrap; gap: 12px; margin-top: clamp(24px, 3vw, 40px); }
+  .dxb-facts { list-style: none; padding: 0; margin: clamp(28px, 3.5vw, 48px) 0 0; display: flex; flex-wrap: wrap; gap: 10px 28px; font-size: var(--fs-small); color: var(--mute); }
+  .dxb-facts li::before { content: ''; display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--ink); margin-right: 10px; vertical-align: middle; }
+  .dxb-sec { padding-bottom: var(--section); }
+  .dxb-note { color: var(--mute); max-width: 52ch; margin: 16px 0 0; font-size: var(--fs-small); }
+  .dxb-intro { max-width: 40ch; margin: calc(-1 * clamp(12px, 2vw, 32px)) 0 clamp(28px, 3.5vw, 48px); }
+  .dxb-sec > .t-h2 { max-width: 16ch; margin-bottom: clamp(32px, 4vw, 64px); }
+  .dxb-steps { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--g); }
+  .dxb-steps li { border-top: 1px solid var(--line); padding-top: 18px; }
+  .dxb-steps h3 { margin: 14px 0 12px; }
+  .dxb-steps p { color: var(--mute); max-width: 32ch; margin: 0; }
+  .dxb-n { font-size: var(--fs-small); color: var(--mute); }
+  .dxb-uses { margin: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 var(--g); }
+  .dxb-uses div { border-top: 1px solid var(--line); padding: 18px 0 26px; }
+  .dxb-uses dt { font-size: var(--fs-sub); letter-spacing: -0.02em; margin-bottom: 8px; }
+  .dxb-uses dd { margin: 0; color: var(--mute); max-width: 40ch; }
+  .dxb-xm { display: inline-block; margin: 0 0 18px; padding: 8px 14px; border-radius: 999px; background: var(--ink); color: var(--bg); font-size: var(--fs-small); }
+  .dxb-table { width: 100%; border-collapse: collapse; }
+  .dxb-table th, .dxb-table td { border-top: 1px solid var(--line); padding: 20px 0; vertical-align: top; text-align: left; font-weight: 400; }
+  .dxb-table th { font-size: var(--fs-sub); letter-spacing: -0.02em; padding-right: var(--g); }
+  .dxb-table th small { display: block; margin-top: 6px; font-size: var(--fs-small); letter-spacing: 0; color: var(--mute); max-width: 46ch; }
+  .dxb-table td { text-align: right; white-space: nowrap; font-size: var(--fs-sub); letter-spacing: -0.02em; }
+  .dxb-table td s { color: var(--mute); margin-right: 10px; font-size: var(--fs-small); }
+  .dxb-extra th, .dxb-extra td { font-size: var(--fs-body); }
+  .dxb-star { color: var(--mute); font-size: var(--fs-small); max-width: 70ch; margin: 18px 0 24px; }
+  .dxb-faq { border-bottom: 1px solid var(--line); }
+  .dxb-faq details { border-top: 1px solid var(--line); }
+  .dxb-faq summary { list-style: none; cursor: pointer; padding: 22px 40px 22px 0; font-size: var(--fs-sub); letter-spacing: -0.02em; position: relative; }
+  .dxb-faq summary::-webkit-details-marker { display: none; }
+  .dxb-faq summary::after { content: '+'; position: absolute; right: 4px; top: 18px; font-size: 1.4em; color: var(--mute); transition: transform 0.3s var(--ease); }
+  .dxb-faq details[open] summary::after { transform: rotate(45deg); }
+  .dxb-faq details p { margin: 0 0 24px; color: var(--mute); max-width: 62ch; }
+  @media (max-width: 760px) {
+    .dxb-steps, .dxb-uses { grid-template-columns: 1fr; }
+    .dxb-table th { padding-right: 16px; }
+  }
+</style>

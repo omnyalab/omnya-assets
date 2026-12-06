@@ -146,6 +146,8 @@ const infos: { id: string; name: string; price: string; text: string; media?: Me
       </tbody>
     </table>
     <p class="prices__star" data-fade>{P.i3Star}</p>
+    {/* 6/12 (Nico): filled by pages.ts (applyFx) when the prices are shown in the visitor's currency */}
+    <p class="prices__star fx-note" data-fx-note hidden></p>
     <div class="prices__ctas" data-fade>
       <a class="btn btn--sm prices__try" href={`${lang === 'it' ? '/it' : ''}/demo/hold-to-build/`} data-astro-reload>{P.tryLive} <Arrow /></a>
       <a class="btn btn--sm btn--fill" href={`https://wa.me/393792220465?text=${encodeURIComponent(P.pilotMsg)}`} target="_blank" rel="noopener">{P.pilotCta} <Arrow /></a>

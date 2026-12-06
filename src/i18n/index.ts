@@ -181,7 +181,7 @@ const en = {
     stepsC: ['Your plan', 'Our 3D', 'Final image'],
     stepsAlt: ['Floor plan of the living room by the sea: sofa, round coffee table, olive tree and armchairs by the glass', 'Our 3D model of the same living room, simple shapes and colours', 'Final image of the living room: oak ceiling, olive tree, boucle armchairs and the sea behind the glass'],
     makeList: [
-      { name: 'Interactive 3D', text: 'A house or a tower your buyers explore on their own, on any phone.' },
+      { name: 'Interactive 3D', text: 'Omnya Gallery: a house or a tower your buyers explore on their own, on any phone.' },
       { name: 'Films', text: 'From 30 seconds to 2 minutes, music and editing included.' },
       { name: 'Images', text: 'Interiors and exteriors from plans, a 3D model or a photo.' },
       { name: 'Websites', text: 'On request, for studios and agencies.' },
@@ -846,7 +846,7 @@ const it: Dict = {
     stepsC: ['La tua pianta', 'Il nostro 3D', 'L’immagine finale'],
     stepsAlt: ['Pianta del soggiorno sul mare: divano, tavolino tondo, ulivo e poltrone vicino alle vetrate', 'Il nostro modello 3D dello stesso soggiorno, forme e colori semplici', 'Immagine finale del soggiorno: soffitto in rovere, ulivo, poltrone in bouclé e il mare oltre i vetri'],
     makeList: [
-      { name: '3D interattivi', text: 'Una casa o una torre che i tuoi clienti esplorano da soli, da qualsiasi telefono.' },
+      { name: '3D interattivi', text: 'Omnya Gallery: una casa o una torre che i tuoi clienti esplorano da soli, da qualsiasi telefono.' },
       { name: 'Video', text: 'Da 30 secondi a 2 minuti, musica e montaggio inclusi.' },
       { name: 'Immagini', text: 'Interni ed esterni da planimetrie, un modello 3D o una foto.' },
       { name: 'Siti web', text: 'Su richiesta, per studi e agenzie.' },
