@@ -1,19 +1,29 @@
 // Two languages: English at the root, Italian under /it/. Same slugs in both,
 // so switching language keeps you on the same page.
+// 6/12 (Nico, S3): a third, hidden one, Arabic under /ar/, made automatically from the English (ar.json, kept in step by
+// scripts/traduci-ar.mjs). It opens only for visitors whose phone is set to Arabic (Base.astro), it is not in the language
+// switch, not in the sitemap and not indexed, and only the main pages have it (AR_PAGES); every other link stays English.
 import type { Project } from '../lib/data';
+import arText from './ar.json' with { type: 'json' };
 
-export type Lang = 'en' | 'it';
+export type Lang = 'en' | 'it' | 'ar';
+/** The languages people see and search engines know: Arabic stays out on purpose. */
 export const langs: Lang[] = ['en', 'it'];
+/** Pages that exist in Arabic: home, work (and each project), studio, pricing, contact. */
+export const AR_PAGES = /^\/(work(\/.*)?|studio|pricing|contact)?$/;
+/** Files made per language (book covers, PDFs) exist in English and Italian: Arabic uses the English ones. */
+export const fileLang = (lang: Lang): 'en' | 'it' => (lang === 'ar' ? 'en' : lang);
 
-export const langFromPath = (path: string): Lang => (path === '/it' || path.startsWith('/it/') ? 'it' : 'en');
+export const langFromPath = (path: string): Lang => (path === '/it' || path.startsWith('/it/') ? 'it' : path === '/ar' || path.startsWith('/ar/') ? 'ar' : 'en');
 
 /** "/it/work/x" → "/work/x" */
-export const stripLang = (path: string) => path.replace(/^\/it(?=\/|$)/, '') || '/';
+export const stripLang = (path: string) => path.replace(/^\/(it|ar)(?=\/|$)/, '') || '/';
 
 /** Same page in another language. */
 export function localize(path: string, lang: Lang) {
   const base = stripLang(path).replace(/\/$/, '') || '/';
   if (lang === 'en') return base;
+  if (lang === 'ar') return AR_PAGES.test(base) ? (base === '/' ? '/ar' : `/ar${base}`) : base;
   return base === '/' ? '/it' : `/it${base}`;
 }
 
@@ -1356,5 +1366,63 @@ const it: Dict = {
   },
 };
 
-export const dict: Record<Lang, Dict> = { en, it };
+/** Keys whose text is a code, a link or a file, never a sentence: Arabic keeps them as they are. */
+export const AR_SKIP = new Set(['id', 'href', 'url', 'src', 'slug', 'icon', 'img', 'image', 'video', 'poster', 'key', 'kind', 'type', 'lang', 'file', 'htmlLang', 'ogLocale', 'email', 'phone', 'tel']);
+const AR = arText as Record<string, string>;
+// A title split in two (titleA + titleB, or ['Our', 'prices']: the second half in grey) is translated as one phrase,
+// 'Our ‖ prices' → 'أسعارنا ‖ …', so each half reads right in Arabic; alone, 'Our' came out as 'we'.
+export const AR_SEP = ' ‖ ';
+const isPairArr = (v: unknown[], k: string): v is [string, string] =>
+  v.length === 2 && !AR_SKIP.has(k) && v.every((x) => typeof x === 'string' && /\p{L}{2}/u.test(x) && x.split(/\s+/).length <= 6);
+const pairKeys = (o: Record<string, unknown>) =>
+  Object.keys(o).filter((a) => /A$/.test(a) && !AR_SKIP.has(a) && typeof o[a] === 'string' && typeof o[a.slice(0, -1) + 'B'] === 'string');
+const arPair = (a: string, b: string) => {
+  const p = AR[a + AR_SEP + b]?.split(AR_SEP);
+  return p?.length === 2 ? p : null;
+};
+function toAr<T>(v: T, k = ''): T {
+  // film lengths: '90 – 120 s' → '90 – 120 ثانية'
+  if (typeof v === 'string') return (AR_SKIP.has(k) ? v : AR[v] ?? v.replace(/^(\d[\d\s–-]*)\ss$/, '$1 ثانية')) as T;
+  if (Array.isArray(v)) return ((isPairArr(v, k) && arPair(v[0], v[1])) || v.map((x) => toAr(x, k))) as T;
+  if (v && typeof v === 'object') {
+    const o = v as Record<string, unknown>;
+    const out: Record<string, unknown> = Object.fromEntries(Object.entries(o).map(([kk, x]) => [kk, toAr(x, kk)]));
+    for (const a of pairKeys(o)) {
+      const b = a.slice(0, -1) + 'B';
+      const p = arPair(o[a] as string, o[b] as string);
+      if (p) [out[a], out[b]] = p;
+    }
+    return out as T;
+  }
+  return v;
+}
+/** What scripts/traduci-ar.mjs sends to translate: every sentence, with split titles joined by AR_SEP. */
+export function arSources(v: unknown, k = '', out = new Set<string>()): Set<string> {
+  if (typeof v === 'string') { if (!AR_SKIP.has(k)) out.add(v); }
+  else if (Array.isArray(v)) { if (isPairArr(v, k)) out.add(v[0] + AR_SEP + v[1]); else v.forEach((x) => arSources(x, k, out)); }
+  else if (v && typeof v === 'object') {
+    const o = v as Record<string, unknown>;
+    const inPair = new Set<string>();
+    for (const a of pairKeys(o)) { const b = a.slice(0, -1) + 'B'; out.add(o[a] + AR_SEP + o[b]); inPair.add(a).add(b); }
+    for (const [kk, x] of Object.entries(o)) if (!inPair.has(kk)) arSources(x, kk, out);
+  }
+  return out;
+}
+const arBase = toAr(en);
+const ar: Dict = {
+  ...arBase,
+  htmlLang: 'ar',
+  ogLocale: 'ar_AE',
+  // the three sentences built by code
+  seo: { ...arBase.seo, project: (title: string) => `${title} | تصوير معماري من Omnya Lab` },
+  project: {
+    ...arBase.project,
+    description: (title: string, cat: string) => `${title}، ${cat}. تصوير معماري وأفلام من Omnya Lab.`,
+    playFilm: (t: string) => `شاهد الفيلم: ${t}`,
+  },
+};
+/** The Arabic of a sentence that lives outside the dictionary (the project descriptions), or the sentence itself. */
+export const arOf = (s?: string) => (s && AR[s]) || s;
+
+export const dict: Record<Lang, Dict> = { en, it, ar };
 export const t = (lang: Lang) => dict[lang];

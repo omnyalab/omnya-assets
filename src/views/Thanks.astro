@@ -172,7 +172,7 @@ const help = 'https://wa.me/393792220465?text=' + encodeURIComponent(lang === 'i
         {
           v.kind === 'books' ? (
             <div class="oto__books">
-              {bookIds.map((b, i) => <img class={`oto__book oto__book--${i + 1}`} src={`/studio/book_${b}_${lang}_mobile.webp`} alt="" width="540" height="720" />)}
+              {bookIds.map((b, i) => <img class={`oto__book oto__book--${i + 1}`} src={`/studio/book_${b}_${lang === 'ar' ? 'en' : lang}_mobile.webp`} alt="" width="540" height="720" />)}
             </div>
           ) : v.kind === 'pic' ? (
             <figure class="oto__pic">
@@ -209,7 +209,7 @@ const help = 'https://wa.me/393792220465?text=' + encodeURIComponent(lang === 'i
         {
           vd.kind === 'books' ? (
             <div class="oto__books">
-              {bookIds.map((b, i) => <img class={`oto__book oto__book--${i + 1}`} src={`/studio/book_${b}_${lang}_mobile.webp`} alt="" width="540" height="720" loading="lazy" />)}
+              {bookIds.map((b, i) => <img class={`oto__book oto__book--${i + 1}`} src={`/studio/book_${b}_${lang === 'ar' ? 'en' : lang}_mobile.webp`} alt="" width="540" height="720" loading="lazy" />)}
             </div>
           ) : vd.kind === 'pic' ? (
             <figure class="oto__pic">

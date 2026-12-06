@@ -85,18 +85,18 @@ const schema = {
 ---
 
 <!doctype html>
-<html lang={T.htmlLang} data-page={page} data-lang={lang}>
+<html lang={T.htmlLang} dir={lang === 'ar' ? 'rtl' : undefined} data-page={page} data-lang={lang}>
   <head>
     <meta charset="utf-8" />
-    {noindex && <meta name="robots" content="noindex, nofollow" />}
+    {(noindex || lang === 'ar') && <meta name="robots" content="noindex, nofollow" />}
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="facebook-domain-verification" content="e3c04dv00p4hy9fk3oea0l7lgfgqtt" />
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
     {page !== '404' && <link rel="canonical" href={canonical} />}
     <meta name="theme-color" content="#EDEAE4" />
-    {page !== '404' && langs.filter((l) => !onlyLang || l === onlyLang).map((l) => <link rel="alternate" hreflang={l} href={new URL(localize(path, l), Astro.site)} />)}
-    {page !== '404' && <link rel="alternate" hreflang="x-default" href={new URL(localize(path, 'en'), Astro.site)} />}
+    {page !== '404' && lang !== 'ar' && langs.filter((l) => !onlyLang || l === onlyLang).map((l) => <link rel="alternate" hreflang={l} href={new URL(localize(path, l), Astro.site)} />)}
+    {page !== '404' && lang !== 'ar' && <link rel="alternate" hreflang="x-default" href={new URL(localize(path, 'en'), Astro.site)} />}
     <!-- browsers take the last icon that fits: SVG after PNG, the dark tab variant last -->
     <link rel="shortcut icon" href="/favicon.ico" />
     <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png" />
@@ -129,6 +129,16 @@ const schema = {
       // with the day in omnya-ig-at) and /go/<product> adds it to the Stripe link as client_reference_id=ig_<code>.
       (function () { try { var q = new URLSearchParams(location.search), c = q.get('ig') || q.get('reel') || (location.hash.match(/[#&]ig=([^&]+)/) || [])[1] || ''; c = c.replace(/[^A-Za-z0-9_-]/g, '').slice(0, 60); if (c) { localStorage.setItem('omnya-ig', c); localStorage.setItem('omnya-ig-at', String(Date.now())); } } catch (e) {} })();
       document.documentElement.classList.add('js');
+      // 6/12 (Nico, S3): the Arabic pages open by themselves only for phones set to Arabic, never for anyone else. The
+      // language links remember a choice (omnya-lang), so «EN» on an Arabic page keeps the visitor in English.
+      (function () { try {
+        var h = document.documentElement, p = location.pathname.replace(/\/$/, '') || '/', l = ((navigator.languages && navigator.languages[0]) || navigator.language || '').toLowerCase(), pick = localStorage.getItem('omnya-lang');
+        document.addEventListener('click', function (e) { var a = e.target.closest && e.target.closest('[data-lang-link]'); if (a) try { localStorage.setItem('omnya-lang', a.getAttribute('hreflang') || 'en'); } catch (x) {} }, true);
+        if (l.slice(0, 2) !== 'ar') return;
+        h.classList.add('ar-phone');
+        if (/^\/(it|ar)(\/|$)/.test(p) || (pick && pick !== 'ar') || !/^\/(work(\/.*)?|studio|pricing|contact)?$/.test(p)) return;
+        location.replace((p === '/' ? '/ar' : '/ar' + p) + location.search + location.hash);
+      } catch (e) {} })();
       // 20/11 (Nico): sale prices on the prices page. Black Friday until Sunday 29/11 23:59 Rome (html.px-bf), normal on
       // Monday 30/11, Christmas look with the same prices from 1/12 to 31/12 (html.px-bf.px-xmas). ?xs=X1…X6 previews a
       // Christmas style for the board (kept for the visit). Same rules in pages.ts (saleMode) for the page swaps.

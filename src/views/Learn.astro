@@ -77,10 +77,10 @@ const buyData = (b: { id: string; a: string; b: string; price: string }) => ({
   'data-go': go(b.id as ProductId),
   'data-bundle-go': go('bundle'),
   'data-bundle-price': L.bundleB,
-  'data-cover': `/studio/book_${b.id}_${lang}_mobile.webp`,
+  'data-cover': `/studio/book_${b.id}_${lang === 'ar' ? 'en' : lang}_mobile.webp`,
 });
 // 13/11 (Nico): the shelf shows the same finished covers as the funnels and the studio page, in the page's language
-const book = (id: string) => ({ mobile: `/studio/book_${id}_${lang}_mobile.webp`, srcset: `/studio/book_${id}_${lang}_mobile.webp 540w, /studio/book_${id}_${lang}.webp 900w` });
+const book = (id: string) => ({ mobile: `/studio/book_${id}_${lang === 'ar' ? 'en' : lang}_mobile.webp`, srcset: `/studio/book_${id}_${lang === 'ar' ? 'en' : lang}_mobile.webp 540w, /studio/book_${id}_${lang === 'ar' ? 'en' : lang}.webp 900w` });
 // 2/12 (Nico): the link of the section opens THE 3D FUTURE straight on its cards; the price is only at the end of the cards
 const CLUB_IN = '/the-3d-future?join=1&from=learn&ig=learn';
 ---

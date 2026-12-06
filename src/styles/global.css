@@ -3242,3 +3242,15 @@ html.px-xmas .ptable .ptable__save.ptable__bfs {
   box-shadow: none !important; padding: 0 !important; height: auto !important;
   font-weight: 600 !important; font-size: 13px !important; letter-spacing: 0.02em !important;
 }
+
+/* 6/12 (Nico, S3): the Arabic pages (/ar/, html[lang=ar][dir=rtl]), seen only by phones set to Arabic.
+   AR in the language switch only for them; Arabic letters join, so no tracking; taller lines so the masks never cut them. */
+.lang__ar:not(.is-on) { display: none; }
+html.ar-phone .lang__ar { display: contents; }
+html[lang='ar'] body, html[lang='ar'] body * { letter-spacing: 0 !important; }
+html[lang='ar'] :is(h1, h2, h3, .t-display, .t-h2, .t-h3) { line-height: 1.3 !important; }
+html[lang='ar'] :is(p, li, .t-sub) { line-height: 1.7; }
+html[dir='rtl'] .hdr__nav, html[dir='rtl'] .hdr__end { margin-left: 0; margin-right: auto; }
+@media (min-width: 900px) { html[dir='rtl'] .hdr__end { margin-right: clamp(20px, 2.6vw, 40px); } }
+/* prices, the −30% and the clock read in the direction of their first letter: "+AED 1,940" and "−30%" stay left to right */
+html[dir='rtl'] :is(.ptable__was, .ptable__now, .ptable__save, .xmtop__pct, [data-bf-clock]) { unicode-bidi: plaintext; }

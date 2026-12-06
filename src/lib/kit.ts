@@ -24,8 +24,9 @@ function weight(bytes: number, lang: Lang) {
 
 export function kit(lang: Lang) {
   const names = t(lang).kit;
-  return files[lang].map((f) => {
-    const href = `/kit/${lang}/${f.file}`;
+  const fl = lang === 'ar' ? 'en' : lang; // 6/12: the Arabic pages link the English PDFs
+  return files[fl].map((f) => {
+    const href = `/kit/${fl}/${f.file}`;
     const bytes = statSync(join(process.cwd(), 'public', href)).size;
     return {
       key: f.key,

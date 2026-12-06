@@ -5,7 +5,7 @@
   "private": true,
   "scripts": {
     "dev": "astro dev --port 5173 --host",
-    "prebuild": "node scripts/make-og.mjs",
+    "prebuild": "node scripts/make-og.mjs && node scripts/traduci-ar.mjs",
     "build": "astro build",
     "preview": "astro preview --port 5173 --host",
     "check:media": "node scripts/check-media.mjs",

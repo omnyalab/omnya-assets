@@ -1,7 +1,7 @@
 ---
 import Logo from './Logo.astro';
 import { contact, demoHref } from '../lib/contact';
-import { t, langFromPath, localize, langs } from '../i18n';
+import { t, langFromPath, localize, langs, stripLang, AR_PAGES } from '../i18n';
 
 interface Props {
   page: string;
@@ -47,6 +47,13 @@ const startsDark = page === 'home' || page === 'project' || page === 'studio' ||
           </>
         ))
       }
+      {/* 6/12 (Nico, S3): Arabic is never shown to others: AR appears only on the Arabic pages and for phones set to Arabic */}
+      {(lang === 'ar' || AR_PAGES.test(stripLang(path).replace(/\/$/, '') || '/')) && (
+        <span class:list={['lang__ar', lang === 'ar' && 'is-on']}>
+          <span class="lang__sep" aria-hidden="true">/</span>
+          <a href={localize(path, 'ar')} hreflang="ar" lang="ar" rel="nofollow" aria-current={lang === 'ar' ? 'true' : undefined} data-lang-link>AR</a>
+        </span>
+      )}
     </nav>
     <button type="button" class="burger" aria-expanded="false" aria-controls="menu" aria-label={T.nav.menu} data-label-open={T.nav.menu} data-label-close={T.nav.close} data-menu-toggle>
       <span class="burger__l"></span>

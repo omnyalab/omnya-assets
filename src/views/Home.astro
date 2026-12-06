@@ -37,7 +37,7 @@ if (w === 'first') items.unshift({ i3: 'waha' }, { i3: 'stadium' }, { i3: 'ballu
 else { items.splice(2, 0, { i3: 'house' }); items.splice(5, 0, { i3: 'tower' }); }
 
 // Learn on the home page (A1): the three playbook covers as a fan, like the bundle on Learn
-const books = ['white-to-real', 'reel', 'before-it-exists'].map((id) => `/studio/book_${id}_${lang}_mobile.webp`);
+const books = ['white-to-real', 'reel', 'before-it-exists'].map((id) => `/studio/book_${id}_${lang === 'ar' ? 'en' : lang}_mobile.webp`);
 // "See all the work": gallery shots from every project. Each row has its own
 // pictures (first and second shot of each project), never repeated across rows.
 const rows = [

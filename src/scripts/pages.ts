@@ -334,13 +334,14 @@ function fxNote() {
   document.querySelectorAll<HTMLElement>('[data-fx-note]').forEach((p) => {
     if (!fx || fx.cur === 'EUR' || !(fx.rate > 0)) { p.hidden = true; return; }
     const on = fxOn();
+    const ar = document.documentElement.lang === 'ar';
     const line = on
-      ? (it ? `Prezzi in ${fx.cur} al cambio di oggi: si paga in euro.` : `Prices in ${fx.cur} at today's exchange rate: you pay in euro.`)
-      : (it ? 'Prezzi in euro.' : 'Prices in euro.');
+      ? (ar ? `الأسعار بـ ${fx.cur} حسب سعر الصرف اليوم، والدفع باليورو.` : it ? `Prezzi in ${fx.cur} al cambio di oggi: si paga in euro.` : `Prices in ${fx.cur} at today's exchange rate: you pay in euro.`)
+      : (ar ? 'الأسعار باليورو.' : it ? 'Prezzi in euro.' : 'Prices in euro.');
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.className = 'fx-switch';
-    btn.textContent = on ? (it ? 'Mostra in euro' : 'Show in euro') : (it ? `Mostra in ${fx.cur}` : `Show in ${fx.cur}`);
+    btn.textContent = on ? (ar ? 'اعرضها باليورو' : it ? 'Mostra in euro' : 'Show in euro') : (ar ? `اعرضها بـ ${fx.cur}` : it ? `Mostra in ${fx.cur}` : `Show in ${fx.cur}`);
     btn.addEventListener('click', () => {
       try { on ? sessionStorage.setItem('omnya-fx-off', '1') : sessionStorage.removeItem('omnya-fx-off'); } catch {}
       applyFx(document);

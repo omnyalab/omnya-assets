@@ -11,6 +11,6 @@ const table = alts as unknown as Record<string, { cover: Pair; gallery: Pair[] }
 export function alt(p: Project, lang: Lang, index?: number) {
   const entry = table[p.id] as { cover: Pair; gallery: Pair[] } | undefined;
   const pair = index === undefined ? entry?.cover : entry?.gallery[index];
-  return pair ? `${p.title}, ${pair[lang]}` : p.title;
+  return pair ? `${p.title}, ${pair[lang === 'ar' ? 'en' : lang]}` : p.title;
 }
 

@@ -44,7 +44,7 @@ const books = L.books.map((b) => ({
   id: b.id,
   name: `${b.a} ${b.b}`,
   price: b.price,
-  cover: { src: `/studio/book_${b.id}_${lang}.webp`, mobile: `/studio/book_${b.id}_${lang}_mobile.webp`, w: 900, h: 1200 },
+  cover: { src: `/studio/book_${b.id}_${lang === 'ar' ? 'en' : lang}.webp`, mobile: `/studio/book_${b.id}_${lang === 'ar' ? 'en' : lang}_mobile.webp`, w: 900, h: 1200 },
 }));
 const webMail = `mailto:${contact.email}?subject=${encodeURIComponent(S.webSubject)}`;
 ---

@@ -8,7 +8,7 @@ import Arrow from '../components/Arrow.astro';
 import Num from '../components/Num.astro';
 import SampleCta from '../components/SampleCta.astro';
 import { projects, slug, pad, isFilm, deliverables, href, type Project, type Still, type Clip as ClipT } from '../lib/data';
-import { t, langFromPath, localize } from '../i18n';
+import { t, langFromPath, localize, arOf } from '../i18n';
 import { alt } from '../lib/alts';
 import { srcset, sizes as dims } from '../lib/media';
 
@@ -20,7 +20,7 @@ const lang = langFromPath(Astro.url.pathname);
 const T = t(lang);
 const P = T.project;
 const cat = T.categories[p.category];
-const desc = lang === 'it' ? (p.descriptionIt ?? p.description) : p.description;
+const desc = lang === 'it' ? (p.descriptionIt ?? p.description) : lang === 'ar' ? arOf(p.description) : p.description;
 const altOf = (s: Still) => alt(p, lang, p.gallery.indexOf(s));
 const idx = projects.indexOf(p);
 const next = projects[(idx + 1) % projects.length];
