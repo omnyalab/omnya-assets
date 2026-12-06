@@ -295,7 +295,7 @@ export async function noteBuild(email, link, note) {
 export async function sendInsideLink(email) {
   let m = null; try { m = JSON.parse((await kv('HGET', K.members, email)) || 'null'); } catch {}
   if (!m || m.status === 'canceled') return false;
-  const text = `Here's your link to THE 3D FUTURE, ${m.name}. It's yours, keep it:\n${insideUrl(email)}\n\nNico`;
+  const text = `Here's your link to THE 3D FUTURE, ${m.name}. It's yours, keep it:\n${insideUrl(email)}\n\nOmnya Lab · Client Care`; // 6/12 N2: service mails signed by the team, not Nico
   await sendMail({ to: `${m.name} <${email}>`, replyTo: host.email, subject: 'your link to THE 3D FUTURE', text });
   return true;
 }
@@ -648,7 +648,7 @@ export async function sendLoginCode(email) {
   const code = String(randomInt(0, 1000000)).padStart(6, '0');
   await kv('SET', codeKey(email), codeHash(email, code), 'EX', CODE_TTL);
   await kv('DEL', `${codeKey(email)}:n`);
-  const text = `Hey ${name}, your code for THE 3D FUTURE is ${code}\n\nType it on the page and you're in, it works for the next 10 minutes, and after that this phone or computer remembers you, so next time you go straight in.\n\nIf you didn't ask for it, just ignore this email.\n\nNico`;
+  const text = `Hey ${name}, your code for THE 3D FUTURE is ${code}\n\nType it on the page and you're in, it works for the next 10 minutes, and after that this phone or computer remembers you, so next time you go straight in.\n\nIf you didn't ask for it, just ignore this email.\n\nOmnya Lab · Client Care`;
   await sendMail({ to: `${name} <${to}>`, replyTo: host.email, subject: `${code} is your code for THE 3D FUTURE`, text });
   return true;
 }
@@ -699,13 +699,13 @@ export async function welcomeReserved({ dry = false } = {}) {
 // one email with the link to pay; the next successful charge (clubCharged, or this check) opens the page again.
 const UNPAID = ['past_due', 'unpaid', 'incomplete', 'incomplete_expired'];
 export function pendingText({ name, link }) {
-  return `Hey ${name}, your payment for THE 3D FUTURE hasn't gone through yet, so your club page is paused for now, and everything is still there waiting for you: your course, the Vault and your place in the Feed.\n\nSometimes the bank just wants you to confirm it: open this link, confirm the payment or pay with any card you like, and your page opens again straight away:\n${link}\n\nIf you think it's a mistake, just reply to this email and I'll look at it myself.\n\nNico`;
+  return `Hey ${name}, your payment for THE 3D FUTURE hasn't gone through yet, so your club page is paused for now, and everything is still there waiting for you: your course, the Vault and your place in the Feed.\n\nSometimes the bank just wants you to confirm it: open this link, confirm the payment or pay with any card you like, and your page opens again straight away:\n${link}\n\nIf you think it's a mistake, just reply to this email and we'll look at it straight away.\n\nOmnya Lab · Accounts`;
 }
 export function unpaidText({ name, link, invoice }) {
   const how = invoice
     ? `It takes a minute to fix: open this link, pay with any card you like, and your page opens again straight away:\n${link}`
     : `It takes a minute to fix: open this link, log in with this email, put in a card that works, and your page opens again as soon as the payment goes through:\n${link}`;
-  return `Hey ${name}, your payment for THE 3D FUTURE didn't go through, so your club page is paused for now, and everything is still there waiting for you: your course, the Vault and your place in the Feed.\n\n${how}\n\nIf you think it's a mistake, just reply to this email and I'll look at it myself.\n\nNico`;
+  return `Hey ${name}, your payment for THE 3D FUTURE didn't go through, so your club page is paused for now, and everything is still there waiting for you: your course, the Vault and your place in the Feed.\n\n${how}\n\nIf you think it's a mistake, just reply to this email and we'll look at it straight away.\n\nOmnya Lab · Accounts`;
 }
 /** Checks every reservation/member against Stripe. dry: only counts. Returns first names only. */
 export async function checkPayments(stripe, { dry = false } = {}) {
@@ -773,7 +773,7 @@ export async function isPaused(email) {
 
 /** 28/11 (Nico: «appena il pagamento va, gli rigiri un'altra mail che può rientrare»): once per pause, when it opens again */
 export function backInText({ name, link }) {
-  return `Hey ${name}, your payment went through, so your club page is open again, with everything right where you left it: your course, the Vault and the Feed.\n\nHere's your link, the same as before:\n${link}\n\nPick up where you stopped, and when your tower is live send it to me from the club page, because I look at every first build myself.\n\nNico`;
+  return `Hey ${name}, your payment went through, so your club page is open again, with everything right where you left it: your course, the Vault and the Feed.\n\nHere's your link, the same as before:\n${link}\n\nPick up where you stopped, and when your tower is live send it from the club page: Nico looks at every first build himself.\n\nOmnya Lab · Client Care`;
 }
 export async function sendBackIn(email, m) {
   if (!(await first('backin', `${email}:${m.unpaid || ''}`))) return false;

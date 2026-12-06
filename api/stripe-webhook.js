@@ -224,7 +224,7 @@ export async function POST(request) {
         ...zips.flatMap((z, i) => [...(pdfs.length || i ? [''] : []), `${z.name} (zip): https://www.omnyalab.com${z.href}`, ...(z.note ? [`${z.name} ${z.note}`] : [])]),
         '',
         ...(upgrade ? [`${UPGRADE_LINE.join('')}you can upgrade here: ${UPGRADE_URL}`, ''] : []),
-        'Nico · Omnya Lab',
+        'Omnya Lab · Client Care',
         '',
         CLUB_PS[0] + CLUB_URL,
       ].join('\n'),

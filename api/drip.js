@@ -208,7 +208,7 @@ async function sendLaunch(m, people, seatsLeft, listCount) {
   let sent = 0, skipped = 0;
   const t0 = Date.now();
   const post = async (chunk) => {
-    const mails = chunk.map((p) => { const r = renderLaunch(m.id, p, { seatsLeft, listCount }); return { from: 'Nico <info@omnyalab.com>', to: [p.email], reply_to: host.email, subject: r.subject, html: r.html, text: r.text, headers: r.headers }; });
+    const mails = chunk.map((p) => { const r = renderLaunch(m.id, p, { seatsLeft, listCount }); return { from: 'Omnya Lab <info@omnyalab.com>', to: [p.email], reply_to: host.email, subject: r.subject, html: r.html, text: r.text, headers: r.headers }; });
     await pipe([['SADD', sentKey, ...chunk.map((p) => p.email)], ['EXPIRE', sentKey, 40 * 86400]]); // before the request: never twice
     const res = await fetch('https://api.resend.com/emails/batch', {
       method: 'POST',
@@ -321,7 +321,7 @@ async function sendStep(email, person, step, now) {
   const live = (await redis('GET', `${K}future`)) === '1'; // the club page is online: the P.S. opens its door
   const m = renderNote(step, { email, name: person.n, free: person.f, at: person.at }, { live });
   try {
-    await sendResend({ to: `${person.n || ''} <${email}>`.trim(), from: 'Nico <info@omnyalab.com>', replyTo: host.email, ...m });
+    await sendResend({ to: `${person.n || ''} <${email}>`.trim(), from: 'Omnya Lab <info@omnyalab.com>', replyTo: host.email, ...m });
   } catch (e) {
     const msg = String(e?.message || e);
     console.error('[drip] send', step, msg);
@@ -480,7 +480,7 @@ export async function GET(request) {
     const step = Math.min(STEPS, Math.max(1, Number(q.get('step')) || 1));
     const to = String(q.get('test')).trim().toLowerCase();
     const m = renderNote(step, { email: to, name: q.get('name') || 'Nico', free: q.get('free') || 'free-stadium' }, { ...(q.get('club') ? { club: q.get('club') } : {}), live: q.get('live') === '1' || (await redis('GET', `${K}future`)) === '1' });
-    await sendResend({ to, from: 'Nico <info@omnyalab.com>', replyTo: host.email, ...m });
+    await sendResend({ to, from: 'Omnya Lab <info@omnyalab.com>', replyTo: host.email, ...m });
     return json({ ok: true, sent: m.subject, to });
   }
   if (q.get('on') === '1' || q.get('on') === '0') await redis('SET', `${K}on`, q.get('on'));
@@ -498,7 +498,7 @@ export async function GET(request) {
     const to = String(q.get('to') || host.email).trim().toLowerCase();
     const listCount = Number(q.get('list')) || (await launchList({ list: 'club' }).catch(() => [])).length || null;
     const r = renderLaunch(m.id, { email: q.get('as') || to, name: q.get('name') || 'Nico' }, { seatsLeft: Number(q.get('seats')) || 100, listCount });
-    await sendResend({ to, from: 'Nico <info@omnyalab.com>', replyTo: host.email, subject: r.subject, html: r.html, text: r.text, headers: r.headers });
+    await sendResend({ to, from: 'Omnya Lab <info@omnyalab.com>', replyTo: host.email, subject: r.subject, html: r.html, text: r.text, headers: r.headers });
     return json({ ok: true, sent: r.subject, variant: r.variant, to, seatsImg: r.seatsImg });
   }
   if (q.get('launch') === '1') { // who would get each mail today, and what went (28/11: &lid=<id> one mail only, &nopeople=1 skips the list, the full view timed out)

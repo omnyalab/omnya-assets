@@ -84,7 +84,7 @@ export async function POST(request) {
       console.log('[resend] no paid guide for this email');
       return SENT();
     }
-    await sendMail({ to: email, replyTo: host.email, subject: subjectFor(files), html: filesEmail(name || 'there', files), text: [`Hi ${name || 'there'},`, '', 'Here are your files again, with new links:', '', ...files.map((f) => `${f.name}: https://www.omnyalab.com${f.href}`), '', 'Nico · Omnya Lab'].join('\n') });
+    await sendMail({ to: email, replyTo: host.email, subject: subjectFor(files), html: filesEmail(name || 'there', files), text: [`Hi ${name || 'there'},`, '', 'Here are your files again, with new links:', '', ...files.map((f) => `${f.name}: https://www.omnyalab.com${f.href}`), '', 'Omnya Lab · Client Care'].join('\n') });
     console.log('[resend] sent', files.length, 'files');
   } catch (e) {
     console.error('[resend]', e.message);

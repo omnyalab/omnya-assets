@@ -81,7 +81,7 @@ const NOTES = [
       `you grabbed ${guide} ${ago}, so here's a small thing that makes a big difference. Our stadium video looks like one camera flying through the whole stadium, but it's six short clips put together, and the reason you can't see where one ends and the next one starts is simple: every new clip starts from the very last picture of the clip before it, not from the photo we had planned.`,
       `The video tool (we use Kling) rarely stops exactly on the photo you asked for, it usually ends a tiny bit off, so if you start the next clip from your planned photo you see a little jump. Save the last frame of the clip as a picture instead, start the next clip from that, and the jump is gone.`,
       `That stadium video passed a million views in less than 24 hours.`,
-      `Quick question, and just reply with one word: what would you like to build first, a house, a tower, a stadium or something else? I read every reply.`,
+      `Quick question, and just reply with one word: what would you like to build first, a house, a tower, a stadium or something else? We read every reply.`,
     ],
     ps: ({ link, club }) => `If you'd rather build our stadium yourself, step by step, the one where people pick their seat, it's the first video course inside THE 3D FUTURE, our new club, ${door(club, link)}`,
   },
@@ -89,19 +89,19 @@ const NOTES = [
     subject: 'Why we threw away our first two clips',
     link: 'v',
     body: ({ link }) => [
-      `on one of our towers, the Burj, we threw away the first two clips we made, and what we learned there is the most useful thing I can tell you about turning a 3D into a video.`,
+      `on one of our towers, the Burj, we threw away the first two clips we made, and what we learned there is the most useful thing we can tell you about turning a 3D into a video.`,
       `We give Kling a rough 3D video of the camera move we want, and Kling copies it, so when our camera in the 3D was turning on a curve the clip came out turning too, and when the fog in the 3D was just a flat grey layer that didn't move, Kling didn't understand it was fog and made up something else.`,
       `So now we keep it simple: in the 3D the camera only moves in a straight line, slowly forward, and the fog is thick and drifts a little in every frame, so Kling knows exactly what it's looking at.`,
       `If you want to see where this goes, you can click through our three towers yourself here, where every view is a Kling clip that starts where the last one ended: ${link('click through the three towers')}`,
     ],
-    ps: ({ link, club }) => `Inside THE 3D FUTURE, our new club, you get the files, the prompts and the Claude skills behind builds like these, plus my comments on your own builds every Monday, ${door(club, link)}`,
+    ps: ({ link, club }) => `Inside THE 3D FUTURE, our new club, you get the files, the prompts and the Claude skills behind builds like these, plus Nico's comments on your own builds every Monday, ${door(club, link)}`,
   },
   {
     subject: 'Never pay for the same clip twice',
     body: () => [
       `here's one that has saved us a lot of credits: if your video goes from night to day and later from day back to night, you only need to make the first clip, because the second one is the same clip played backwards. You don't generate it again, you just flip it (any video editor can play a clip in reverse, we do it with one line of ffmpeg).`,
-      `The same trick works when the camera flies in close, and it's my favourite: I ask Kling for the opposite, a clip that starts close and flies out, and then I flip it. When I tested it, that one clip took me from the first photo straight to the third, so I didn't even need the one in the middle.`,
-      `So before you make anything, look at your list of clips and check which ones are just another one played backwards. If you try it, reply "done" and tell me how it went.`,
+      `The same trick works when the camera flies in close, and it's our favourite: we ask Kling for the opposite, a clip that starts close and flies out, and then we flip it. When we tested it, that one clip took us from the first photo straight to the third, so we didn't even need the one in the middle.`,
+      `So before you make anything, look at your list of clips and check which ones are just another one played backwards. If you try it, reply "done" and tell us how it went.`,
     ],
     ps: ({ link, club }) => `If you want to learn all of this properly instead of one trick at a time, that's what THE 3D FUTURE, our new club, is for, ${door(club, link)}`,
   },
@@ -109,8 +109,8 @@ const NOTES = [
     subject: "Where we're taking all this",
     link: 'f',
     body: ({ link, club }) => [
-      `one last tip before I tell you where we're taking all this: when you turn a 3D into a realistic photo, give the image tool your 3D and nothing else. The moment you add a nice photo "for the look", it starts redesigning the room or the building its own way and the view you worked on is gone, while with the 3D alone, and a prompt that describes only what you can see in that exact view, the photo comes out matching your 3D.`,
-      `Everything I sent you in these emails, and a lot more, is inside THE 3D FUTURE, our new club: first of all a video course that walks you step by step through one of our builds, so you can make it exactly the way we do, and a new course every Friday with the build of the week, then the files, the prompts and the Claude skills behind the builds from our reels, and my comments on your own builds every Monday.`,
+      `one last tip before we tell you where we're taking all this: when you turn a 3D into a realistic photo, give the image tool your 3D and nothing else. The moment you add a nice photo "for the look", it starts redesigning the room or the building its own way and the view you worked on is gone, while with the 3D alone, and a prompt that describes only what you can see in that exact view, the photo comes out matching your 3D.`,
+      `Everything we sent you in these emails, and a lot more, is inside THE 3D FUTURE, our new club: first of all a video course that walks you step by step through one of our builds, so you can make it exactly the way we do, and a new course every Friday with the build of the week, then the files, the prompts and the Claude skills behind the builds from our reels, and Nico's comments on your own builds every Monday.`,
       club === 'open'
         ? `The doors are open now, and you can join here: ${link('join THE 3D FUTURE')}`
         : `The doors open on Saturday 28 November, and you can reserve your seat here, with nothing to pay today: ${link('reserve your seat')}`,
@@ -136,11 +136,11 @@ export function renderNote(step, p, { club = clubState(), live = false } = {}) {
   const why = `You're getting this because you asked for ${guide} on omnyalab.com. Omnya Lab, Venice, Italy.`;
   return {
     subject: n.subject,
-    text: [`Hi ${firstName(p.name)},`, '', ...text.flatMap((t) => [t, '']), 'Nico', ...(ps ? ['', `P.S. ${ps[1]}`] : []), '', '--', why, `Unsubscribe: ${off}`].join('\n'),
+    text: [`Hi ${firstName(p.name)},`, '', ...text.flatMap((t) => [t, '']), 'The Omnya Lab team', ...(ps ? ['', `P.S. ${ps[1]}`] : []), '', '--', why, `Unsubscribe: ${off}`].join('\n'),
     html: `<!doctype html><html><body><div style="font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.5;color:#222">
 <p>Hi ${esc(firstName(p.name))},</p>
 ${html.map((t) => `<p>${t}</p>`).join('\n')}
-<p>Nico</p>
+<p>The Omnya Lab team</p>
 ${ps ? `<p>P.S. ${ps[0]}</p>\n` : ''}<p style="margin-top:28px;font-size:12px;color:#888">${esc(why)} <a href="${off}" style="color:#888">Unsubscribe</a></p>
 <img src="${SITE}/api/drip?o=${token(p.email, step)}" width="1" height="1" alt="" style="display:block;border:0">
 </div></body></html>`,

@@ -14,8 +14,8 @@ export const DEMO_HOUSE = 'https://www.omnyalab.com/demo/hold-to-build';
  * Signed Nico, never Nicola.
  */
 export const WELCOME = {
-  en: ['hey nico here from omnya lab', 'what project are you working on and what do you need, images, a film or the interactive 3d?', `meanwhile you can try our free demo here ${DEMO_TOWER}`],
-  it: ['ciao sono nico di omnya lab', 'che progetto hai e cosa ti serve, immagini, un video o il 3d interattivo?', `intanto qui puoi provare la demo gratis ${DEMO_TOWER}`],
+  en: ['hi, omnya lab here', 'what project are you working on and what do you need, images, a film or the interactive 3d?', `meanwhile you can try our free demo here ${DEMO_TOWER}`],
+  it: ['ciao, qui omnya lab', 'che progetto hai e cosa ti serve, immagini, un video o il 3d interattivo?', `intanto qui puoi provare la demo gratis ${DEMO_TOWER}`],
 };
 
 export const KNOWLEDGE = `## 1. What Omnya Lab is
@@ -25,6 +25,7 @@ export const KNOWLEDGE = `## 1. What Omnya Lab is
 - Clients: real estate developers, real estate agencies, architects, interior designers, luxury brands (hotels, resorts).
 - Work starts from what the client already has: floor plans, a 3D model (SketchUp, Revit, rough 3D), drawings or photos of an empty space.
 - Team size is not stated on the site.
+- Documents (supplier pack, 6/12): to anyone who asks for our documents or company registration documents, a vendor or supplier onboarding or registration, an NDA, "who are you", "where is your office", "is this real?", or a bank check, send this private link: https://www.omnyalab.com/supplier/25c0a8c38f55/ (the Supplier Information sheet with our company details and studios, the NDA they can sign, a sample contract). Never the VAT registration certificate or any personal document of Nico. The bank letter only if they ask for it, and our accounts team sends it by email.
 - Also on the site: Learn (guides and private lessons teaching the method). Websites for studios and agencies "on private request" only.
 
 ## 2. Services
@@ -51,7 +52,8 @@ export const KNOWLEDGE = `## 1. What Omnya Lab is
 - Staging: client sends a photo of an empty room, we send it back furnished, ready to list.
 - Retouch: change light, materials or furniture on a photo or render the client already has.
 
-### 2.5 Interactive 3D (the viral reels)
+### 2.5 Interactive 3D: Omnya Gallery (the viral reels)
+- Its name is Omnya Gallery (6/12): the first time say "Omnya Gallery, our interactive 3D sales website". The packages keep their names (Try one floor, Choose your floor, Full tower launch).
 - Choose your floor: a website where the buyer picks the floor and the apartment of a tower, then "flies" into the building through the glass and walks into the apartment (living room, bathroom), with the view from every floor and which apartments are free or sold. Built for off-plan sales.
 - Walk-through house: a house that builds itself as you scroll or hold, or turns as you drag, and you walk inside.
 - Full tower launch: Choose your floor together with a 60 s film, 15 images and the reels, all from the same work.

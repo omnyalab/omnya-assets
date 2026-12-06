@@ -218,15 +218,15 @@ export function fallback(id: ProductId, lang: Lang, name: string, word?: string)
   const msg =
     id === 'community'
       ? lang === 'it'
-        ? `Ciao Nico, mettimi in lista per la community The 3D Future${from}.`
-        : `Hi Nico, put me on the list for The 3D Future community${from}.`
+        ? `Club · Mettimi in lista per la community The 3D Future${from}.`
+        : `Club · Put me on the list for The 3D Future community${from}.`
       : id === 'session' || id === 'build'
         ? lang === 'it'
-          ? `Ciao Nico, vorrei prenotare la lezione ${name}${from}.`
-          : `Hi Nico, I’d like to book the ${name} lesson${from}.`
+          ? `Lezione · Vorrei prenotare la lezione ${name}${from}.`
+          : `Lesson · I’d like to book the ${name} lesson${from}.`
         : lang === 'it'
-          ? `Ciao Nico, voglio ${name}${from}.`
-          : `Hi Nico, I want ${name}${from}.`;
+          ? `Guida · Voglio ${name}${from}.`
+          : `Guide · I want ${name}${from}.`;
   return WA + encodeURIComponent(msg);
 }
 

@@ -1340,7 +1340,7 @@ const P = {
     return `<div class="mme">${av(first)}<span><b>${esc(first)}</b><small>${rl}</small></span></div>
       ${gift}
       <div class="mgrp"><span class="mgt">The club</span>${row('compose', ic('plus'), 'Post your build')}${row('guides', ic('doc'), 'All the full guides', open ? `${(d.guides || []).length} guides` : 'Opens Saturday, 9:00')}${row('skills', ic('code'), 'Your skills', open ? 'Tower Builder and House Builder' : 'Opens Saturday, 9:00')}</div>
-      <div class="mgrp"><span class="mgt">For you</span>${row('remind', ic('cal'), "Friday's new course", 'Remind me')}${row('link', ic('copy'), 'Your link to the club')}${row('phone', ic('phone'), 'Add the club to your phone')}${row('write', ic('mail'), 'Write to Nico')}</div>
+      <div class="mgrp"><span class="mgt">For you</span>${row('remind', ic('cal'), "Friday's new course", 'Remind me')}${row('link', ic('copy'), 'Your link to the club')}${row('phone', ic('phone'), 'Add the club to your phone')}${row('write', ic('mail'), 'Write to us')}</div>
       <div class="mgrp"><span class="mgt">Membership</span>${d.portal ? row('', ic('door'), 'Cancel your membership', 'On Stripe: your email, then a code', '', d.portal) : ''}${row('', ic('undo'), 'Withdraw within 14 days', '', 'quiet', '/withdraw')}${row('', ic('doc'), 'Club terms', '', 'quiet', '/the-3d-future/terms')}${row('', ic('doc'), 'Privacy', '', 'quiet', '/privacy-policy')}</div>`
   }
   function openMenu() {
@@ -1383,10 +1383,10 @@ const P = {
     openSheet(`<p class="s-eyebrow">On your phone</p><h3 class="s-title" id="t3m-sh">The club as an app</h3><p class="s-text">One tap from your home screen, with your own link inside.</p>${ios ? a + b : b + a}`)
   }
   function writeSheet() {
-    openSheet(`<p class="s-eyebrow">Write to Nico</p><h3 class="s-title" id="t3m-sh">What do you want to ask me?</h3><label class="sr" for="t3m-w">Your message</label><textarea id="t3m-w" rows="5" maxlength="2000" data-wtext placeholder="Write here, I answer you by email"></textarea>
-      <button class="bigb blue" type="button" data-wsend>${ic('send')}Send it to Nico</button><p class="ferr" role="status" data-ferr></p>`)
+    openSheet(`<p class="s-eyebrow">Write to us</p><h3 class="s-title" id="t3m-sh">What do you want to ask us?</h3><label class="sr" for="t3m-w">Your message</label><textarea id="t3m-w" rows="5" maxlength="2000" data-wtext placeholder="Write here, we answer you by email"></textarea>
+      <button class="bigb blue" type="button" data-wsend>${ic('send')}Send it</button><p class="ferr" role="status" data-ferr></p>`)
     $('[data-wsend]').addEventListener('click', e => { const b = e.currentTarget, t = $('[data-wtext]').value.trim(), x = $('[data-ferr]'); if (t.length < 2) { x.className = 'ferr'; x.textContent = 'Write your message first'; return }
-      b.disabled = true; post('/api/club/msg', { m, text: t }).then(r => { x.className = r.ok ? 'ferr ok' : 'ferr'; x.textContent = r.ok ? 'Sent. I answer you by email.' : (r.d.error || 'Something went wrong, try again'); if (!r.ok) b.disabled = false }) })
+      b.disabled = true; post('/api/club/msg', { m, text: t }).then(r => { x.className = r.ok ? 'ferr ok' : 'ferr'; x.textContent = r.ok ? 'Sent. We answer you by email.' : (r.d.error || 'Something went wrong, try again'); if (!r.ok) b.disabled = false }) })
   }
 
   /* the course card of Home: the step you are on, the steps you watched (27/11) */

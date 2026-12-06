@@ -40,7 +40,7 @@ const json = (o, status = 200) => new Response(JSON.stringify(o), { status, head
 // Unsubscribe stays in the List-Unsubscribe header, which Gmail shows next to the sender.
 const firstName = (n) => String(n || '').trim().split(/\s+/)[0] || 'there';
 function mailText(name, f) {
-  return `Hi ${firstName(name)},\n\nhere's ${f.name} you asked for, the method in five steps, so open it next to your screen and follow it step by step:\n\n${SITE}${f.file}\n\nNico`;
+  return `Hi ${firstName(name)},\n\nhere's ${f.name} you asked for, the method in five steps, so open it next to your screen and follow it step by step:\n\n${SITE}${f.file}\n\nThe Omnya Lab team`;
 }
 function mailHtml(name, f) {
   const url = `${SITE}${f.file}`;
@@ -48,7 +48,7 @@ function mailHtml(name, f) {
 <p>Hi ${esc(firstName(name))},</p>
 <p>here's ${esc(f.name)} you asked for, the method in five steps, so open it next to your screen and follow it step by step:</p>
 <p><a href="${url}">${url}</a></p>
-<p>Nico</p>
+<p>The Omnya Lab team</p>
 </div></body></html>`;
 }
 
@@ -110,7 +110,7 @@ export async function POST(request) {
       to: `${name} <${email}>`,
       replyTo: host.email,
       subject: `Your ${f.name.replace(/^The /, '')}`, // "Your Tower Blueprint", not "Your The Tower Blueprint"
-      fromName: 'Nico', html: mailHtml(name, f),
+      fromName: 'Omnya Lab', html: mailHtml(name, f),
       headers: { 'List-Unsubscribe': `<${unsubUrl(email)}>`, 'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click' },
       text: mailText(name, f),
     });
@@ -138,7 +138,7 @@ async function drainOwed(max) {
     try {
       await sendMail({
         to: `${o.name} <${email}>`, replyTo: host.email, subject: `Your ${f.name.replace(/^The /, '')}`,
-        fromName: 'Nico', html: mailHtml(o.name, f),
+        fromName: 'Omnya Lab', html: mailHtml(o.name, f),
         headers: { 'List-Unsubscribe': `<${unsubUrl(email)}>`, 'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click' },
         text: mailText(o.name, f),
       });

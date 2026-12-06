@@ -19,7 +19,7 @@ import { linkOk, diskName } from './_lib/learn-files.js';
 
 // two places to look: the project root (Vercel runs functions from it) and next to this file's folder
 const ROOTS = [join(process.cwd(), 'private', 'learn'), fileURLToPath(new URL('../private/learn', import.meta.url))];
-const WA = 'https://wa.me/393792220465?text=' + encodeURIComponent('Hi Nico, my download link is not working. I paid with this email: ');
+const WA = 'https://wa.me/393792220465?text=' + encodeURIComponent('Support · My download link isn’t working. I paid with this email: ');
 
 const closed = (status = 403) =>
   new Response(

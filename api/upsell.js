@@ -68,7 +68,7 @@ export async function POST(request) {
         if (email) {
           const mailFiles = filesForProduct([o.name], { ttl: MAIL_TTL });
           await sendMail({ to: `${name} <${email}>`, bcc: host.email, replyTo: host.email, subject: subjectFor(mailFiles), html: filesEmail(name, mailFiles),
-            text: [`Hi ${name},`, '', 'Thanks for your order. Here are your files:', '', ...mailFiles.map((f) => `${f.name}${f.kind === 'zip' ? ' (zip)' : ''}: ${SITE}${f.href}`), '', 'Nico · Omnya Lab'].join('\n') }).catch((e) => console.error('[upsell] mail', e.message));
+            text: [`Hi ${name},`, '', 'Thanks for your order. Here are your files:', '', ...mailFiles.map((f) => `${f.name}${f.kind === 'zip' ? ' (zip)' : ''}: ${SITE}${f.href}`), '', 'Omnya Lab · Client Care'].join('\n') }).catch((e) => console.error('[upsell] mail', e.message));
         }
         return json({ ok: true, files: files.map((f) => ({ name: f.name, href: f.href, ...(f.kind ? { kind: f.kind } : {}) })), email });
       }
