@@ -1,7 +1,9 @@
 ---
-// F2 (1/11): the offer as the title, the address under it, four columns of links, no downloads.
-import { contact, sampleLinks } from '../lib/contact';
-import SampleCta from './SampleCta.astro';
+// F5 (6/12, Nico): one big door for projects (info@, the free demo, WhatsApp; no call: nobody booked it) and support as one small line above the legal
+// notes, because who reaches the bottom of the site almost always has a project. "Get your files again" opens the resend
+// form (api/resend.js: the files go back only to the inbox that paid). The big logo closes the page.
+import { contact, sampleLinks, demoHref } from '../lib/contact';
+import Arrow from './Arrow.astro';
 import { t, langFromPath, localize } from '../i18n';
 const lang = langFromPath(Astro.url.pathname);
 const T = t(lang);
@@ -17,7 +19,6 @@ const pages = [
   ['/studio', T.nav.studio],
   ['/pricing', T.nav.pricing],
   ['/learn', T.nav.learn],
-  ['/the-3d-future', T.nav.club],
   ['/contact', T.nav.contact],
 ] as const;
 ---
@@ -25,47 +26,86 @@ const pages = [
 <footer class="ftr" data-header="light">
   <div class="ftr__in" data-ftr>
     <p class="ftr__kicker"><span>{F.kickerA}</span> <span>{F.kickerB}</span></p>
-    <a class="ftr__mail" href={`mailto:${contact.email}`}><span class="u">{contact.email}</span></a>
 
-    <div class="ftr__grid">
-      <div>
-        <h2>{F.pages}</h2>
-        <ul>{pages.map(([h, n]) => <li>{h === '/the-3d-future' ? <a class="u" href={h} data-astro-reload>{n}</a> : <a class="u" href={localize(h, lang)}>{n}</a>}</li>)}</ul>
+    <div class="ftr__top">
+      <section class="ftr__proj">
+        <h2 class="ftr__label">{F.projectQ}</h2>
+        <a class="ftr__mail" href={`mailto:${contact.email}`}><span class="u">{contact.email}</span></a>
+        <p class="ftr__lead">{F.projectP}</p>
+        <div class="ftr__acts">
+          <a class="btn btn--fill" href={demoHref(lang)} data-astro-reload>{T.cta} <Arrow /></a>
+          <a class="btn btn--light" href={wa} target="_blank" rel="noopener">WhatsApp</a>
+        </div>
+      </section>
+      <div class="ftr__cols">
+        <div>
+          <h2>{F.pages}</h2>
+          <ul>{pages.map(([h, n]) => <li><a class="u" href={localize(h, lang)}>{n}</a></li>)}</ul>
+        </div>
+        <div>
+          <h2>{F.follow}</h2>
+          <ul>
+            <li><a class="u" href={contact.instagram} target="_blank" rel="noopener">Instagram</a></li>
+            <li><a class="u" href={contact.linkedin} target="_blank" rel="noopener">LinkedIn</a></li>
+          </ul>
+        </div>
+        <div>
+          <h2>{F.studio}</h2>
+          <ul>
+            <li>{F.place}</li>
+            <li><span class="ftr__clock" data-ftr-clock></span> {F.inVenice}</li>
+          </ul>
+        </div>
       </div>
-      <div>
-        <h2>{F.learn}</h2>
-        <ul>
-          <li><a class="u" href={`${localize('/learn', lang)}#books`}>{F.playbooks}</a></li>
-          <li><a class="u" href={`${localize('/learn', lang)}#lessons`}>{F.lessons}</a></li>
-          <li><a class="u" href={`${localize('/learn', lang)}#comm-title`}>{F.community}</a></li>
-        </ul>
-      </div>
-      <div>
-        <h2>{F.contact}</h2>
-        <ul>
-          <li><a class="u" href={`mailto:${contact.email}`}>{contact.email}</a></li>
-          <li><a class="u" href={`mailto:${contact.support}`} title={F.support}>{F.support}: {contact.support}</a></li>
-          <li><a class="u" href={wa} target="_blank" rel="noopener">WhatsApp</a></li>
-          <li><a class="u" href={`${localize('/contact', lang)}#book`}>{F.book}</a></li>
-        </ul>
-      </div>
-      <div>
-        <h2>{F.studio}</h2>
-        <ul>
-          <li>{T.places}</li>
-          <li><a class="u" href={contact.instagram} target="_blank" rel="noopener">Instagram</a></li>
-          <li><a class="u" href={contact.linkedin} target="_blank" rel="noopener">LinkedIn</a></li>
-        </ul>
-      </div>
-      <div class="ftr__cta">
-        <SampleCta light />
-      </div>
+    </div>
+
+    <img class="ftr__word" src="/brand/OmnyaLab_Logo_White.svg" alt="Omnya Lab" width="831" height="175" loading="lazy" decoding="async" />
+
+    <div class="ftr__sup">
+      <p>
+        {F.supA}{' '}<a class="u" href={`mailto:${contact.support}`}>{contact.support}</a>{' '}{F.supOr}{' '}<button class="u" type="button" aria-expanded="false" aria-controls="ftr-rs" data-ftr-rs>{F.supFiles}</button>
+      </p>
+      <form id="ftr-rs" class="ftr__rs" method="post" action="/api/resend" hidden>
+        <input type="email" name="email" required autocomplete="email" placeholder={F.rsPlaceholder} aria-label={F.rsPlaceholder} />
+        <button type="submit">{F.rsSend}</button>
+      </form>
     </div>
 
     <div class="ftr__bottom">
-      <span>© {year} Omnya Lab®</span>
-      <span>{contact.legal} · {T.footer.vat} {contact.vat}</span>
-      <span class="ftr__legal"><a class="u" href={localize('/privacy-policy', lang)}>{T.footer.privacy}</a> · <a class="u" href={localize('/terms', lang)}>{T.footer.terms}</a></span>
+      <span>© {year} Omnya Lab® · {F.vat} IT{contact.vat}</span>
+      <span class="ftr__legal">
+        <a class="u" href="/the-3d-future" data-astro-reload>{T.nav.club}</a>
+        <a class="u" href="/withdraw">{F.withdraw}</a>
+        <a class="u" href={localize('/privacy-policy', lang)}>{F.privacy}</a>
+        <a class="u" href={localize('/terms', lang)}>{F.terms}</a>
+      </span>
     </div>
   </div>
 </footer>
+
+<script>
+  // the time in Venice, and "get your files again" opening the resend form
+  const venice = () => {
+    try {
+      return new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Rome', hour: '2-digit', minute: '2-digit' }).format(new Date());
+    } catch {
+      return '';
+    }
+  };
+  let timer = 0;
+  document.addEventListener('astro:page-load', () => {
+    const tick = () => document.querySelectorAll<HTMLElement>('[data-ftr-clock]').forEach((el) => (el.textContent = venice()));
+    tick();
+    window.clearInterval(timer);
+    timer = window.setInterval(tick, 20000);
+    const btn = document.querySelector<HTMLButtonElement>('[data-ftr-rs]');
+    const form = document.getElementById('ftr-rs') as HTMLFormElement | null;
+    if (!btn || !form) return;
+    btn.addEventListener('click', () => {
+      const open = form.hidden;
+      form.hidden = !open;
+      btn.setAttribute('aria-expanded', String(open));
+      if (open) form.querySelector('input')?.focus();
+    });
+  });
+</script>

@@ -418,37 +418,40 @@ html.menu-open .hdr .logo__img--light { opacity: 0; }
   overflow: hidden;
 }
 .ftr__in { padding: clamp(96px, 14vw, 180px) var(--g) calc(28px + env(safe-area-inset-bottom)); }
-.ftr__kicker { color: var(--dark-mute); margin-bottom: clamp(20px, 3vw, 40px); }
+/* F5 (6/12, Nico): one big door for projects, support in one small line above the legal notes, the big logo */
+.ftr__kicker { color: var(--dark-mute); font-size: clamp(1.25rem, 2.1vw, 1.5rem); letter-spacing: -0.01em; margin-bottom: clamp(28px, 4vw, 56px); }
 .ftr__kicker span:first-child { color: #fff; }
-.ftr__mail {
-  display: block;
-  /* always one line inside the margins from 320px up: the address is 7.9x
-     as wide as its font size, so size = available width / 8.15 */
-  font-size: clamp(1.15rem, calc((100vw - 2 * var(--g)) / 8.15), 12.4rem); line-height: 0.95; letter-spacing: -0.05em;
-  white-space: nowrap;
-  padding-bottom: 0.08em;
-}
+.ftr__top { display: grid; grid-template-columns: minmax(0, 1fr); gap: 44px; padding-top: clamp(26px, 3.2vw, 44px); border-top: 1px solid var(--dark-line); }
+.ftr__proj { container-type: inline-size; min-width: 0; }
+.ftr__label, .ftr__cols h2 { font-size: var(--fs-small); font-weight: 400; color: var(--dark-mute); margin-bottom: 12px; }
+/* the address on one line at any width: it is about 9.4x as wide as its font size */
+.ftr__mail { display: inline-block; white-space: nowrap; font-size: min(4.6rem, 10.6cqi); line-height: 1; letter-spacing: -0.045em; font-weight: 500; padding-bottom: 0.06em; }
 .ftr__mail .u::after { height: 2px; bottom: 0.02em; }
-.ftr__grid {
-  display: grid; grid-template-columns: 1fr 1fr; gap: 36px 16px;
-  margin-top: clamp(56px, 8vw, 120px);
-  padding-top: 24px; border-top: 1px solid var(--dark-line);
-  font-size: var(--fs-small);
-}
-.ftr__grid h2 { font-size: var(--fs-small); color: var(--dark-mute); margin-bottom: 10px; }
-.ftr__grid li + li { margin-top: 4px; }
-.ftr__note { color: var(--dark-mute); }
-.ftr__cta { grid-column: 1 / -1; }
-.ftr .cta__note { color: var(--dark-mute); }
+.ftr__lead { margin-top: 16px; max-width: 46ch; color: #c9c5be; }
+.ftr__acts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 24px; }
+.ftr__cols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px 16px; align-content: start; font-size: var(--fs-small); }
+.ftr__cols li + li { margin-top: 4px; }
+.ftr__clock { font-variant-numeric: tabular-nums; }
+.ftr__word { display: block; width: 100%; height: auto; margin-top: clamp(56px, 8vw, 112px); }
+.ftr__sup { margin-top: 22px; padding-top: 18px; border-top: 1px solid var(--dark-line); font-size: var(--fs-small); color: var(--dark-mute); }
+.ftr__sup p a, .ftr__sup p button { color: #fff; }
+.ftr__sup p button { font: inherit; background: none; border: 0; padding: 0; min-height: 44px; cursor: pointer; }
+.ftr__rs { display: flex; flex-wrap: wrap; gap: 8px; max-width: 460px; margin-top: 8px; }
+.ftr__rs[hidden] { display: none; }
+.ftr__rs input { flex: 1 1 180px; min-width: 0; min-height: 48px; padding: 0 16px; border: 0; border-radius: 999px; background: #1d1c1b; color: #fff; font: inherit; font-size: 16px; box-shadow: inset 0 0 0 1px #34322f; }
+.ftr__rs input::placeholder { color: #7d7973; }
+.ftr__rs input:focus-visible { outline: none; box-shadow: inset 0 0 0 1px #fff; }
+.ftr__rs button { min-height: 48px; padding: 0 18px; border: 0; border-radius: 999px; background: #fff; color: var(--ink); font: inherit; font-size: 0.95rem; white-space: nowrap; cursor: pointer; }
 .ftr__bottom {
   display: flex; flex-wrap: wrap; gap: 8px 24px; justify-content: space-between;
-  margin-top: clamp(64px, 9vw, 140px);
+  margin-top: 10px;
   font-size: var(--fs-small); color: var(--dark-mute);
 }
 .ftr__bottom a { color: #fff; }
+.ftr__legal { display: flex; flex-wrap: wrap; column-gap: 18px; }
 @media (min-width: 900px) {
-  .ftr__grid { grid-template-columns: repeat(4, 1fr); }
-  .ftr__cta { grid-column: 1 / -1; justify-self: start; }
+  .ftr__top { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 56px; }
+  .ftr__cols { padding-top: 30px; }
 }
 
 /* ==========================================================================
@@ -2543,9 +2546,7 @@ html[lang='it'] .ptable__each[data-label]::after { content: ' a vista'; }
 .oto__only { background: var(--cta); color: #fff; }
 .oto__badge { background: rgba(17, 17, 17, 0.62); border-color: transparent; -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
 
-/* footer F2 (1/11): the offer is the title, the address smaller under it */
-.ftr__kicker { font-size: var(--fs-h1); line-height: 0.92; letter-spacing: -0.045em; color: rgba(255, 255, 255, 0.5); margin-bottom: 0; }
-.ftr__mail { font-size: clamp(1.5rem, 3vw, 2.6rem); margin-top: clamp(18px, 2.4vw, 28px); white-space: normal; }
+/* footer links: a tap target of 44px on phones */
 .ftr a.u { display: inline-flex; align-items: center; min-height: 44px; }
 @media (min-width: 900px) { .ftr a.u { min-height: 30px; } }
 
