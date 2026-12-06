@@ -28,7 +28,7 @@ const closed = (status = 403) =>
 <body><main><small>Omnya Lab</small><h1>This download link has expired.</h1>
 <p>Your PDFs are safe. Type the email you paid with and we send them again, with new links.</p>
 <form method="post" action="/api/resend"><input type="email" name="email" required autocomplete="email" placeholder="The email you paid with" aria-label="The email you paid with"><button class="b" type="submit">Send my files</button></form>
-<p class="o">Something wrong? <a href="${WA}">WhatsApp</a> · <a href="mailto:info@omnyalab.com?subject=My%20download%20link">info@omnyalab.com</a></p></main></body></html>`,
+<p class="o">Something wrong? <a href="${WA}">WhatsApp</a> · <a href="mailto:support@omnyalab.com?subject=My%20download%20link">support@omnyalab.com</a></p></main></body></html>`,
     { status, headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex, nofollow' } },
   );
 

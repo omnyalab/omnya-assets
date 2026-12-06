@@ -29,7 +29,7 @@ const SENT = () =>
   page(
     'Check your inbox.',
     `<p>If this email paid for a guide, your files are on their way right now, with new links that last a year.</p>
-<p>Look in Promotions or Spam too. Nothing after a few minutes? Write to <a href="mailto:info@omnyalab.com?subject=My%20download%20link">info@omnyalab.com</a> or on <a href="https://wa.me/393792220465">WhatsApp</a>.</p>`,
+<p>Look in Promotions or Spam too. Nothing after a few minutes? Write to <a href="mailto:support@omnyalab.com?subject=My%20download%20link">support@omnyalab.com</a> or on <a href="https://wa.me/393792220465">WhatsApp</a>.</p>`,
   );
 
 async function count(key) {
@@ -65,7 +65,7 @@ export async function POST(request) {
   } catch {}
   const email = fixEmail(String(raw || '').trim());
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email || '')) return page('That email looks wrong.', '<p>Go back and type the email you paid with.</p>', 400);
-  if (!stripe) return page('Something went wrong on our side.', '<p>Write to <a href="mailto:info@omnyalab.com">info@omnyalab.com</a> and we send your files by hand.</p>', 500);
+  if (!stripe) return page('Something went wrong on our side.', '<p>Write to <a href="mailto:support@omnyalab.com">support@omnyalab.com</a> and we send your files by hand.</p>', 500);
 
   const ip = (request.headers.get('x-forwarded-for') || '').split(',')[0].trim() || 'local';
   const day = new Date().toISOString().slice(0, 10);

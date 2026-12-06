@@ -3,12 +3,17 @@ import { t, type Lang } from '../i18n';
 // Every link here comes from docs/CONTACTS.md, unchanged.
 export const contact = {
   email: 'info@omnyalab.com',
+  /** 6/12 (Nico): orders, downloads, refunds and the club write here; projects stay on info@. */
+  support: 'support@omnyalab.com',
   phone: '+39 379 222 0465',
   phoneHref: 'tel:+393792220465',
   phoneNote: 'International: WhatsApp or email only',
   places: 'Venice · Dubai',
   instagram: 'https://www.instagram.com/omnyalab/',
   linkedin: 'https://www.linkedin.com/in/nicolaghizzo',
+  linkedinCompany: 'https://www.linkedin.com/company/omnya-lab/',
+  facebook: 'https://www.facebook.com/1366274633235689',
+  threads: 'https://www.threads.net/@omnyalab',
   /** The name shown next to the VAT number in the footer. 10/11 (Nico): the studio's name, not his own (the Meta review
    *  that wanted the sole trader's name is dropped). */
   legal: 'Omnya Lab',

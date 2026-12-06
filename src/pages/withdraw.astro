@@ -47,7 +47,7 @@ import Club from '../layouts/Club.astro';
       <dt>Received on</dt><dd data-wd-when></dd>
     </dl>
     <p data-wd-mail></p>
-    <p class="mute">We write to you by email about the refund. Questions: <a href="mailto:info@omnyalab.com">info@omnyalab.com</a>.</p>
+    <p class="mute">We write to you by email about the refund. Questions: <a href="mailto:support@omnyalab.com">support@omnyalab.com</a>.</p>
   </section>
 
   <p class="mute small">The 14 days and what they cover are in the <a href="/the-3d-future/terms">club terms</a> and in our <a href="/terms">terms of sale</a>.</p>
@@ -84,9 +84,9 @@ import Club from '../layouts/Club.astro';
       if (!r.ok || !d.ok) throw new Error(d.error || 'error')
       dn.querySelector('[data-wd-id]').textContent = d.id || ''
       dn.querySelector('[data-wd-when]').textContent = d.when || ''
-      dn.querySelector('[data-wd-mail]').textContent = d.mailed === false ? 'We could not send the receipt email: keep this page, and write to info@omnyalab.com with the number above.' : 'The receipt is in your inbox (' + v.email + '), keep it.'
+      dn.querySelector('[data-wd-mail]').textContent = d.mailed === false ? 'We could not send the receipt email: keep this page, and write to support@omnyalab.com with the number above.' : 'The receipt is in your inbox (' + v.email + '), keep it.'
       ck.hidden = true; dn.hidden = false
-    } catch (x) { btn.disabled = false; err2.textContent = 'It did not go through. Try again, or write to info@omnyalab.com: ' + x.message }
+    } catch (x) { btn.disabled = false; err2.textContent = 'It did not go through. Try again, or write to support@omnyalab.com: ' + x.message }
   })
 }
 </script>

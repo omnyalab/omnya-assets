@@ -3,12 +3,16 @@
 Tutti presi dal sito attuale. Usare esattamente questi, già collegati.
 
 ## Dati
-- Email: info@omnyalab.com
+- Email: info@omnyalab.com (progetti, clienti grandi, mail a freddo)
+- Assistenza: support@omnyalab.com (6/12: ordini, download, rimborsi, club; casella condivisa «Omnya Support»)
 - Telefono e WhatsApp: +39 379 222 0465
 - Sedi: Venice · Dubai
 - Nota sotto il telefono: "International: WhatsApp or email only"
 - Instagram: https://www.instagram.com/omnyalab/
 - LinkedIn: https://www.linkedin.com/in/nicolaghizzo
+- LinkedIn azienda: https://www.linkedin.com/company/omnya-lab/
+- Facebook: https://www.facebook.com/1366274633235689
+- Threads: https://www.threads.net/@omnyalab
 - P.IVA (VAT): 05578770264, nel footer
 - Prenota una call (Calendly, 30 minuti): https://calendly.com/omnyalab-info/30min
 

@@ -17,7 +17,7 @@ Quello che compri è per uso tuo e per il tuo lavoro. Ti chiediamo di non rivend
 Se compri come consumatore nell'Unione Europea di norma hai 14 giorni per ripensarci. Per i contenuti digitali consegnati subito questo diritto finisce quando parte il download: comprando chiedi la consegna immediata e accetti che, una volta messi a tua disposizione i file, il recesso di 14 giorni non si applica più.
 
 ## 04 Se qualcosa va storto
-Un file non si apre, la mail non è arrivata, hai ricevuto la cosa sbagliata? Scrivi a info@omnyalab.com o su WhatsApp con la mail che hai usato per pagare e lo sistemiamo, di solito in giornata. I diritti che la legge ti dà per i prodotti non conformi a quanto promesso restano quelli che sono.
+Un file non si apre, la mail non è arrivata, hai ricevuto la cosa sbagliata? Scrivi a support@omnyalab.com o su WhatsApp con la mail che hai usato per pagare e lo sistemiamo, di solito in giornata. I diritti che la legge ti dà per i prodotti non conformi a quanto promesso restano quelli che sono.
 
 ## 05 Lezioni
 Le lezioni private si pagano in anticipo e si prenotano dalla nostra pagina dopo il pagamento. Se non riesci a esserci, avvisaci prima della lezione e la spostiamo.
@@ -26,4 +26,4 @@ Le lezioni private si pagano in anticipo e si prenotano dalla nostra pagina dopo
 Immagini, video e 3D interattivi sono fatti su misura. Prezzo, cosa viene consegnato e data di consegna si concordano per iscritto prima di iniziare: di solito 50% alla conferma e il resto alla consegna. Il lavoro fatto sulle tue indicazioni non si può restituire, ma ogni progetto comprende i giri di modifiche scritti nell'offerta.
 
 ## 07 Legge e contatti
-Queste condizioni seguono la legge italiana, e i consumatori mantengono le tutele del paese in cui vivono. Per tutto il resto: info@omnyalab.com.
+Queste condizioni seguono la legge italiana, e i consumatori mantengono le tutele del paese in cui vivono. Per tutto il resto: support@omnyalab.com.

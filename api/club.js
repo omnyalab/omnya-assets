@@ -538,7 +538,7 @@ async function welcome(req) {
 // confirmation screen with "Confirm withdrawal" (/withdraw). Saved with the time, a receipt to the person by email (the
 // durable medium) and a line for Nico. No refund happens here: Nico handles it by hand.
 async function withdraw(req) {
-  if (await limited(req, 'withdraw', 5, 3600)) return fail(429, 'too_many', 'Too many tries, wait a while or write to info@omnyalab.com.');
+  if (await limited(req, 'withdraw', 5, 3600)) return fail(429, 'too_many', 'Too many tries, wait a while or write to support@omnyalab.com.');
   const b = await body(req);
   if (!b) return fail(400, 'bad_request', 'bad request');
   if (b.company) return json({ ok: true }); // the hidden field: a bot filled it
@@ -555,7 +555,7 @@ async function withdraw(req) {
     await kv('LPUSH', KEYS.withdrawals, JSON.stringify(row));
   } catch (e) {
     console.error('[club] withdraw store', e.message);
-    return fail(502, 'store', 'Could not save it, write to info@omnyalab.com.');
+    return fail(502, 'store', 'Could not save it, write to support@omnyalab.com.');
   }
   const lines = [`Withdrawal number: ${id}`, `Received on: ${when}`, `Name: ${name}`, `Email: ${email}`, `Purchase: ${purchase}`];
   let mailed = true;
@@ -563,7 +563,7 @@ async function withdraw(req) {
     await sendMail({
       to: `${name} <${email}>`, replyTo: host.email,
       subject: `Your withdrawal is recorded · ${id}`,
-      text: [`Hi ${firstName(name)},`, '', 'we received your withdrawal from the contract. This email is your receipt, keep it.', '', ...lines, '', 'We will get back to you by email about the refund.', '', 'Omnya Lab · Venice, Italy · VAT IT05578770264 · info@omnyalab.com'].join('\n'),
+      text: [`Hi ${firstName(name)},`, '', 'we received your withdrawal from the contract. This email is your receipt, keep it.', '', ...lines, '', 'We will get back to you by email about the refund.', '', 'Omnya Lab · Venice, Italy · VAT IT05578770264 · support@omnyalab.com'].join('\n'),
     });
   } catch (e) {
     mailed = false;

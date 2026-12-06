@@ -15,7 +15,7 @@ const page = (title, line, status = 200) =>
 async function off(request) {
   const q = new URL(request.url).searchParams;
   const email = String(q.get('e') || '').trim().toLowerCase();
-  if (!email || !tokenOk(email, q.get('t'))) return page('Link not valid', 'Write to info@omnyalab.com and we take you off by hand.', 400);
+  if (!email || !tokenOk(email, q.get('t'))) return page('Link not valid', 'Write to support@omnyalab.com and we take you off by hand.', 400);
   if (hasStore()) await redis('SADD', OFF_KEY, email);
   return page('You are off the list', 'No more emails from Omnya Lab. Changed your mind? Sign up again on the site.');
 }

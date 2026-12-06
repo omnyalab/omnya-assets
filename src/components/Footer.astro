@@ -44,6 +44,7 @@ const pages = [
         <h2>{F.contact}</h2>
         <ul>
           <li><a class="u" href={`mailto:${contact.email}`}>{contact.email}</a></li>
+          <li><a class="u" href={`mailto:${contact.support}`} title={F.support}>{F.support}: {contact.support}</a></li>
           <li><a class="u" href={wa} target="_blank" rel="noopener">WhatsApp</a></li>
           <li><a class="u" href={`${localize('/contact', lang)}#book`}>{F.book}</a></li>
         </ul>
