@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Supplier pack · Omnya Lab</title>
+<link rel="icon" href="/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap">
+<!-- 6/12 (Nico, PA): private supplier pack, one link for procurement teams. Not linked from the site, noindex (vercel.json /supplier/*).
+     The three PDFs are built in Studio Assets/06 Documents/Supplier Information (crea_foglio.py, crea_nda.py). -->
+<style>
+:root { --ink: #111; --mute: #6b6b6b; --soft: #8a8a8a; --line: #e4e1dc; --bg: #f6f4f0; --card: #fff; --g: clamp(20px, 5vw, 40px); }
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--bg); color: var(--ink); font: 400 16px/1.5 Inter, -apple-system, Helvetica, Arial, sans-serif; -webkit-font-smoothing: antialiased; }
+a { color: inherit; }
+.top { display: flex; justify-content: space-between; align-items: center; max-width: 980px; margin: 0 auto; padding: 22px var(--g); }
+.logo { font-size: 22px; font-weight: 500; letter-spacing: -.02em; text-decoration: none; }
+.logo span { color: var(--soft); font-weight: 400; }
+.tag { font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: var(--mute); display: flex; align-items: center; gap: 8px; }
+.tag i { width: 8px; height: 8px; border-radius: 50%; background: #2f9e5b; display: inline-block; }
+main { max-width: 980px; margin: 0 auto; padding: 0 var(--g) 72px; }
+.hero { padding: 28px 0 30px; }
+.hero small { font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: var(--mute); }
+h1 { font-size: clamp(2.4rem, 7vw, 4rem); line-height: 1; letter-spacing: -.035em; font-weight: 600; margin: 12px 0 12px; }
+h1 span { color: var(--soft); font-weight: 500; }
+.hero p { color: var(--mute); margin: 0; font-size: 18px; max-width: 640px; }
+.docs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+@media (max-width: 820px) { .docs { grid-template-columns: 1fr; } }
+.doc { background: var(--card); border-radius: 18px; padding: 24px 22px 20px; display: flex; flex-direction: column; text-decoration: none; box-shadow: 0 1px 0 rgba(0,0,0,.04), 0 18px 40px -28px rgba(0,0,0,.3); transition: transform .2s ease, box-shadow .2s ease; min-height: 250px; }
+.doc:hover { transform: translateY(-2px); box-shadow: 0 1px 0 rgba(0,0,0,.04), 0 24px 48px -26px rgba(0,0,0,.35); }
+.doc .n { font-size: 13px; color: var(--soft); }
+.doc h2 { font-size: 22px; letter-spacing: -.02em; font-weight: 600; margin: 8px 0 8px; line-height: 1.15; }
+.doc p { color: var(--mute); margin: 0 0 18px; font-size: 15px; }
+.doc .go { margin-top: auto; display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--line); padding-top: 14px; font-size: 15px; font-weight: 500; }
+.doc .go em { font-style: normal; color: var(--soft); font-weight: 400; font-size: 13px; }
+section { margin-top: 34px; background: var(--card); border-radius: 18px; padding: clamp(20px, 4vw, 32px); box-shadow: 0 18px 40px -30px rgba(0,0,0,.3); }
+section h3 { margin: 0 0 6px; font-size: 13px; letter-spacing: .14em; text-transform: uppercase; color: var(--mute); font-weight: 500; }
+table { width: 100%; border-collapse: collapse; }
+td { padding: 13px 0; border-bottom: 1px solid var(--line); vertical-align: top; font-size: 15px; }
+tr:last-child td { border-bottom: 0; }
+td:first-child { width: 34%; color: var(--mute); padding-right: 16px; }
+@media (max-width: 640px) { td { display: block; width: 100% !important; padding: 4px 0; border: 0; } td:first-child { padding-top: 14px; font-size: 13px; } tr { display: block; border-bottom: 1px solid var(--line); padding-bottom: 10px; } tr:last-child { border: 0; } }
+.note { margin-top: 18px; border: 1.5px solid var(--ink); border-radius: 14px; padding: 14px 18px; font-size: 15px; }
+.note b { font-weight: 600; }
+footer { margin-top: 34px; color: var(--soft); font-size: 13px; }
+</style>
+</head>
+<body>
+<header class="top"><a class="logo" href="https://www.omnyalab.com">omnya <span>lab</span></a><span class="tag"><i></i>Private link</span></header>
+<main>
+  <div class="hero">
+    <small>Updated 6 December 2026</small>
+    <h1>Supplier pack <span>Omnya Lab</span></h1>
+    <p>Everything your procurement and legal teams need to register us as a supplier, in one place.</p>
+  </div>
+
+  <div class="docs">
+    <a class="doc" href="omnya-lab-supplier-information.pdf" target="_blank" rel="noopener">
+      <span class="n">01</span>
+      <h2>Supplier Information</h2>
+      <p>Legal name and form, VAT number with the EU VIES check, registered activity, bank details, contacts and how we work.</p>
+      <span class="go">Open PDF <em>2 pages</em></span>
+    </a>
+    <a class="doc" href="omnya-lab-mutual-nda.pdf" target="_blank" rel="noopener">
+      <span class="n">02</span>
+      <h2>Mutual NDA</h2>
+      <p>Ready to sign, with space for initials on every page and for your company stamp. If you prefer your own form, send it and we sign it.</p>
+      <span class="go">Open PDF <em>2 pages</em></span>
+    </a>
+    <a class="doc" href="omnya-lab-sample-project-agreement.pdf" target="_blank" rel="noopener">
+      <span class="n">03</span>
+      <h2>Sample Project Agreement</h2>
+      <p>Our standard terms: what you receive, payments in three stages, revisions, ownership and governing law. Signed online on omnyalab.com.</p>
+      <span class="go">Open PDF <em>4 pages</em></span>
+    </a>
+  </div>
+
+  <section>
+    <h3>At a glance</h3>
+    <table>
+      <tr><td>Legal name</td><td>Nicola Ghizzo, trading as Omnya Lab, sole proprietorship registered in Italy</td></tr>
+      <tr><td>VAT number</td><td>IT05578770264 · <a href="https://ec.europa.eu/taxation_customs/vies/#/vat-validation" target="_blank" rel="noopener">check it on the EU VIES register</a> (Italy, 05578770264)</td></tr>
+      <tr><td>Registered address</td><td>Via Veneto 13, 31020 Vidor (TV), Italy</td></tr>
+      <tr><td>Where we work</td><td>From our studio in Venice, with clients in the UAE, the United Kingdom, India and Italy</td></tr>
+      <tr><td>Clients we can name</td><td>Modus Interiors, Italy · Davide Algranti Design, Italy</td></tr>
+      <tr><td>Bank confirmation letter</td><td>Sent on request by email</td></tr>
+      <tr><td>Projects and accounts</td><td><a href="mailto:info@omnyalab.com">info@omnyalab.com</a> · +39 379 222 0465 (phone and WhatsApp)</td></tr>
+      <tr><td>Orders and support</td><td><a href="mailto:support@omnyalab.com">support@omnyalab.com</a></td></tr>
+    </table>
+    <div class="note"><b>Our bank details never change by email or message.</b> If you receive a request to pay Omnya Lab into a different account, please do not pay it and call us first on +39 379 222 0465.</div>
+  </section>
+
+  <footer>Omnya Lab · Nicola Ghizzo · Via Veneto 13, 31020 Vidor (TV), Italy · VAT IT05578770264 · <a href="https://www.omnyalab.com">omnyalab.com</a></footer>
+</main>
+</body>
+</html>
