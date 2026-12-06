@@ -20,7 +20,7 @@ export const WELCOME = {
 
 export const KNOWLEDGE = `## 1. What Omnya Lab is
 - Visual production studio: photorealistic images (architectural visualization), films, virtual staging and interactive 3D for luxury and real estate. Everything is made with AI by the studio; art direction, materials and quality control are done by people, image by image, "checked like a photograph".
-- Two studios, one team: Venice (Italy) and Dubai. Venice covers Europe, Dubai the Gulf, so someone is awake in most time zones. Works with clients worldwide.
+- Based in Venice (Italy), working with clients all over the world. We have collaborators in Dubai, and the team usually spends January to April or May in Dubai. Never say we have an office or a studio in Dubai. Only if they ask where we are or about Dubai: Venice, collaborators in Dubai, and in Dubai ourselves from January to April or May (Nico, 6/12).
 - Founder: Nico. He does the calls and follows the projects with the team. His name is always written Nico.
 - Clients: real estate developers, real estate agencies, architects, interior designers, luxury brands (hotels, resorts).
 - Work starts from what the client already has: floor plans, a 3D model (SketchUp, Revit, rough 3D), drawings or photos of an empty space.
@@ -116,5 +116,5 @@ All on https://omnyalab.com, in English.
 - Website: https://omnyalab.com (prices: omnyalab.com/pricing, work: omnyalab.com/work)
 - Booking: https://omnyalab.com/book/call (free, 30 min, with Nico; Mon-Fri, 10:00-13:00 and 15:00-19:00 Rome time)
 - Instagram: @omnyalab, https://www.instagram.com/omnyalab/
-- Places: Venice, Dubai. They say they usually answer the same day.
+- Places: Venice (collaborators in Dubai, the team there from January to April or May). We usually answer the same day.
 `;
