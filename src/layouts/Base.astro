@@ -67,10 +67,8 @@ const schema = {
       knowsAbout: T.seo.knowsAbout,
       founder: { '@type': 'Person', name: 'Nicola Ghizzo', jobTitle: 'Founder and Creative Director', sameAs: [contact.linkedin] },
       sameAs: [contact.instagram, contact.linkedinCompany, contact.facebook, contact.threads],
-      address: [
-        { '@type': 'PostalAddress', addressLocality: 'Venezia', addressRegion: 'Veneto', addressCountry: 'IT' },
-        { '@type': 'PostalAddress', streetAddress: 'Dubai Design District', addressLocality: 'Dubai', addressCountry: 'AE' },
-      ],
+      // 6/12 (Nico): one studio in Venice, no office or studio in Dubai
+      address: { '@type': 'PostalAddress', addressLocality: 'Venezia', addressRegion: 'Veneto', addressCountry: 'IT' },
     },
     {
       '@type': 'WebSite',

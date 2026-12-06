@@ -3254,3 +3254,24 @@ html[dir='rtl'] .hdr__nav, html[dir='rtl'] .hdr__end { margin-left: 0; margin-ri
 @media (min-width: 900px) { html[dir='rtl'] .hdr__end { margin-right: clamp(20px, 2.6vw, 40px); } }
 /* prices, the −30% and the clock read in the direction of their first letter: "+AED 1,940" and "−30%" stay left to right */
 html[dir='rtl'] :is(.ptable__was, .ptable__now, .ptable__save, .xmtop__pct, [data-bf-clock]) { unicode-bidi: plaintext; }
+
+/* Studio (6/12): who's behind Omnya Lab (Nico in black and white, then Aurora) and the clients we can name */
+.st-team { padding-bottom: var(--section); }
+.st-team__grid { display: grid; gap: 28px; margin-top: clamp(32px, 4vw, 56px); }
+.st-team__photo { margin: 0; width: min(100%, 420px); }
+.st-team__photo img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: cover; border-radius: 8px; background: #dcd7cf; }
+.st-team__name { margin: 0; }
+.st-team__line { margin: 18px 0 0; max-width: 34ch; color: #3a3936; }
+.st-aurora { margin-top: 32px; padding-top: 16px; border-top: 1px solid var(--line); max-width: 44ch; }
+.st-aurora__name { margin: 0; font-size: var(--fs-sub); letter-spacing: -0.02em; }
+.st-aurora__text { margin: 8px 0 0; color: #3a3936; }
+@media (min-width: 900px) {
+  .st-team__grid { grid-template-columns: 5fr 7fr; gap: var(--g); align-items: end; }
+}
+.st-clients { padding-bottom: var(--section); }
+.st-clients__say { display: grid; gap: 22px; margin-top: clamp(28px, 4vw, 48px); color: #3a3936; }
+.st-clients__say .t-sub { max-width: 40ch; }
+.st-clients__say .t-sub:first-child { color: var(--ink); font-size: clamp(1.4rem, 3vw, 2.6rem); line-height: 1.16; letter-spacing: -0.03em; max-width: 28ch; }
+/* the client names are links to their own sites: always underlined, the line gets darker on hover */
+.st-clients__say a { color: inherit; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.14em; text-decoration-color: var(--mute-lg); transition: text-decoration-color 0.2s; }
+.st-clients__say a:hover, .st-clients__say a:focus-visible { text-decoration-color: currentColor; }

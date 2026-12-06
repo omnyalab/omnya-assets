@@ -26,22 +26,17 @@ export function studio(intro: Promise<void>) {
   times();
 }
 
-/* ---------- The globe (2/11): Venice and Dubai, swinging gently between the two;
-   drag it with the mouse or a finger, and it settles back between the studios ---------- */
+/* ---------- The globe (6/12): one studio, Venice, and the globe turning slowly all the way round
+   (clients all over the world); drag it with the mouse or a finger ---------- */
 function globe() {
   const box = document.querySelector<HTMLElement>('[data-globe]');
   const canvas = box?.querySelector('canvas');
-  if (!box || !canvas) return;
+  if (!box || !canvas || !box.offsetParent) return; // hidden (prototype F2): no globe at all
   // the angle that turns a longitude to face us (cobe's own formula)
   const face = (lng: number) => Math.PI - ((lng * Math.PI) / 180 - Math.PI / 2);
-  const venice = face(12.33), dubai = face(55.27);
-  const mid = (venice + dubai) / 2, swing = (venice - dubai) / 2 + 0.12;
+  const venice = face(12.33);
   let width = 0, drag = 0, offset = 0, down: number | null = null, t = 0;
-  // the two names sit as pills on their dots: each frame we turn the point like cobe turns the globe
-  const pins = [
-    { el: box.querySelector<HTMLElement>('[data-pin="venice"]'), lat: 45.44, lng: 12.33 },
-    { el: box.querySelector<HTMLElement>('[data-pin="dubai"]'), lat: 25.2, lng: 55.27 },
-  ];
+  const pins = [{ el: box.querySelector<HTMLElement>('[data-pin="venice"]'), lat: 45.44, lng: 12.33 }];
   const theta = 0.5;
   const place = (phi: number) => {
     const r = width * 0.4; // cobe draws the sphere at 80% of the canvas
@@ -58,14 +53,13 @@ function globe() {
   const size = () => (width = canvas.offsetWidth);
   size();
   const g = createGlobe(canvas, {
-    devicePixelRatio: 2, width: width * 2, height: width * 2, phi: mid, theta,
+    devicePixelRatio: 2, width: width * 2, height: width * 2, phi: venice, theta,
     dark: 0, diffuse: 1.2, mapSamples: 22000, mapBrightness: 6, mapBaseBrightness: 0.05,
     baseColor: [0.93, 0.8, 0.72], markerColor: [0.72, 0.38, 0.24], glowColor: [0.98, 0.93, 0.88],
-    markers: [{ location: [45.44, 12.33], size: 0.06 }, { location: [25.2, 55.27], size: 0.06 }],
+    markers: [{ location: [45.44, 12.33], size: 0.07 }],
     onRender: (st) => {
-      if (!reduced && down === null) t += 0.006;
-      if (down === null) offset *= 0.97; // after a drag, back between the two studios
-      st.phi = mid + Math.sin(t) * swing + offset + drag;
+      if (!reduced && down === null) t += 0.0035;
+      st.phi = venice - t + offset + drag;
       st.width = width * 2; st.height = width * 2;
       place(st.phi);
     },

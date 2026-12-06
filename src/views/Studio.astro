@@ -1,6 +1,8 @@
 ---
 // Studio: how we work, told with our own pictures.
-// 1. opening: two studios, one team, the globe (drag it)
+// 1. opening: one studio in Venice, clients all over the world, the globe (drag it)
+// 2. who's behind Omnya Lab: Nico's portrait in black and white, his line, Aurora
+// 2b. our clients: the names linked to their sites, then the numbers in one sentence
 // 3. from model to image: one frame, four stages (pinned and scrubbed on desktop,
 //    self-running on touch, a still grid with reduced motion)
 // 4. what we make, 5. timings (dark), 6. made with AI, 7. kit, 8. websites line
@@ -15,6 +17,7 @@ import { srcset } from '../lib/media';
 import { kit } from '../lib/kit';
 import { contact } from '../lib/contact';
 import { t, langFromPath, localize } from '../i18n';
+import { clients } from '../lib/clients';
 
 const lang = langFromPath(Astro.url.pathname);
 const T = t(lang);
@@ -50,17 +53,46 @@ const webMail = `mailto:${contact.email}?subject=${encodeURIComponent(S.webSubje
 ---
 
 <Base page="studio" title={S.title} seoTitle={T.seo.studio.title} description={T.seo.studio.description}>
-  <!-- 1. Opening (2/11): two studios, one team, the globe between Venice and Dubai -->
+  <!-- 1. Opening (D1, 6/12): one studio in Venice, clients all over the world; the globe with Venice turning slowly -->
   <section class="st-intro st-globe wrap">
     <Duo as="h1" size="h1" class="st-intro__title" a={S.introA} b={S.introB} intro />
     <div class="st-globe__box" data-globe>
       <div class="st-globe__ball">
         <canvas aria-label={S.globeAlt}></canvas>
         <span class="st-globe__pin" data-pin="venice">{T.venice}</span>
-        <span class="st-globe__pin" data-pin="dubai">{T.dubai}</span>
       </div>
     </div>
     <p class="st-intro__txt t-sub" data-fade>{S.introLine}</p>
+  </section>
+
+  <!-- 2. Who's behind Omnya Lab (6/12, P3 R2a A1): Nico in black and white with a light fade, his line, then Aurora -->
+  <section class="st-team wrap" aria-labelledby="team-title">
+    <h2 class="t-h2 sc-title" id="team-title" data-split>{S.teamA}{' '}<span class="mute">{S.teamB}</span></h2>
+    <div class="st-team__grid">
+      <figure class="st-team__photo" data-fade>
+        <img src="/team/nico_bw.webp" srcset="/team/nico_bw_mobile.webp 640w, /team/nico_bw.webp 1066w" sizes="(min-width: 900px) 420px, 92vw" width="1066" height="1333" alt={S.founderAlt} loading="lazy" decoding="async" />
+      </figure>
+      <div class="st-team__copy" data-fade>
+        <p class="st-team__name t-h3">{S.founderName}, <span class="mute">{S.founderRole}</span></p>
+        <p class="t-sub st-team__line">{S.founderLine}</p>
+        <p class="t-sub st-team__line" data-why>{S.founderWhy}</p>
+        <div class="st-aurora">
+          <p class="st-aurora__name">{S.auroraName}, <span class="mute">{S.auroraRole}</span></p>
+          <p class="st-aurora__text">{S.auroraText}</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2b. Our clients all over the world (6/12, C3 N3): the names in one sentence, each linked to its site, then the numbers -->
+  <section class="st-clients wrap" aria-labelledby="clients-title">
+    <h2 class="t-h2 sc-title" id="clients-title" data-split>{S.clientsA}{' '}<span class="mute">{S.clientsB}</span></h2>
+    <div class="st-clients__say" data-fade>
+      <p class="t-sub">
+        {S.clientsLead}{' '}{clients.map((c, i) => (<>{i > 0 && (i === clients.length - 1 ? S.clientsAnd : ', ')}{c.url ? <a href={c.url} target="_blank" rel="noopener">{c.name}</a> : c.name}</>))}.
+      </p>
+      <p class="t-sub">{S.numsLine}</p>
+    </div>
   </section>
 
   <!-- 3. From your model to the final image (C): three pictures of the same room, the step on each -->

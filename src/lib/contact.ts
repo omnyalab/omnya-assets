@@ -8,7 +8,8 @@ export const contact = {
   phone: '+39 379 222 0465',
   phoneHref: 'tel:+393792220465',
   phoneNote: 'International: WhatsApp or email only',
-  places: 'Venice · Dubai',
+  /** 6/12 (Nico, D1): one studio in Venice, clients all over the world. */
+  places: 'Venice, Italy',
   instagram: 'https://www.instagram.com/omnyalab/',
   linkedin: 'https://www.linkedin.com/in/nicolaghizzo',
   linkedinCompany: 'https://www.linkedin.com/company/omnya-lab/',
