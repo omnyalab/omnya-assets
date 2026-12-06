@@ -54,12 +54,12 @@
       $$('[data-seatbar] i').forEach(function (i, k) { var f = Math.max(0, Math.min(1, (n - k * 5) / 5)); i.className = f >= 1 ? 'on' : f > 0 ? 'part' : ''; i.style.setProperty('--f', Math.round(f * 100) + '%'); });
     }
     // 23/11: the whole founders' round is €9, the 100 are the gifts; 24/11: after 4/12 €19, €9 for a proven guide buyer;
-    // 5/12 (Nico): the Christmas sale, €9.99 until 31/12 23:59 Rome
+    // 5/12 (Nico): the Christmas sale until 31/12 23:59 Rome, 6/12 at €9
     var eur = eurNow();
     $$('[data-eur]').forEach(function (e) { if (e.textContent !== eur) e.textContent = eur; });
   }
   function xmasNow() { return phase === 'after' && !proof && now() < X; }
-  function eurNow() { return phase !== 'after' || proof ? '€9' : xmasNow() ? '€9.99' : '€19'; }
+  function eurNow() { return phase !== 'after' || proof || xmasNow() ? '€9' : '€19'; }
   var seatsTimer = null;
   function loadSeats() {
     var raw = q.get('seats');

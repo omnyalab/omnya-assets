@@ -1,7 +1,7 @@
 // THE 3D FUTURE, the paid club (20/11, Nico): one function for all of it, like api/city.js (vercel.json sends
 // /api/club/<action> here). The rules (dates, prices, seats, proofs) are in api/_lib/club.js. The addresses below are the
 // ones the club page (src/pages/the-3d-future/index.astro) is built on: keep them as they are.
-//   GET  /api/club/seats[?at=<ISO date>]     → { taken, left, phase: 'before'|'early'|'open'|'after' } (after = from Sat 5/12, €9.99 Christmas sale until 31/12 then €19, the doors never close)
+//   GET  /api/club/seats[?at=<ISO date>]     → { taken, left, phase: 'before'|'early'|'open'|'after' } (after = from Sat 5/12, €9 Christmas sale until 31/12 then €19, the doors never close)
 //        ?at= previews the phase of another moment, like the cards (?at= on the thanks pages); taken is always the real one
 //   POST /api/club/verify   { receipt?, email? }   → { buyer: bool, token? } (the token, 24 hours, is for checkout)
 //   POST /api/club/checkout { name, email, plan: 'month'|'year', token?, ig?, v?, ui?, q? }
@@ -220,7 +220,7 @@ async function checkout(req) {
     const buyer = !!proof;
     const waitlisted = phase === 'early' && !buyer ? (await isWaitlisted(email)) || (typed.toLowerCase() !== email && (await isWaitlisted(typed.toLowerCase()))) : false;
     // the early doors first: who may not come in yet hears it before Stripe is even asked. 24/11: the price is the date
-    // and the buyer proof only (€9 until Fri 4/12 23:59 Rome, €9.99 Christmas sale until 31/12, then €19, guide buyers €9), never the seat count
+    // and the buyer proof only (€9 until Fri 4/12 23:59 Rome, €9 Christmas sale until 31/12, then €19, guide buyers €9), never the seat count
     const d = decide({ now, buyer, waitlisted, plan });
     if (!d.ok) return fail(403, d.error, NO[d.error], { phase });
     if (!stripe || !process.env.STRIPE_PUBLISHABLE_KEY) return notConfigured({ phase });

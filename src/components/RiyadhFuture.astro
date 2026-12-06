@@ -14,7 +14,7 @@
 //    (the success text keeps "We'll email you on 27 November": that email is real)
 // 2. "open"   from 28/11 09:00: the join card, €9 a month, with the seats left
 // 24/11 (Nico: «le porte son sempre aperte»): the doors never close, so there is no "closed" state any more. From Sat 5/12
-// 00:00 (data-founders-end) the card stays open: before the purchase (href) it says €9.99 (Christmas sale until 31/12, then €19), on the thanks
+// 00:00 (data-founders-end) the card stays open: before the purchase (href) it says €9 (Christmas sale until 31/12, then €19), on the thanks
 // pages the buyer keeps €9.
 // The page is static, so the script below picks the state in the visitor's browser (the HTML starts with the state of
 // the build time, for who has no JavaScript). Preview of any state: ?at=<ISO date>, e.g.
@@ -28,12 +28,12 @@
 const { kind = 'riyadh', bg = 'burj', panel = false, href = '', cta = '' } = Astro.props as { kind?: 'riyadh' | 'build' | 'stadium' | 'plane' | 'mastery' | 'villa' | 'rome' | 'waha'; bg?: 'towers' | 'burj' | 'stadium'; panel?: boolean; href?: string; cta?: string };
 const what = kind === 'build' ? 'these 3D houses' : kind === 'stadium' ? 'these 3D stadiums' : kind === 'plane' ? 'these 3D planes' : kind === 'mastery' ? 'any 3D like this' : kind === 'villa' ? 'villas like this' : kind === 'rome' ? 'cities like this' : kind === 'waha' ? 'towers like this' : 'these 3D towers';
 // Rome is on +01:00 for the whole window (CET), so the two instants are fixed
-// 5/12 Nico: Christmas sale, €9.99 a month until Thu 31/12 23:59 Rome (XMAS_END), then €19
+// 5/12 Nico: Christmas sale, 6/12 at €9 a month until Thu 31/12 23:59 Rome (XMAS_END), then €19
 const OPEN = '2026-11-28T09:00:00+01:00', FOUNDERS_END = '2026-12-05T00:00:00+01:00', XMAS_END = '2027-01-01T00:00:00+01:00';
 const at = Date.now();
 const state = at < Date.parse(OPEN) ? 'soon' : 'open';
 const after = at >= Date.parse(FOUNDERS_END);
-const afterLabel = at < Date.parse(XMAS_END) ? 'Join for €9.99/month' : 'Join for €19/month';
+const afterLabel = at < Date.parse(XMAS_END) ? 'Join for €9/month' : 'Join for €19/month';
 ---
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@500;600;700&display=swap" rel="stylesheet">
 <section class:list={['ryfw', { 'ryfw--panel': panel }]} data-fade data-ryf data-open={OPEN} data-founders-end={FOUNDERS_END} data-xmas-end={XMAS_END}>
@@ -148,7 +148,7 @@ const afterLabel = at < Date.parse(XMAS_END) ? 'Join for €9.99/month' : 'Join 
     const after = now >= Date.parse(box.dataset.foundersEnd) // 24/11: only the founders' €9 and gifts end, the doors stay open
     box.querySelectorAll('[data-ryf-state]').forEach(a => { a.hidden = a.dataset.ryfState !== state })
     const jb = box.querySelector('[data-ryf-join]')
-    if (jb && jb.dataset.after) jb.textContent = !after ? 'Join for €9/month' : now < Date.parse(box.dataset.xmasEnd) ? 'Join for €9.99/month' : 'Join for €19/month'
+    if (jb && jb.dataset.after) jb.textContent = !after ? 'Join for €9/month' : now < Date.parse(box.dataset.xmasEnd) ? 'Join for €9/month' : 'Join for €19/month'
   }
   if (m && f) {
     const open = () => { m.hidden = false; setTimeout(() => f.name.focus(), 50) }, close = () => { m.hidden = true }

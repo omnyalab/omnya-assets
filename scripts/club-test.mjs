@@ -26,9 +26,9 @@ for (const phase of Object.keys(at)) for (const buyer of [false, true]) for (con
   else if (phase === 'early' && !buyer && !waitlisted) want = { ok: false, phase: ph, error: 'early' };
   else {
     // 23/11: until 4/12 €9 for everyone (FOUNDERS_ROUND); 24/11: after it the doors stay open at €19, guide buyers €9;
-    // 5/12 (Nico): the Christmas sale, from 5/12 to 31/12 €9.99 a month (€90 a year)
-    const low = phase === 'early' || phase === 'open' || buyer, xmas = phase === 'after';
-    want = { ok: true, phase: ph, key: plan === 'year' ? (low || xmas ? 'Y90' : 'Y190') : low ? 'M9' : xmas ? 'M999' : 'M19', eur: plan === 'year' ? (low || xmas ? 90 : 190) : low ? 9 : xmas ? 9.99 : 19 };
+    // 5/12 (Nico): the Christmas sale from 5/12 to 31/12, 6/12 at €9 a month (€90 a year); 'later' (March 2027) is €19 again
+    const low = phase === 'early' || phase === 'open' || phase === 'after' || buyer;
+    want = { ok: true, phase: ph, key: plan === 'year' ? (low ? 'Y90' : 'Y190') : low ? 'M9' : 'M19', eur: plan === 'year' ? (low ? 90 : 190) : low ? 9 : 19 };
   }
   eq(d, want, `${phase} buyer=${buyer} waitlist=${waitlisted} seats=${taken} ${plan}`);
   rows.push([phase, buyer ? 'buyer' : '-', waitlisted ? 'list' : '-', taken, plan, d.ok ? `€${d.eur} (${d.key})` : `refused: ${d.error}`]);
@@ -51,9 +51,9 @@ eq(reservedText({ name: 'Marco', rank: 7, portal: 'P' }).includes("You're one of
 eq(/number|#\d|\b7\b/.test(reservedText({ name: 'Marco', rank: 7, portal: 'P' })), false, 'R1 never says the place in line (26/11)');
 eq(reservedText({ name: 'Marco', rank: 101, portal: 'P' }).includes('were all taken'), true, 'R1 after the 100 gifts');
 eq(reservedText({ name: 'Marco', rank: 3, portal: 'P' }).startsWith('Your seat is reserved, Marco.\n\nNothing was charged today.'), true, 'R1 opening');
-eq(decide({ now: at.after, taken: 0, plan: 'month' }).key, 'M999', 'Sat 5/12 00:00: Christmas sale, €9.99 a month (5/12 Nico)');
-eq(decide({ now: Date.parse('2026-12-09T23:59:59+01:00'), plan: 'month' }).eur, 9.99, 'Wed 9/12: still €9.99');
-eq(decide({ now: Date.parse('2026-12-31T23:59:59+01:00'), plan: 'month' }).eur, 9.99, 'Thu 31/12 23:59:59 Rome: still €9.99');
+eq(decide({ now: at.after, taken: 0, plan: 'month' }).key, 'M9', 'Sat 5/12 00:00: Christmas sale, €9 a month (6/12 Nico)');
+eq(decide({ now: Date.parse('2026-12-09T23:59:59+01:00'), plan: 'month' }).eur, 9, 'Wed 9/12: still €9');
+eq(decide({ now: Date.parse('2026-12-31T23:59:59+01:00'), plan: 'month' }).eur, 9, 'Thu 31/12 23:59:59 Rome: still €9');
 eq(decide({ now: Date.parse('2027-01-01T00:00:00+01:00'), plan: 'month' }).key, 'M19', '1/1/2027 00:00: €19 a month');
 eq(decide({ now: Date.parse('2027-01-01T00:00:00+01:00'), plan: 'year' }).key, 'Y190', '1/1/2027 00:00: €190 a year');
 eq(decide({ now: at.after, taken: 0, buyer: true, plan: 'month' }).key, 'M9', 'a guide buyer pays €9 in the Christmas sale too');
