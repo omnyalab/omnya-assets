@@ -74,7 +74,12 @@ function globe() {
   canvas.addEventListener('touchmove', (e) => move(e.touches[0].clientX), { passive: true });
   window.addEventListener('resize', size);
   requestAnimationFrame(() => box.classList.add('is-on'));
-  onDestroy(() => { g.destroy(); window.removeEventListener('resize', size); window.removeEventListener('pointerup', end); });
+  // 7/12: the globe drew itself on every frame even once scrolled away, keeping the graphics card busy
+  // (a third of its time with the page still) and making the end of the page drop frames. Now it draws
+  // only while some of it is on screen.
+  const seen = new IntersectionObserver(([e]) => g.toggle(e.isIntersecting), { rootMargin: '100px 0px' });
+  seen.observe(box);
+  onDestroy(() => { seen.disconnect(); g.destroy(); window.removeEventListener('resize', size); window.removeEventListener('pointerup', end); });
 }
 
 /* ---------- Posters ---------- */

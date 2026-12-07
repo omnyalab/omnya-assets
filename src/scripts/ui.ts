@@ -264,19 +264,33 @@ export function initScrollbar() {
     idle = window.setTimeout(() => { if (!drag) bar.classList.add('is-idle'); }, 1200);
   };
 
+  // 7/12: it used to run on every frame, even with the page still, reading the layout right after moving the dot
+  // (a forced layout each frame). Now it runs only when the page scrolls or changes size, at most once a frame,
+  // and it reads everything first and writes after.
+  let queued = false;
   const update = () => {
+    queued = false;
     const limit = l.limit;
-    const trackH = bar.clientHeight;
-    bar.classList.toggle('is-off', limit < 4);
-    if (limit < 4) return;
-    th = thumb.offsetHeight; // the dot (2/11): its size comes from the CSS, it never stretches
-    const y = (trackH - th) * Math.min(1, Math.max(0, l.scroll / limit));
+    const off = limit < 4;
+    let y = 0, light = false;
+    if (!off) {
+      const trackH = bar.clientHeight;
+      th = thumb.offsetHeight; // the dot (2/11): its size comes from the CSS, it never stretches
+      y = (trackH - th) * Math.min(1, Math.max(0, l.scroll / limit));
+      // light pill over dark sections (reel, covers, footer)
+      light = isDarkAt(bar.getBoundingClientRect().top + y + th / 2);
+    }
+    bar.classList.toggle('is-off', off);
+    if (off) return;
     thumb.style.transform = `translate3d(0, ${y}px, 0)`;
-    // light pill over dark sections (reel, covers, footer)
-    bar.classList.toggle('is-light', isDarkAt(bar.getBoundingClientRect().top + y + th / 2));
+    bar.classList.toggle('is-light', light);
   };
-  gsap.ticker.add(update);
-  l.on('scroll', wake);
+  const request = () => { if (!queued) { queued = true; requestAnimationFrame(update); } };
+  l.on('scroll', () => { wake(); request(); });
+  window.addEventListener('resize', request, { passive: true });
+  document.addEventListener('astro:page-load', request);
+  new ResizeObserver(request).observe(document.documentElement);
+  request();
 
   thumb.addEventListener('pointerdown', (e) => {
     e.preventDefault();
