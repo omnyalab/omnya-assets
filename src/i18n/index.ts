@@ -206,11 +206,9 @@ const en = {
     founderName: 'Nicola Ghizzo',
     founderRole: 'Founder',
     founderAlt: 'Nicola Ghizzo, founder of Omnya Lab, black and white portrait',
-    founderLine: 'Nicola started Omnya Lab in 2025 and he’s the person you talk to on every call.',
-    // what the team does before Nicola sees the work (7/12, option T1 until Nico picks)
-    teamLine: 'The team is made of 3D artists, video editors and developers, plus the collaborators we bring in when a project needs them. They build the model from your plans, set the materials and the light, make the images and the films and code the interactive 3D, and only then does the work go to Nicola for the final check.',
-    // why he started it and where the name comes from (Nico 6/12: O1)
-    founderWhy: 'He started it because developers were waiting weeks and paying hundreds of euros for a single render, while their buyers needed to see the project the day it went on sale. The name comes from omnia, Latin for “everything”, because everything a project needs to be seen comes from the same team.',
+    // under the name (7/12, Nico): a short intro of Omnya without the year (option I2 until he picks), then the team (T1)
+    omnyaIntro: 'Omnya Lab makes the images, the films and the interactive 3D that let people see a project before it’s built, and all of it comes from one team.',
+    teamLine: 'That team is made up of 3D artists, video editors and developers, plus the collaborators we bring in when a project needs them. They build the model from your plans, choose the materials and the light, make the images and the films and code the interactive 3D. Only then does the work go to Nicola for the final check.',
     // Clients (6/12, C3 N3): the names approved by Nico in one sentence, linked to their sites (lib/clients.ts);
     // the numbers are Stripe customers since 4/11/2026 (484 in 86 countries on 6/12, tests and Omnya City left out), written as a floor
     clientsA: 'Our clients',
@@ -900,9 +898,8 @@ const it: Dict = {
     founderName: 'Nicola Ghizzo',
     founderRole: 'Founder',
     founderAlt: 'Nicola Ghizzo, fondatore di Omnya Lab, ritratto in bianco e nero',
-    founderLine: 'Nicola ha aperto Omnya Lab nel 2025 ed è la persona con cui parli in ogni call.',
-    teamLine: 'Il team è fatto di artisti 3D, montatori e sviluppatori, più i collaboratori che chiamiamo quando un progetto ne ha bisogno. Costruiscono il modello dalle tue piante, scelgono materiali e luce, fanno immagini e video e programmano il 3D interattivo, e solo dopo il lavoro passa a Nicola per il controllo finale.',
-    founderWhy: 'L’ha aperto perché i developer aspettavano settimane e pagavano centinaia di euro per un solo render, mentre i loro clienti dovevano vedere il progetto il giorno in cui andava in vendita. Il nome viene da omnia, «tutto» in latino, perché tutto quello che serve per far vedere un progetto arriva dallo stesso team.',
+    omnyaIntro: 'Omnya Lab fa le immagini, i video e i 3D interattivi che mostrano un progetto prima che sia costruito, e tutto è fatto da un solo team.',
+    teamLine: 'Il team è formato da artisti 3D, montatori e sviluppatori, oltre ai collaboratori che chiamiamo quando un progetto ne ha bisogno. Costruiscono il modello dalle tue piante, scelgono materiali e luce, fanno immagini e video e programmano i 3D interattivi. Solo dopo il lavoro passa a Nicola per il controllo finale.',
     clientsA: 'I nostri clienti',
     clientsB: 'in tutto il mondo',
     clientsLead: 'Lavoriamo con studi e marchi come',

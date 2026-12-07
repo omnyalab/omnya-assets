@@ -3262,8 +3262,12 @@ html[dir='rtl'] :is(.ptable__was, .ptable__now, .ptable__save, .xmtop__pct, [dat
 .st-team__photo img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: cover; border-radius: 8px; background: #dcd7cf; }
 .st-team__name { margin: 0; }
 .st-team__line { margin: 18px 0 0; max-width: 34ch; color: #3a3936; }
+/* desktop (7/12, Nico): the words stay inside the height of the photo, the name level with its top edge and the
+   last line level with its bottom edge */
 @media (min-width: 900px) {
-  .st-team__grid { grid-template-columns: 5fr 7fr; gap: var(--g); align-items: end; }
+  .st-team__grid { grid-template-columns: 5fr 7fr; gap: var(--g); align-items: stretch; }
+  .st-team__copy { display: flex; flex-direction: column; justify-content: space-between; }
+  .st-team__text .st-team__line:first-child { margin-top: 0; }
 }
 .st-clients { padding-bottom: var(--section); }
 .st-clients__say { display: grid; gap: 22px; margin-top: clamp(28px, 4vw, 48px); color: #3a3936; }
