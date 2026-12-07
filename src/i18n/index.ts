@@ -207,7 +207,7 @@ const en = {
     founderRole: 'Founder',
     founderAlt: 'Nicola Ghizzo, founder of Omnya Lab, black and white portrait',
     // under the name (7/12, Nico): why he founded Omnya (no year), then what the team does before he checks the work
-    founderWhy: 'He founded Omnya Lab because developers were waiting weeks and paying hundreds of euros for a single render, while their buyers needed to see the project the day it went on sale.',
+    founderWhy: 'He founded Omnya Lab after seeing too many good projects sold with a floor plan and a couple of renders that still looked like renders, while buyers wanted to understand what they were paying for. So he set out to give developers images and films that look like photographs, in a couple of days and at a fraction of what a traditional studio charges.',
     teamLine: 'Today the team is made up of 3D artists, video editors and developers, plus the collaborators we bring in when a project needs them. They build the model from your plans, choose the materials and the light, make the images and the films and code the interactive 3D. Only then does the work go to Nico for the final check.',
     // Clients (6/12, C3 N3): the names approved by Nico in one sentence, linked to their sites (lib/clients.ts);
     // the numbers are Stripe customers since 4/11/2026 (484 in 86 countries on 6/12, tests and Omnya City left out), written as a floor
@@ -898,7 +898,7 @@ const it: Dict = {
     founderName: 'Nico',
     founderRole: 'Founder',
     founderAlt: 'Nicola Ghizzo, fondatore di Omnya Lab, ritratto in bianco e nero',
-    founderWhy: 'Ha fondato Omnya Lab perché i developer aspettavano settimane e pagavano centinaia di euro per un solo render, mentre i loro clienti dovevano vedere il progetto il giorno in cui andava in vendita.',
+    founderWhy: 'Ha fondato Omnya Lab dopo aver visto troppi bei progetti venduti con una pianta e due render che sembravano ancora render, mentre i clienti volevano capire cosa stavano comprando. Così ha deciso di dare ai developer immagini e video che sembrano fotografie, in un paio di giorni e a una frazione di quello che chiede uno studio tradizionale.',
     teamLine: 'Oggi il team è formato da artisti 3D, montatori e sviluppatori, oltre ai collaboratori che chiamiamo quando un progetto ne ha bisogno. Costruiscono il modello dalle tue piante, scelgono materiali e luce, fanno immagini e video e programmano i 3D interattivi. Solo dopo il lavoro passa a Nico per il controllo finale.',
     clientsA: 'I nostri clienti',
     clientsB: 'in tutto il mondo',
