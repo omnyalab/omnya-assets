@@ -200,18 +200,15 @@ const en = {
     introText: 'We make photorealistic images and films for developers, real estate agencies, architects and interior designers: you send us what you already have and within days you get images ready for listings, presentations and social media.',
     introShort: 'Made with AI, checked by people.',
     introLine: 'We work from our studio in Venice with developers, architects and agencies all over the world, so it doesn’t matter where your project is: you send us the files and within a couple of days you have the first images.',
-    // Who's behind Omnya Lab (6/12, P3 R2a A1): Nico's face in black and white, his line, then Aurora
+    // Who’s behind Omnya Lab (6/12, P3 O1; 7/12 Nico: no Aurora here): Nico’s face in black and white, who checks everything, why Omnya
     teamA: 'Who’s behind',
     teamB: 'Omnya Lab',
     founderName: 'Nicola Ghizzo',
     founderRole: 'Founder',
     founderAlt: 'Nicola Ghizzo, founder of Omnya Lab, black and white portrait',
-    founderLine: 'Nicola started Omnya Lab in 2025, and he’s the person you’ll talk to from the first call to the day your images arrive, while a small team works on them with him.',
+    founderLine: 'Nicola started Omnya Lab in 2025 and he’s the person you talk to on every call. The team does the work, and he checks all of it before it reaches you.',
     // why he started it and where the name comes from (Nico 6/12: O1)
     founderWhy: 'He started it because developers were waiting weeks and paying hundreds of euros for a single render, while their buyers needed to see the project the day it went on sale. The name comes from omnia, Latin for “everything”, because everything a project needs to be seen comes from the same small team.',
-    auroraName: 'Aurora',
-    auroraRole: 'Client Care (assistant)',
-    auroraText: 'Before the call you’ll usually hear from Aurora on WhatsApp, who answers questions about orders, downloads and new projects and then finds a time for your call with Nicola.',
     // Clients (6/12, C3 N3): the names approved by Nico in one sentence, linked to their sites (lib/clients.ts);
     // the numbers are Stripe customers since 4/11/2026 (484 in 86 countries on 6/12, tests and Omnya City left out), written as a floor
     clientsA: 'Our clients',
@@ -901,11 +898,8 @@ const it: Dict = {
     founderName: 'Nicola Ghizzo',
     founderRole: 'Founder',
     founderAlt: 'Nicola Ghizzo, fondatore di Omnya Lab, ritratto in bianco e nero',
-    founderLine: 'Nicola ha aperto Omnya Lab nel 2025 ed è la persona con cui parli dalla prima call al giorno in cui ti arrivano le immagini, mentre un piccolo team ci lavora insieme a lui.',
+    founderLine: 'Nicola ha aperto Omnya Lab nel 2025 ed è la persona con cui parli in ogni call. Il team fa il lavoro e lui controlla tutto prima che arrivi a te.',
     founderWhy: 'L’ha aperto perché i developer aspettavano settimane e pagavano centinaia di euro per un solo render, mentre i loro clienti dovevano vedere il progetto il giorno in cui andava in vendita. Il nome viene da omnia, «tutto» in latino, perché tutto quello che serve per far vedere un progetto arriva dallo stesso piccolo team.',
-    auroraName: 'Aurora',
-    auroraRole: 'Client Care (assistente)',
-    auroraText: 'Prima della call di solito ti risponde Aurora su WhatsApp, per le domande su ordini, download e nuovi progetti, e poi trova un orario per la tua call con Nicola.',
     clientsA: 'I nostri clienti',
     clientsB: 'in tutto il mondo',
     clientsLead: 'Lavoriamo con studi e marchi come',

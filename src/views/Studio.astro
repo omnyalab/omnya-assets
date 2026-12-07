@@ -1,7 +1,7 @@
 ---
 // Studio: how we work, told with our own pictures.
 // 1. opening: one studio in Venice, clients all over the world, the globe (drag it)
-// 2. who's behind Omnya Lab: Nico's portrait in black and white, his line, Aurora
+// 2. who's behind Omnya Lab: Nico's portrait in black and white, his line, why Omnya
 // 2b. our clients: the names linked to their sites, then the numbers in one sentence
 // 3. from model to image: one frame, four stages (pinned and scrubbed on desktop,
 //    self-running on touch, a still grid with reduced motion)
@@ -65,7 +65,7 @@ const webMail = `mailto:${contact.email}?subject=${encodeURIComponent(S.webSubje
     <p class="st-intro__txt t-sub" data-fade>{S.introLine}</p>
   </section>
 
-  <!-- 2. Who's behind Omnya Lab (6/12, P3 R2a A1): Nico in black and white with a light fade, his line, then Aurora -->
+  <!-- 2. Who's behind Omnya Lab (6/12 P3 O1, 7/12 without Aurora): Nico in black and white with a light fade, he checks everything and does the calls, why Omnya -->
   <section class="st-team wrap" aria-labelledby="team-title">
     <h2 class="t-h2 sc-title" id="team-title" data-split>{S.teamA}{' '}<span class="mute">{S.teamB}</span></h2>
     <div class="st-team__grid">
@@ -76,10 +76,6 @@ const webMail = `mailto:${contact.email}?subject=${encodeURIComponent(S.webSubje
         <p class="st-team__name t-h3">{S.founderName}, <span class="mute">{S.founderRole}</span></p>
         <p class="t-sub st-team__line">{S.founderLine}</p>
         <p class="t-sub st-team__line" data-why>{S.founderWhy}</p>
-        <div class="st-aurora">
-          <p class="st-aurora__name">{S.auroraName}, <span class="mute">{S.auroraRole}</span></p>
-          <p class="st-aurora__text">{S.auroraText}</p>
-        </div>
       </div>
     </div>
   </section>

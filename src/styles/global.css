@@ -3255,16 +3255,13 @@ html[dir='rtl'] .hdr__nav, html[dir='rtl'] .hdr__end { margin-left: 0; margin-ri
 /* prices, the −30% and the clock read in the direction of their first letter: "+AED 1,940" and "−30%" stay left to right */
 html[dir='rtl'] :is(.ptable__was, .ptable__now, .ptable__save, .xmtop__pct, [data-bf-clock]) { unicode-bidi: plaintext; }
 
-/* Studio (6/12): who's behind Omnya Lab (Nico in black and white, then Aurora) and the clients we can name */
+/* Studio (6/12): who's behind Omnya Lab (Nico in black and white) and the clients we can name */
 .st-team { padding-bottom: var(--section); }
 .st-team__grid { display: grid; gap: 28px; margin-top: clamp(32px, 4vw, 56px); }
 .st-team__photo { margin: 0; width: min(100%, 420px); }
 .st-team__photo img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: cover; border-radius: 8px; background: #dcd7cf; }
 .st-team__name { margin: 0; }
 .st-team__line { margin: 18px 0 0; max-width: 34ch; color: #3a3936; }
-.st-aurora { margin-top: 32px; padding-top: 16px; border-top: 1px solid var(--line); max-width: 44ch; }
-.st-aurora__name { margin: 0; font-size: var(--fs-sub); letter-spacing: -0.02em; }
-.st-aurora__text { margin: 8px 0 0; color: #3a3936; }
 @media (min-width: 900px) {
   .st-team__grid { grid-template-columns: 5fr 7fr; gap: var(--g); align-items: end; }
 }
