@@ -72,8 +72,8 @@ const MIX: (`3d:${I3Id}` | string)[] = [
   '3d:waha', '17_the_townhall',
   '3d:altaselva', '01_penthouse_dubai',
   '3d:stadium', '05_corfu_resort',
-  '3d:marina', '07_elvira_dubai',
-  '3d:ballur', '24_dana',
+  '3d:marina', '24_dana',   /* DANA is vertical: it goes where the grid has a narrow place, Elvira (wide) in the wide one */
+  '3d:ballur', '07_elvira_dubai',
   '3d:house', '25_casa_cresta',
 ];
 

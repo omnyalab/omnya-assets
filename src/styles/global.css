@@ -3116,6 +3116,9 @@ button.pinfo { vertical-align: middle; position: relative; top: -0.06em; }
 @media (min-width: 900px) {
   .plist .i3card[data-slot='0'] { grid-column: 1 / span 7; }
   .plist .i3card[data-slot='1'] { grid-column: 9 / span 4; margin-top: 24vh; }
+  /* 9/12 (Nico: «perché tra i primi due c'è così tanto spazio vuoto?»): after a wide 3D the next project sits beside it,
+     narrow and a little lower, like the second 3D did before; with the usual 7 / span 6 it touched column 7 and dropped a row */
+  .plist .i3card[data-slot='0'] + .pcard[data-slot='1'] { grid-column: 9 / span 4; margin-top: 24vh; }
 }
 
 /* 11/11 (a buyer did not find the PDF under the offer): the download is the first thing on the page after a payment,
