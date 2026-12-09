@@ -103,7 +103,7 @@ const rows = [
         <h2 id="work-title">{H.selected}</h2>
       </div>
       <div class="plist__grid">
-        {items.map((it, i) => (it.i3 ? <I3dCard id={it.i3} slot={i % 7} badge={badge} ar={it.i3 === 'house' ? '4 / 5' : undefined} /> : <ProjectCard project={it.p!} slot={i % 7} sizes={sizes[i % 7]} />))}
+        {items.map((it, i) => (it.i3 ? <I3dCard id={it.i3} slot={i % 7} badge={badge} ar={it.i3 === 'house' ? '4 / 5' : undefined} eager={i === 0} /> : <ProjectCard project={it.p!} slot={i % 7} sizes={sizes[i % 7]} />))}
       </div>
     </section>
 

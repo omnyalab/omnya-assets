@@ -224,7 +224,7 @@ export function lazyVideos() {
       if (e.isIntersecting) { v.preload = 'auto'; v.play().catch(() => {}); } else v.pause();
       if (!v.dataset.on) { v.dataset.on = '1'; v.addEventListener('playing', () => v.classList.add('is-on'), { once: true }); }
     }),
-    { rootMargin: '200px 0px' }
+    { rootMargin: '60% 0px' }   /* 9/12: starts a little more than half a screen before the card, so it is already moving when you get there */
   );
   vids.forEach((v) => io.observe(v));
   onDestroy(() => io.disconnect());

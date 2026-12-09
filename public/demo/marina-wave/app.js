@@ -61,24 +61,39 @@
   // ------------------------------------------------------------------ loading (the veil counts the bytes)
   const IMG = {}, VID = {}, prog = new Map();
   const showPct = () => { let a = 0, b = 0; for (const [, v] of prog) { a += v[0]; b += v[1]; } $('pct').textContent = b ? Math.min(99, Math.floor(a / b * 100)) : 0; };
-  async function grab(url, type, need) {
-    const r = await fetch(url); if (!r.ok || !r.body) throw new Error(url);
-    const tot = +r.headers.get('content-length') || 3e6, rd = r.body.getReader(), parts = [];
-    if (need) prog.set(url, [0, tot]);
-    for (;;) { const { done, value } = await rd.read(); if (done) break; parts.push(value); if (need) { prog.get(url)[0] += value.length; showPct(); } }
-    return URL.createObjectURL(new Blob(parts, { type }));
+  // 9/12 (Nico: «caricarsi tutto super bene, senza casini»): what you are waiting for always comes first. While something
+  // is wanted now (urgent > 0) the clips loading for later stop reading, and at most two of them load at once,
+  // so a connection is always free for what you asked for.
+  let urgent = 0, bgOn = 0;
+  const nap = ms => new Promise(r => setTimeout(r, ms));
+  function needNow(pr) { urgent++; const done = () => { urgent--; }; pr.then(done, done); return pr; }
+  async function grab(url, type, need, ref) {
+    let slot = false;
+    while (ref && ref.bg && bgOn >= 2) await nap(150);
+    if (ref && ref.bg) { bgOn++; slot = true; }
+    try {
+      const r = await fetch(url, { priority: need || !ref || !ref.bg ? 'high' : 'low' }); if (!r.ok || !r.body) throw new Error(url);
+      const tot = +r.headers.get('content-length') || 3e6, rd = r.body.getReader(), parts = [];
+      if (need) prog.set(url, [0, tot]);
+      for (;;) {
+        while (ref && ref.bg && urgent > 0) await nap(120);
+        const { done, value } = await rd.read(); if (done) break; parts.push(value); if (need) { prog.get(url)[0] += value.length; showPct(); }
+      }
+      return URL.createObjectURL(new Blob(parts, { type }));
+    } finally { if (slot) bgOn--; }
   }
   function still(k) {
     if (IMG[k]) return IMG[k].p;
-    const im = new Image(); im.decoding = 'async'; im.src = DIR + k + '.webp';
-    IMG[k] = { im, p: im.decode().then(() => im, () => im) };
+    const im = new Image(); im.decoding = 'async'; im.fetchPriority = 'high'; im.src = DIR + k + '.webp';
+    IMG[k] = { im, p: needNow(im.decode().then(() => im, () => im)) };
     return IMG[k].p;
   }
-  function clip(k, need) {
-    if (VID[k]) return VID[k].p;
+  // bg: a clip loaded for later, which gives way; asking for it with now = true makes it wanted
+  function clip(k, need, now) {
+    if (VID[k]) { if (now || need) VID[k].bg = false; return VID[k].p; }
     const v = document.createElement('video'); v.muted = true; v.playsInline = true; v.preload = 'auto'; v.setAttribute('playsinline', ''); v.setAttribute('muted', '');
-    VID[k] = { v, ok: false, p: null };
-    VID[k].p = grab(DIR + k + '.mp4', 'video/mp4', need).then(u => new Promise(res => { v.src = u; v.addEventListener('loadeddata', () => { VID[k].ok = true; res(v); }, { once: true }); v.load(); }));
+    VID[k] = { v, ok: false, p: null, bg: !(now || need) };
+    VID[k].p = grab(DIR + k + '.mp4', 'video/mp4', need, VID[k]).then(u => new Promise(res => { v.src = u; v.addEventListener('loadeddata', () => { VID[k].ok = true; res(v); }, { once: true }); v.load(); }));
     return VID[k].p;
   }
   // the 180° turns: 61 frames each, the first one first, then coarse to fine so a quick drag already finds frames
@@ -91,7 +106,7 @@
       im.decode().then(() => { T.im[k] = im; T.ok[k] = true; T.n++; res(); }, () => res());
     });
     const order = [0]; for (const st of [12, 6, 3, 1]) for (let k = 0; k < NT; k += st) if (!order.includes(k)) order.push(k);
-    T.p = (async () => { await load(0); let i = 1; await Promise.all(Array.from({ length: 6 }, async () => { while (i < order.length) await load(order[i++]); })); })();
+    T.p = (async () => { await needNow(load(0)); let i = 1; await Promise.all(Array.from({ length: 6 }, async () => { while (i < order.length) await load(order[i++]); })); })();
     return T;
   }
   function nearest(T, k) { if (T.ok[k]) return k; for (let d = 1; d < NT; d++) { if (k - d >= 0 && T.ok[k - d]) return k - d; if (k + d < NT && T.ok[k + d]) return k + d; } return -1; }
@@ -133,8 +148,17 @@
     lastTap = null; ui(null); body.dataset.stop = 'moving'; tip.classList.remove('on');
     moving = { kind: 'wait', from, to, z0: cam.z };
     body.classList.add('moving');
-    if (p) {
-      await Promise.all(p.map(([k]) => clip(k)).concat(p.map(([, s]) => still(STILL[s])), [still(STILL[to])]));
+    let film = !!p;
+    if (film && !p.every(([k]) => VID[k] && VID[k].ok)) {
+      // 9/12: on a slow line the move never hangs: the clip if it is here within 1.2 s, otherwise the soft crossfade
+      urgent++;
+      const all = Promise.all(p.map(([k]) => clip(k, false, true)).concat(p.map(([, s]) => still(STILL[s])), [still(STILL[to])])).then(() => true, () => false);
+      film = await Promise.race([all, new Promise(r => setTimeout(() => r(false), 1200))]);
+      urgent--;
+      if (!film) for (const [k] of p) if (VID[k] && !VID[k].ok) VID[k].bg = true;
+    }
+    if (film) {
+      await Promise.all(p.map(([, s]) => still(STILL[s])).concat([still(STILL[to])]));
       moving = { kind: 'clip', list: p.slice(), from, to, z0: cam.z };
       playNext();
     } else {
@@ -520,7 +544,7 @@
   const veil = $('veil');
   const fail = setTimeout(() => veil.classList.add('fail'), 60000);
   Promise.all([
-    still('F001'), clip('S1', true),
+    still('F001'), Promise.race([clip('S1', true), nap(2500)]),   /* 9/12: on a slow line the scene opens anyway after 2.5 s; the first move keeps loading */
     document.fonts && document.fonts.load('500 13px SFP').catch(() => {}),
   ]).then(() => {
     clearTimeout(fail); $('pct').textContent = '100';

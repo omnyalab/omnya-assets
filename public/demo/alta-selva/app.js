@@ -64,31 +64,47 @@
   const IMG = {}, VID = {}, prog = new Map();
   let FORME = null;
   const showPct = () => { let a = 0, b = 0; for (const [, v] of prog) { a += v[0]; b += v[1]; } $('pct').textContent = b ? Math.min(99, Math.floor(a / b * 100)) : 0; };
-  async function grab(url, type, need) {
-    const r = await fetch(url); if (!r.ok || !r.body) throw new Error(url);
-    const tot = +r.headers.get('content-length') || 2e6, rd = r.body.getReader(), parts = [];
-    if (need) prog.set(url, [0, tot]);
-    for (;;) { const { done, value } = await rd.read(); if (done) break; parts.push(value); if (need) { prog.get(url)[0] += value.length; showPct(); } }
-    return URL.createObjectURL(new Blob(parts, { type }));
+  // 9/12 (Nico: «caricarsi tutto super bene, senza casini»): what you are waiting for always comes first. While something
+  // is wanted now (urgent > 0) the clips loading for later stop reading, so the whole line goes to what you asked for.
+  let urgent = 0;
+  const nap = ms => new Promise(r => setTimeout(r, ms));
+  function needNow(pr) { urgent++; const done = () => { urgent--; }; pr.then(done, done); return pr; }
+  // at most two clips load for later at the same time, so a connection is always free for what you ask for
+  let bgOn = 0;
+  async function grab(url, type, need, ref) {
+    let slot = false;
+    while (ref && ref.bg && bgOn >= 2) await nap(150);
+    if (ref && ref.bg) { bgOn++; slot = true; }
+    try {
+      const r = await fetch(url, { priority: need || !ref || !ref.bg ? 'high' : 'low' }); if (!r.ok || !r.body) throw new Error(url);
+      const tot = +r.headers.get('content-length') || 2e6, rd = r.body.getReader(), parts = [];
+      if (need) prog.set(url, [0, tot]);
+      for (;;) {
+        while (ref && ref.bg && urgent > 0) await nap(120);
+        const { done, value } = await rd.read(); if (done) break; parts.push(value); if (need) { prog.get(url)[0] += value.length; showPct(); }
+      }
+      return URL.createObjectURL(new Blob(parts, { type }));
+    } finally { if (slot) bgOn--; }
   }
   function still(k) {
     if (IMG[k]) return IMG[k].p;
-    const im = new Image(); im.decoding = 'async'; im.src = DIR + k + '.webp';
-    IMG[k] = { im, p: im.decode().then(() => im, () => im) };
+    const im = new Image(); im.decoding = 'async'; im.fetchPriority = 'high'; im.src = DIR + k + '.webp';
+    IMG[k] = { im, p: needNow(im.decode().then(() => im, () => im)) };
     return IMG[k].p;
   }
-  function clip(k, need) {
-    if (VID[k]) return VID[k].p;
+  // bg: a clip loaded for later, which gives way; asking for it with now = true makes it wanted (it never waits again)
+  function clip(k, need, now) {
+    if (VID[k]) { if (now || need) VID[k].bg = false; return VID[k].p; }
     const v = document.createElement('video'); v.muted = true; v.playsInline = true; v.preload = 'auto'; v.setAttribute('playsinline', ''); v.setAttribute('muted', '');
-    VID[k] = { v, ok: false, p: null };
-    VID[k].p = grab(DIR + k + '.mp4', 'video/mp4', need).then(u => new Promise(res => { v.src = u; v.addEventListener('loadeddata', () => { VID[k].ok = true; res(v); }, { once: true }); v.load(); }));
+    VID[k] = { v, ok: false, p: null, bg: !(now || need) };
+    VID[k].p = grab(DIR + k + '.mp4', 'video/mp4', need, VID[k]).then(u => new Promise(res => { v.src = u; v.addEventListener('loadeddata', () => { VID[k].ok = true; res(v); }, { once: true }); v.load(); }));
     return VID[k].p;
   }
-  const pano = {};
+  const pano = {}, panoIn = new Set();
   function panoImg(k) {
     if (pano[k]) return pano[k];
-    const im = new Image(); im.src = DIR + k + '.jpg';
-    return (pano[k] = im.decode().then(() => im, () => im));
+    const im = new Image(); im.fetchPriority = 'high'; im.src = DIR + k + '.webp';   /* 9/12: WebP, 45 % lighter than the JPEG, same picture */
+    return (pano[k] = needNow(im.decode().then(() => (panoIn.add(k), im), () => im)));
   }
 
   // ------------------------------------------------------------------ canvas size and the camera
@@ -137,16 +153,26 @@
   // ------------------------------------------------------------------ moves
   function path(a, b) { const i = ORDER.indexOf(a), j = ORDER.indexOf(b), out = []; const st = j > i ? 1 : -1; for (let k = i; k !== j; k += st) out.push(CLIP[ORDER[k] + '>' + ORDER[k + st]]); return out; }
   const DUR = { C1: 2.9, C2: 2.9, C2r: 2.9, C3: 3.2, C3r: 3.2, V2: 5.8, V2r: 5.8, V3: 5.8, V3r: 5.8 };
+  let asked = false;
   async function go(to) {
-    if (moving || to === stop) return;
+    if (moving || asked || to === stop) return;
     closeModal(true);
     const p = path(stop, to), tot = p.reduce((s, k) => s + (DUR[k] || 9), 0);
     hover = null; selected = null; lastTap = null; ui(null);
     const from = stop;
-    if (p.length && p.every(k => k) && tot <= 6.5) {
+    let film = p.length && p.every(k => k) && tot <= 6.5;
+    if (film && !p.every(k => VID[k] && VID[k].ok)) {
+      // 9/12 (Nico: «caricarsi tutto super bene»): on a slow line the move never hangs waiting for the clip
+      asked = true; document.body.classList.add('moving');
+      urgent++;
+      const all = Promise.all(p.map(k => clip(k, false, true))).then(() => still(STILL[to])).then(() => true, () => false);
+      film = await Promise.race([all, new Promise(r => setTimeout(() => r(false), 1200))]);
+      urgent--; asked = false;
+      if (!film) for (const k of p) if (VID[k] && !VID[k].ok) VID[k].bg = true;   /* not waited for any more: it goes back to loading for later */
+    }
+    if (film) {
       moving = { kind: 'clip', list: p.slice(), from, to, z0: cam.z };
       document.body.classList.add('moving');
-      for (const k of p) await clip(k);
       await still(STILL[to]);
       playNext();
     } else {
@@ -168,6 +194,7 @@
     document.body.classList.remove('moving');
     document.body.dataset.stop = stop; ui(stop); dirty = true;
     // the next clips in the background, nearest first
+    const R = { villa: VILLA, pent: ATTICO }[stop]; if (R) R.stanze.forEach(s => panoImg(s.pano));   /* 9/12: the rooms of this floor before anything else */
     const i = ORDER.indexOf(stop); for (const n of [ORDER[i + 1], ORDER[i - 1]]) { if (!n) continue; const k = CLIP[stop + '>' + n]; if (k) clip(k); still(STILL[n]); }
   }
 
@@ -391,8 +418,14 @@ void main(){
     $('still').hidden = true; pc.hidden = false; $('comp').hidden = false;
     $('mk').textContent = `${P.liv} · ROOM ${s.n}`; $('mn').textContent = s.nome; $('md').textContent = s.det;
     $('degs').textContent = 'OF 180° · LIVE VIEW'; $('hint').style.opacity = 1; $('hint').textContent = IT ? (PHONE ? 'Trascina col dito per guardarti intorno' : 'Trascina per guardarti intorno') : (PHONE ? 'Drag with your finger to look around' : 'Drag to look around');
+    const st = $('still'); st.style.objectPosition = ''; st.style.transform = ''; st.style.filter = '';
+    const wait = !panoIn.has(s.pano), sf = IMG[STILL[stop]];
+    if (wait && sf) { st.src = sf.im.src; st.hidden = false; st.style.filter = 'blur(18px) brightness(.8)'; st.style.transform = 'scale(1.12)'; pc.hidden = true; $('comp').hidden = true;
+      $('hint').textContent = IT ? 'Carico la stanza…' : 'Loading the room…'; }
     modal.hidden = false; requestAnimationFrame(() => modal.classList.remove('off'));
-    M.img = await panoImg(s.pano); if (!M.open) return;
+    M.img = await panoImg(s.pano); if (!M.open || M.room !== s) return;
+    if (wait) { st.hidden = true; st.style.filter = ''; st.style.transform = ''; pc.hidden = false; $('comp').hidden = false;
+      $('hint').textContent = IT ? (PHONE ? 'Trascina col dito per guardarti intorno' : 'Trascina per guardarti intorno') : (PHONE ? 'Drag with your finger to look around' : 'Drag to look around'); }
     requestAnimationFrame(panoLoop);
     // a short look to the right and back, so you see it turns
     setTimeout(() => { if (M.open && !M.moved) M.target = 18; }, 700);
@@ -537,7 +570,7 @@ void main(){
   Promise.all([
     fetch(ROOT + 'forme.json').then(r => r.json()).then(j => { FORME = j; }),
     still('C1-001'), still('C1-073'),
-    clip('C1', true),
+    Promise.race([clip('C1', true), nap(2500)]),   /* 9/12: on a slow line the scene opens anyway after 2.5 s; the first move keeps loading (a soft crossfade if you are quicker) */
     document.fonts && document.fonts.load('500 13px SFP').catch(() => {}),
   ]).then(() => {
     clearTimeout(fail); $('pct').textContent = '100';
@@ -545,7 +578,7 @@ void main(){
     body.dataset.stop = 'hero'; ui('hero'); dirty = true;
     requestAnimationFrame(loop);
     // then the rest, in the order you meet it
-    (async () => { for (const k of ['C2', 'C3']) await clip(k).catch(() => {}); for (const s of ['C2-073', 'C3-073', 'C5-073', 'C7-073', 'C7-050']) still(s); /* the backward moves load when you reach a stop (arrive) */ for (const k of ['V2', 'V3']) await clip(k).catch(() => {}); for (const k of ['F5', 'F6', 'F10', 'F11']) panoImg(k); })();
+    (async () => { for (const k of ['C2', 'C3']) await clip(k).catch(() => {}); for (const s of ['C2-073', 'C3-073', 'C5-073', 'C7-073', 'C7-050']) still(s); /* 9/12: the rooms before the long moves */ await Promise.all(['F5', 'F6', 'F10', 'F11'].map(panoImg)); /* the backward moves load when you reach a stop (arrive) */ for (const k of ['V2', 'V3']) await clip(k).catch(() => {}); })();
   }, err => { console.error(err); veil.classList.add('fail'); });
   window.__selva = { go, get stop() { return stop; }, get moving() { return moving; } };
 })();

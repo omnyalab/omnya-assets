@@ -74,7 +74,9 @@
     vids.forEach(function (v) {
       if (okV.has(v)) return;
       left++;
-      var want = v.__want, at = v.currentTime;
+      // 9/12: a video the page is starting right now (play() called, not paused) is never paused back here. A quick click
+      // (a trackpad tap: down and up in a few ms) came before its play() had finished and the flight froze on its first frame.
+      var want = v.__want || (v.__lp && !v.paused), at = v.currentTime;
       nudging = true; var pr; try { pr = play0.call(v); } catch (e) {} nudging = false;
       if (pr && pr.then) pr.then(function () { okV.add(v); v.__want = false; if (!want && !(v.__lp > t0)) { pause0.call(v); try { v.currentTime = at; } catch (e) {} } }, function () {});
     });

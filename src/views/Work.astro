@@ -42,7 +42,7 @@ const sizes = ['(min-width: 900px) 58vw, calc(100vw - 32px)', '(min-width: 900px
       {
         items.map((it, i) => {
           const s = shape(i, it.p ? it.p.cover.orientation : 'horizontal');
-          return it.i3 ? <I3dCard id={it.i3} slot={i % 4} kind="wcard" shape={s} ar={ar(s)} badge={badge} /> : <ProjectCard project={it.p!} slot={i % 4} sizes={sizes[i % 4]} kind="wcard" shape={s} ar={ar(s)} eager={i === 0} />;
+          return it.i3 ? <I3dCard id={it.i3} slot={i % 4} kind="wcard" shape={s} ar={ar(s)} badge={badge} eager={i === 0} /> : <ProjectCard project={it.p!} slot={i % 4} sizes={sizes[i % 4]} kind="wcard" shape={s} ar={ar(s)} eager={i === 0} />;
         })
       }
     </div>
