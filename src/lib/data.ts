@@ -59,3 +59,34 @@ export function deliverables(p: Project) {
   const films = p.videos.length;
   return { stills, films };
 }
+
+// The interactive 3D demos that can sit in the work grids (I3dCard)
+export type I3Id = 'house' | 'tower' | 'towers' | 'stadium' | 'waha' | 'aether' | 'ballur' | 'altaselva' | 'marina';
+export type WorkItem = { p?: Project; i3?: I3Id };
+
+// 9/12 (Nico): the work is a mix, one interactive 3D then one project of images and films, so the first screens
+// show everything we make and not only the 3D. Burj Al Waha first (now with the rooms you look around), then
+// The Townhall, Alta Selva, the penthouse with Davide Algranti, and so on. Out of the grids (their pages stay
+// online): the old SAMAR floor (tower), the three towers (towers) and Æther, the oldest and closest to the others.
+const MIX: (`3d:${I3Id}` | string)[] = [
+  '3d:waha', '17_the_townhall',
+  '3d:altaselva', '01_penthouse_dubai',
+  '3d:stadium', '05_corfu_resort',
+  '3d:marina', '07_elvira_dubai',
+  '3d:ballur', '24_dana',
+  '3d:house', '25_casa_cresta',
+];
+
+/** The work in the mixed order: on the home only the featured projects, on /work every project (the rest after). */
+export function workMix(onlyFeatured: boolean): WorkItem[] {
+  const pool = projects.filter((p) => !onlyFeatured || p.featured);
+  const out: WorkItem[] = [];
+  const used = new Set<string>();
+  for (const k of MIX) {
+    if (k.startsWith('3d:')) { out.push({ i3: k.slice(3) as I3Id }); continue; }
+    const p = pool.find((q) => q.id === k);
+    if (p) { out.push({ p }); used.add(p.id); }
+  }
+  for (const p of pool) if (!used.has(p.id)) out.push({ p });
+  return out;
+}

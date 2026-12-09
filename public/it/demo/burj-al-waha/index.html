@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <base href="/demo/burj-al-waha/">
+<script src="/demo/loadguard.js"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <title>Burj Al Waha · Scegli il piano · Omnya Lab</title>
@@ -20,12 +21,16 @@
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <!-- 25/11 (Nico): Burj Al Waha on the site, the real version of «18 Burj Al Waha Choose your floor» (engine of motore-choose,
      4K photo + the 4 Kling clips of the chain walk, re-encoded for the web: clip/ 1080p on computers, clipm/ 720p + 2k photo on phones).
-     The engine files are a copy; only engine.js reads its URL defaults from window.__Q0 (reale=1, ao=0). -->
+     The engine files are a copy; only engine.js reads its URL defaults from window.__Q0 (reale=1, ao=0).
+     9/12: the 29/11 version of the master: in the three rooms you look around a 180° panorama by dragging (pano/ on computers,
+     panom/ on phones), tower → sofa is one clip (K1c), then K2b to the kitchen. -->
 <style>
 html,body{margin:0;height:100%;background:#000;overflow:hidden;cursor:default;-webkit-tap-highlight-color:transparent}
 #c3,#ui{position:fixed;inset:0;width:100vw;height:100vh;object-fit:cover;display:block}
 #ui{pointer-events:none}
 body.auto,body.auto *{cursor:none}
+/* in the rooms you look around by dragging (engine 29/11); on a phone a sideways finger turns the view, up and down stays with the browser */
+body.giro180{cursor:grab;touch-action:pan-y}body.giro180.trascina{cursor:grabbing}
 /* loading: the tower photo under a dark veil, the number counts the clips as they arrive */
 .veil{position:fixed;inset:0;z-index:2147482000;display:grid;place-items:center;background:#07080a;transition:opacity .7s ease,visibility 0s linear .7s}
 .veil img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.55;filter:blur(6px) saturate(.9);transform:scale(1.04)}
@@ -99,6 +104,7 @@ const S = (await import('/demo/burj-al-waha/soggetti/torre-golf-b.js')).default;
 S.reale = { ...S.reale, cartella: '/demo/burj-al-waha/assets/reale/torre-golf-b/' };
 if (window.__PHONE) {
   S.reale.foto = { piani: '2k/1.jpg', dentro: '2k/1.jpg' };
+  if (S.reale.pano) S.reale.pano = Object.fromEntries(Object.entries(S.reale.pano).map(([k, v]) => [k, v.replace(/^pano\//, 'panom/')]));
   S.reale.clip = Object.fromEntries(Object.entries(S.reale.clip).map(([k, v]) => [k, v.map(n => n.replace(/^clip\//, 'clipm/'))]));
 }
 document.title = 'Burj Al Waha · ' + (window.__IT ? 'Scegli il piano' : 'Choose your floor') + ' · Omnya Lab';
@@ -115,17 +121,26 @@ try { await avvia(S); } catch (e) { console.error(e); document.getElementById('v
   const fire = (type, x, y) => window.dispatchEvent(new MouseEvent(type, { clientX: x, clientY: y, bubbles: true }));
   // the browser's own mouse events after a touch would click at once: they are stopped, ours go through
   ['mousemove', 'mousedown', 'mouseup', 'click'].forEach(t => window.addEventListener(t, e => { if (e.isTrusted && performance.now() - lastTouch < 900) e.stopImmediatePropagation(); }, true));
-  addEventListener('pointerdown', e => { if (e.pointerType !== 'touch') return; lastTouch = performance.now(); sx = e.clientX; sy = e.clientY; st0 = lastTouch; }, true);
+  // 9/12: in the rooms (engine 29/11) the finger turns the 180° view: down = press, moving = drag, up = release.
+  // The engine clicks on release when the finger did not travel, so a tap on the pill still goes on.
+  let room = false;
+  const inRoom = () => { const M = window.__motore; return !!(M && M.st && M.st.casa && M.reale && M.reale() && M.reale().trascina); };
+  addEventListener('pointerdown', e => { if (e.pointerType !== 'touch') return; lastTouch = performance.now(); sx = e.clientX; sy = e.clientY; st0 = lastTouch;
+    room = inRoom(); if (room) { last = null; fire('mousemove', sx, sy); fire('mousedown', sx, sy); } }, true);
+  addEventListener('pointermove', e => { if (e.pointerType !== 'touch' || !room) return; lastTouch = performance.now(); fire('mousemove', e.clientX, e.clientY); }, true);
+  addEventListener('pointercancel', e => { if (e.pointerType !== 'touch' || !room) return; room = false; fire('mouseup', sx + 1e4, sy); }, true);   // the browser took the gesture: the drag ends, no click
   addEventListener('pointerup', e => {
     if (e.pointerType !== 'touch') return; lastTouch = performance.now();
-    if (Math.hypot(e.clientX - sx, e.clientY - sy) > 14 || lastTouch - st0 > 700) return;   // a swipe (bars of the browser), not a tap
+    const tap = Math.hypot(e.clientX - sx, e.clientY - sy) <= 14 && lastTouch - st0 <= 700;
+    if (room) { room = false; fire('mouseup', tap ? sx : e.clientX, tap ? sy : e.clientY); return; }   // a tap clicks where the finger went down
+    if (!tap) return;   // a swipe (bars of the browser), not a tap
     const M = window.__motore; if (!M) return;
     fire('mousemove', e.clientX, e.clientY);
     const st = M.st;
-    if (st.hBtn) { last = null; fire('mousedown', e.clientX, e.clientY); return; }
+    if (st.hBtn) { last = null; fire('mousedown', e.clientX, e.clientY); fire('mouseup', e.clientX, e.clientY); return; }
     if (st.hover) {
       const id = st.hover.id;
-      if (id === last) { last = null; fire('mousedown', e.clientX, e.clientY); return; }
+      if (id === last) { last = null; fire('mousedown', e.clientX, e.clientY); fire('mouseup', e.clientX, e.clientY); return; }
       last = id; say(window.__IT ? 'Tocca di nuovo per entrare' : 'Tap again to go in'); return;
     }
     last = null;

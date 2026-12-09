@@ -150,7 +150,9 @@ export async function avvia(S) {
     M.accendi(st);
     const L = S.livelli[liv], shot = M.ripresa(liv, nodo, st);
     if (tp === 'mondo' && S.intro) { if (RE) RE.entra(st.tipoPrima || 'mondo', 'mondo', false); st.tipoPrima = 'mondo'; st.idPrima = L.id; fly.on = false; fly.P = null; setCam(fermo(shot)); introParti(); return; }   /* inizio a strisce: da fuori si vola sopra lo stadio, poi la card */
-    st.arrivato = -1; const arriva0 = () => { st.tIn = T.now; st.arrivato = liv; ui.arrivo(liv); }, arriva = () => (RE && RE.quandoArriva ? RE.quandoArriva(liv, arriva0) : arriva0());   /* versione vera delle torri: la UI arriva quando finisce la clip */
+    st.arrivato = -1; const arriva0 = () => { st.tIn = T.now; st.arrivato = liv; ui.arrivo(liv);
+      /* 29/11 (Nico: «nelle stanze posso fare il 180, vedo tutta la stanza scrollandola io»): nelle fermate col panorama ti guardi intorno col mouse appena arrivi */
+      const idA = S.livelli[liv].id; if (RE && RE.casa && S.reale && S.reale.panoAuto && S.reale.pano && S.reale.pano[idA]) { st.casa = true; st.tCasa = T.now; RE.casa(true, idA); } }, arriva = () => (RE && RE.quandoArriva ? RE.quandoArriva(liv, arriva0) : arriva0());   /* versione vera delle torri: la UI arriva quando finisce la clip */
     if (shot && Q.get('etic')) { const da = st.tipoPrima || 'mondo', a = S.livelli[liv].tipo, nomi = { 'mondo>zone': "da fuori dritti nell'oculo", 'zone>blocchi': 'verso la tribuna', 'blocchi>posti': 'sul blocco', 'posti>dentro': 'entri nel posto e ti giri sul campo',
       'dentro>blocchi': 'Not satisfied: torni alla tribuna', 'dentro>vip': 'verso il box VIP', 'vip>dentro': 'ti siedi in poltrona e ti giri', 'dentro>booked': 'su sopra lo stadio · Booked', 'booked>mondo': 'da capo' };
       st.clipN = (st.clipN || 0) + 1; st.clipT = `C${st.clipN} · ${nomi[da + '>' + a] || a} · ${((shot.dur || L.volo || 2.4) + (shot.poi ? shot.poi.dur || 1.6 : 0)).toFixed(0)} s`; }
@@ -204,8 +206,12 @@ export async function avvia(S) {
   function clic(x, y) { const h = pickAt(x, y); if (!h) return; if (h.bottone) return azione(h.bottone); scegli(h); }
   function azione(b) { if (b === 'scegliUltimo') { if (st.ultimoHover) scegli(st.ultimoHover); else if (M.nodoStanza) scegli(M.nodoStanza()); else { const g = S.giri && Object.values(S.giri)[0], p = g && g.passi.find(q => q.clic && q.piano != null), to = p && M.punto(p, st, proietta, ui); if (to) clic(...to); } return; }   /* sito 25/11: Enter senza essere passati su un piano = il piano della card (prima non faceva niente) */ if (b === 'avanti') st.liv === 0 ? entra(1, null) : conferma(); else if (b === 'upgrade' || b === 'vip') entra(livDi('vip'), null); else if (b === 'altro') entra(livDi('blocchi'), st.sel[livDi('blocchi') - 1]); else if (b === 'conferma') conferma(); else if (b === 'tieni') entra(livDi('dentro'), null); else if (b === 'indietro') indietro(); else if (b === 'rifai') entra(0, null); else if (b === 'casa') { st.casa = true; st.tCasa = T.now; st.casaBase = null; st.yawCasa = 0; if (!RE) { fly.on = false; fly.P = null; } if (RE && RE.casa) RE.casa(true, S.livelli[st.liv].id); }   /* «View the house» (Nico 21/11): ti guardi intorno nella casa col mouse */
     else if (b.startsWith('liv:')) entra(+b.slice(4), null); }
-  addEventListener('mousemove', e => { if (mouse.vero) muovi(...toCanvas(e)); });
-  addEventListener('mousedown', e => { if (mouse.vero) clic(...toCanvas(e)); });
+  addEventListener('mousemove', e => { if (mouse.vero) muovi(...toCanvas(e)); if (drag.on && RE && RE.trascina) { RE.trascina(e.clientX - drag.x, cv3.getBoundingClientRect().width); drag.x = e.clientX; } });
+  /* 29/11 (Nico): nelle stanze ti guardi intorno tenendo premuto il tasto sinistro e trascinando a destra e a sinistra */
+  const drag = { on: false, x: 0 }; st.mouseVero = mouse.vero;
+  addEventListener('mousedown', e => { if (mouse.vero && st.casa && RE && RE.trascina && e.button === 0) { drag.on = true; drag.x = drag.x0 = e.clientX; document.body.classList.add('trascina'); } });
+  addEventListener('mouseup', e => { if (drag.on && Math.abs(e.clientX - drag.x0) < 6) clic(...toCanvas(e)); drag.on = false; document.body.classList.remove('trascina'); });
+  addEventListener('mousedown', e => { if (mouse.vero && !(st.casa && RE && RE.trascina)) clic(...toCanvas(e)); });   /* nelle stanze il clic parte al rilascio, se non hai trascinato */
   addEventListener('keydown', e => {
     if (e.key === 'r' || e.key === 'R') { tour.on = false; const I0 = S.inizio || 0; entra(I0, null); fly.on = false; fly.P = null; setCam(fermo(M.ripresa(I0, null, st))); st.arrivato = I0; if (RE && RE.reset) RE.reset(S.livelli[I0].id); introParti(); }
     if (e.key === 'Escape' || e.key === 'Backspace') indietro();
@@ -230,7 +236,7 @@ export async function avvia(S) {
     if (p.pausa != null) { if ((fly.on && !fly.libero) || st.pend) { tour.t0 = T.now; return; } if (el >= p.pausa) next(); return; }   /* pausa: conta dall'arrivo, anche se la camera scivola ancora */
     if ((fly.on && !fly.libero) || st.pend) { tour.t0 = T.now; return; }
     if (!tour.da) { const to = (p.poltrona != null && RE && RE.puntoVip && RE.puntoVip(p.poltrona)) || M.punto(p, st, proietta, ui);
-      if (!to && (p.bottone || p.poltrona != null) && (tour.attesa = (tour.attesa || 0) + 1) < 72) { tour.t0 = T.now; return; }   // il bottone non c'è ancora: aspetta che compaia
+      if (!to && (p.bottone || p.poltrona != null) && (tour.attesa = (tour.attesa || 0) + 1) < 900) { tour.t0 = T.now; return; }   // il bottone non c'è ancora: aspetta che compaia (29/11: nelle stanze esce dopo 3,5 s, si aspetta fino a ~15 s)
       tour.attesa = 0; tour.da = [...tour.cur]; tour.to = to || tour.cur; tour.t0 = T.now; }
     const dur = p.dur ?? 0.9, u = ease(clamp((T.now - tour.t0) / dur));
     tour.cur = [lerp(tour.da[0], tour.to[0], u), lerp(tour.da[1], tour.to[1], u)]; muovi(...tour.cur);
@@ -249,13 +255,14 @@ export async function avvia(S) {
   function frame() {
     if (!REC) { const t = performance.now() / 1000; tick(Math.min(0.05, t - T.last)); T.last = t; }
     stepTour(); stepFly(); guardaCasa(); passaPend(); if (M.ogniFrame) M.ogniFrame(T.now, st, cam);
+    document.body.classList.toggle('giro180', !!(st.casa && mouse.vero && RE));
     if (RE) RE.disegna(st, fly.on); else composer.render(); ui.disegna(st, tour.on ? tour.cur : (mouse.vero ? null : tour.cur), T.now); if (Q.get('etic')) ui.etichetta(st, fly.on);
     if (!REC) requestAnimationFrame(frame);
   }
   // avvio
   const s0 = Q.get('shot'), I0 = S.inizio || 0; entra(I0, null); fly.on = false; fly.P = null; setCam(fermo(M.ripresa(I0, null, st))); st.arrivato = I0; introParti();   /* S.inizio: le torri partono già da «choose your floor» */
   if (s0) { const s = S.riprese?.[s0] || M.ripresaNome?.(s0, st); if (s) { if (s.liv != null) { st.liv = s.liv; st.sel = s.sel || []; M.accendi(st); } setCam(s); } }
-  if (Q.get('auto')) mouse.vero = false;
+  if (Q.get('auto')) mouse.vero = false; st.mouseVero = mouse.vero;
   await ui.pronta; if (M.pronta) await M.pronta;
   if (Q.get('reale') === '1' && S.reale) { RE = await (S.reale.modulo === 'torre' ? creaRealeTorre : creaReale)(S, M, { renderer, scene, camera, T, W, H, ui, REC }); RE.entra('mondo', 'mondo', false, { da: null, a: S.livelli[st.liv].id }); introParti(); }   /* le strisce ripartono insieme alla clip d'arrivo */
   ui.sfondo = RE ? (RE.sfondo || document.getElementById('reale')) : cv3; ui.reale = RE;   // le carte di vetro sfocano quello che c'è sotto

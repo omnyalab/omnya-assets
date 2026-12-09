@@ -209,3 +209,27 @@ BALLUR = [
     ("name: 'Tower view'", "name: 'La torre'"),
 ]
 make(P('demo/burj-al-ballur/index.html'), P('it/demo/burj-al-ballur/index.html'), '/demo/burj-al-ballur/', BALLUR)
+
+# 9/12 (Nico): Alta Selva, the forest tower of the reel «This is how penthouses will be sold in 2027», now live.
+# Its page reads the few Italian words it needs from <html lang> (loading, turn your phone, the drag hint); the interface stays in English like the reel.
+SELVA = [
+    ('<html lang="en"', '<html lang="it"'),
+    ('<title>Alta Selva · Choose your floor · Omnya Lab</title>', '<title>Alta Selva · Scegli il piano · Omnya Lab</title>'),
+    ('content="Alta Selva · Choose your floor · Omnya Lab"', 'content="Alta Selva · Scegli il piano · Omnya Lab"'),
+    ('A tower of trees in interactive 3D by Omnya Lab: pick a block and a floor, step inside the sky villa and the penthouse and look around.',
+     'Una torre di alberi in 3D interattivo di Omnya Lab: scegli un blocco e un piano, entri nella sky villa e nell’attico e ti guardi intorno.'),
+    ('https://www.omnyalab.com/demo/alta-selva/"', 'https://www.omnyalab.com/it/demo/alta-selva/"'),
+]
+make(P('demo/alta-selva/index.html'), P('it/demo/alta-selva/index.html'), '/demo/alta-selva/', SELVA)
+
+# 9/12 (Nico): Marina Wave, the condo of the reel «Claude built this», now live. Like Alta Selva, the page reads its few
+# Italian words from <html lang>; the interface stays in English like the reel.
+MARINA = [
+    ('<html lang="en"', '<html lang="it"'),
+    ('<title>Marina Wave · Pick a home · Omnya Lab</title>', '<title>Marina Wave · Scegli la casa · Omnya Lab</title>'),
+    ('content="Marina Wave · Pick a home · Omnya Lab"', 'content="Marina Wave · Scegli la casa · Omnya Lab"'),
+    ('Sea-view residences above Dubai Marina in interactive 3D by Omnya Lab: open the building, pick a home, look around inside and drop down to the street.',
+     'Case vista mare sopra la Dubai Marina in 3D interattivo di Omnya Lab: apri il palazzo, scegli una casa, ti guardi intorno dentro e scendi fino alla strada.'),
+    ('https://www.omnyalab.com/demo/marina-wave/"', 'https://www.omnyalab.com/it/demo/marina-wave/"'),
+]
+make(P('demo/marina-wave/index.html'), P('it/demo/marina-wave/index.html'), '/demo/marina-wave/', MARINA)

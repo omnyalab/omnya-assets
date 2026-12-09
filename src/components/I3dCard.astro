@@ -3,9 +3,10 @@
 // picture is a moving preview, it carries an "Interactive 3D" badge and opens the live 3D.
 import Arrow from './Arrow.astro';
 import { t, langFromPath } from '../i18n';
+import type { I3Id } from '../lib/data';
 
 interface Props {
-  id: 'house' | 'tower' | 'towers' | 'stadium' | 'waha' | 'aether' | 'ballur';
+  id: I3Id;
   slot: number;
   kind?: 'pcard' | 'wcard';
   shape?: string;
@@ -27,6 +28,9 @@ const media = {
   aether: { href: `${lang === 'it' ? '/it' : ''}/demo/aether/`, video: '/interactive/aether.mp4', videoM: '/interactive/aether-m.mp4', pic: '/interactive/aether', cat: 'real-estate' },
   // 25/11 (Nico): the Riyadh mega project, Burj Al Ballur (views page like the three towers, purple)
   ballur: { href: `${lang === 'it' ? '/it' : ''}/demo/burj-al-ballur/`, video: '/interactive/ballur.mp4', videoM: '/interactive/ballur-m.mp4', pic: '/interactive/ballur', cat: 'real-estate' },
+  // 9/12 (Nico): the two newest, Alta Selva (the forest tower with the penthouses) and Marina Wave (the condo that opens)
+  altaselva: { href: `${lang === 'it' ? '/it' : ''}/demo/alta-selva/`, video: '/interactive/altaselva.mp4', videoM: '/interactive/altaselva-m.mp4', pic: '/interactive/altaselva', cat: 'real-estate' },
+  marina: { href: `${lang === 'it' ? '/it' : ''}/demo/marina-wave/`, video: '/interactive/marina.mp4', videoM: '/interactive/marina-m.mp4', pic: '/interactive/marina', cat: 'real-estate' },
 }[id];
 ---
 

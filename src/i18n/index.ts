@@ -122,6 +122,8 @@ const en = {
       waha: { name: 'Burj Al Waha', text: 'Pick a floor of the glass tower and walk through The Sky Diwan.', alt: 'A glass tower on the Dubai Hills golf course at sunset, the camera flying in through the glass to a lounge' },
       aether: { name: 'Æther', text: 'Pick a floor, fly in and look around the house.', alt: 'A split glass tower at the end of a long pool at sunset, the camera flying up into a majlis' },
       ballur: { name: 'Burj Al Ballur', text: 'The new Riyadh mega project: pick a view and fly around it.', alt: 'A crystal tower over Riyadh at night, the camera flying from the whole tower down to a sky pool' },
+      altaselva: { name: 'Alta Selva', text: 'Pick a block and a floor of the forest tower, then look around the sky villa and the penthouse.', alt: 'A tower covered in trees rising out of the fog, the camera flying in to a floor that opens up' },
+      marina: { name: 'Marina Wave', text: 'Open the building floor by floor and step inside the homes.', alt: 'A building with wave-shaped balconies on Dubai Marina at dusk, the top floors lifting to show the homes inside' },
     },
   },
   home: {
@@ -815,6 +817,8 @@ const it: Dict = {
       waha: { name: 'Burj Al Waha', text: 'Scegli un piano della torre di vetro e cammini dentro The Sky Diwan.', alt: 'Una torre di vetro sul golf di Dubai Hills al tramonto, la camera che entra dalla vetrata in un salotto' },
       aether: { name: 'Æther', text: 'Scegli un piano, entri in volo e ti guardi intorno in casa.', alt: 'Una torre di vetro divisa in due in fondo a una lunga vasca al tramonto, la camera che sale fino a un majlis' },
       ballur: { name: 'Burj Al Ballur', text: 'Il nuovo mega progetto di Riyadh: scegli una vista e ci voli intorno.', alt: 'Una torre di cristallo su Riyadh di notte, la camera che vola dalla torre intera fino a una piscina in cielo' },
+      altaselva: { name: 'Alta Selva', text: 'Scegli un blocco e un piano della torre nel bosco, poi ti guardi intorno nella sky villa e nell’attico.', alt: 'Una torre piena di alberi che esce dalla nebbia, la camera che vola fino a un piano che si apre' },
+      marina: { name: 'Marina Wave', text: 'Apri il palazzo piano per piano ed entri nelle case.', alt: 'Un palazzo con balconi a onda sulla Dubai Marina al tramonto, i piani alti che si alzano e mostrano le case dentro' },
     },
   },
   home: {

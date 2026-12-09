@@ -16,7 +16,7 @@ export async function creaRealeTorre(S, M, { renderer, scene, camera, T, W, H, u
   const R = S.reale, base = new URL(R.cartella, location.href).href, F = 1 / 24;
   const box = document.createElement('div'); box.id = 'reale'; box.style.cssText = 'position:fixed;inset:0;overflow:hidden;background:#000;pointer-events:none;isolation:isolate';
   document.body.insertBefore(box, document.getElementById('ui'));
-  const css = 'position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;opacity:0;';
+  const css = 'position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;opacity:0;will-change:opacity;';   /* 29/11: ogni strato è suo (la foto 4K non si ridisegna quando ricompare dopo «Step outside»: era un blocco da 70 ms) */
   let zz = 1; const sopra = el => { el.style.zIndex = String(++zz); };
 
   // ---------- foto 4K ----------
@@ -73,8 +73,35 @@ export async function creaRealeTorre(S, M, { renderer, scene, camera, T, W, H, u
   /* Nico 24/11: modi nuovi di accendere il piano, fatti coi pixel veri della foto (seguono il vetro): ?luce=ambra|accese|riflettore|contorno|riflesso */
   const MODO = new URLSearchParams(location.search).get('luce') || R.stileLuce || 'ambra';
   const ombre = [tela(MW, MH), tela(MW, MH)]; ombre.forEach(c => { c.style.cssText = css + 'z-index:899999'; box.appendChild(c); });
-  const picCache = new Map(); function picFoto() { const im = foto && FOTO[foto]; if (!im) return null; if (picCache.has(foto)) return picCache.get(foto); const c = tela(MW, MH), x = c.getContext('2d'); x.drawImage(im, 0, 0, MW, MH); const d = x.getImageData(0, 0, MW, MH).data; picCache.set(foto, d); return d; }
+  const picCache = new Map(); function picFotoDi(k) { const im = k && FOTO[k]; if (!im) return null; if (picCache.has(k)) return picCache.get(k); const c = tela(MW, MH), x = c.getContext('2d'); x.drawImage(im, 0, 0, MW, MH); const d = x.getImageData(0, 0, MW, MH).data; picCache.set(k, d); return d; }
+  const picFoto = () => picFotoDi(foto);
   let qualeLuce = 0, chiave = ''; const cacheLuce = new Map();
+  /* 29/11 (Nico: «lagga un sacco»): ogni piano nuovo sotto il mouse costava 70-250 ms (tutto lo schermo pixel per pixel + un passaggio 3D che coi rettangoli non serve).
+     Ora coi rettangoli misurati si calcola solo il rettangolo del piano più 4 px intorno: stessi pixel, meno di 1 ms. */
+  const MS0 = MODO.split(/[+ ,]/), ACC = MS0.includes('accese'), CONT = MS0.includes('contorno'), RIFL = MS0.includes('riflettore'), RIF = MS0.includes('riflesso');
+  const OMBRA_FUORI = Math.round(255 * (RIFL ? 0.46 : CONT ? 0.12 : 0));
+  let ombraBase = null;
+  function modoRett(c, oC, hv) {
+    const x = c.getContext('2d'), ox = oC.getContext('2d'), P = picFoto(), RT = S.rettangoli, r = hv.rett, sx = MW / RT.foto[0], sy = MH / RT.foto[1];
+    const ax = r.x0 * sx, bx = (r.x1 + 1) * sx, ay = r.y0 * sy, by = (r.y1 + 1) * sy, x0 = Math.floor(ax), x1 = Math.ceil(bx), y0 = Math.floor(ay), y1 = Math.ceil(by);
+    const G = 4, rx0 = Math.max(0, x0 - G), ry0 = Math.max(0, y0 - G), rx1 = Math.min(MW, x1 + G), ry1 = Math.min(MH, y1 + G), rw = rx1 - rx0, rh = ry1 - ry0;
+    const m = new Float32Array(rw * rh), mg = (xx, yy) => (xx < rx0 || yy < ry0 || xx >= rx1 || yy >= ry1) ? 0 : m[(yy - ry0) * rw + (xx - rx0)];
+    for (let yy = Math.floor(ay); yy < Math.ceil(by); yy++) { const fy = Math.min(1, yy + 1 - ay, by - yy); for (let xx = Math.floor(ax); xx < Math.ceil(bx); xx++) { const fx = Math.min(1, xx + 1 - ax, bx - xx); if (xx >= rx0 && yy >= ry0 && xx < rx1 && yy < ry1) m[(yy - ry0) * rw + (xx - rx0)] = Math.max(0, fx) * Math.max(0, fy); } }
+    const id = new ImageData(rw, rh), d = id.data, od = new ImageData(rw, rh), o = od.data, cx = (x0 + x1) / 2, wS = (x1 - x0) * 0.09, k = R.luceNuova ?? 1;
+    for (let yy = ry0; yy < ry1; yy++) for (let xx = rx0; xx < rx1; xx++) { const li = (yy - ry0) * rw + (xx - rx0), q = li * 4, gq = (yy * MW + xx) * 4, mm = m[li], pr = P ? P[gq] : 200, pg = P ? P[gq + 1] : 170, pb = P ? P[gq + 2] : 130;
+      let rr = 0, g = 0, b = 0;
+      if (ACC) { rr = (255 - pr) * 0.55 * mm + 12 * mm; g = (255 - pg) * 0.48 * mm + 6 * mm; b = (255 - pb) * 0.34 * mm; }
+      else { const boost = RIFL ? 0.75 : RIF ? 0.5 : CONT ? 0.3 : 0; rr = pr * boost * mm + (RIFL ? 14 : 0) * mm; g = pg * boost * mm + (RIFL ? 10 : 0) * mm; b = pb * boost * mm * 0.85; }
+      if (CONT) { const e = xx > 0 && yy > 0 && xx < MW - 1 && yy < MH - 1 ? Math.abs(mg(xx + 1, yy) - mg(xx - 1, yy)) + Math.abs(mg(xx, yy + 1) - mg(xx, yy - 1)) : 0, l = Math.min(1, e * 1.6); rr += 255 * l; g += 246 * l; b += 228 * l; }
+      if (RIF) { const t = (xx - cx) + (yy - (y0 + y1) / 2) * 1.8, s2 = Math.exp(-(t * t) / (2 * wS * wS)); rr += 120 * s2 * mm; g += 124 * s2 * mm; b += 132 * s2 * mm; }
+      const ombra = RIFL ? 0.46 * (1 - mm) : CONT ? 0.12 * (1 - mm) : 0;
+      d[q] = Math.min(255, rr * k); d[q + 1] = Math.min(255, g * k); d[q + 2] = Math.min(255, b * k); d[q + 3] = 255; o[q + 3] = Math.round(255 * ombra); }
+    const reg = tela(rw, rh); reg.getContext('2d').putImageData(id, 0, 0);
+    x.clearRect(0, 0, MW, MH); x.fillStyle = '#000'; x.fillRect(0, 0, MW, MH); x.filter = `blur(${MW / 1920}px)`; x.drawImage(reg, rx0, ry0); x.filter = 'none';
+    if (!ombraBase) { ombraBase = new ImageData(MW, MH); if (OMBRA_FUORI) for (let i = 3; i < ombraBase.data.length; i += 4) ombraBase.data[i] = OMBRA_FUORI; }
+    ox.putImageData(ombraBase, 0, 0); ox.putImageData(od, rx0, ry0);
+  }
+  if (S.rettangoli && MODO !== 'ambra') for (const k of Object.keys(FOTO)) picFotoDi(k);   /* i pixel della foto si leggono al caricamento, non al primo piano (era il blocco da 250 ms) */
   function modoNuovo(c, oC, hv) {
     const x = c.getContext('2d'), ox = oC.getContext('2d'), P = picFoto(), m = new Float32Array(MW * MH);
     let x0 = MW, x1 = 0, y0 = MH, y1 = 0;
@@ -104,6 +131,7 @@ export async function creaRealeTorre(S, M, { renderer, scene, camera, T, W, H, u
   }
   function rendiLuce(c, oC, hv) {
     const fas = M.info.fascia, x = c.getContext('2d'); x.clearRect(0, 0, MW, MH); if (!fas || !fas.children.length) return;
+    if (MODO !== 'ambra' && S.rettangoli && hv && hv.rett) { modoRett(c, oC, hv); return; }   /* 29/11: coi rettangoli il passaggio 3D non serve */
     const fog = scene.fog, tm = renderer.toneMapping, auto = renderer.autoClear, ombre = renderer.shadowMap.autoUpdate, cc = renderer.getClearColor(new THREE.Color()), ca = renderer.getClearAlpha();
     scene.fog = null; renderer.toneMapping = THREE.NoToneMapping; renderer.shadowMap.autoUpdate = false;
     renderer.setRenderTarget(rt); renderer.setClearColor(0x000000, 1); renderer.clear();
@@ -141,7 +169,8 @@ export async function creaRealeTorre(S, M, { renderer, scene, camera, T, W, H, u
   function panoTex(P) { if (!P.tex) { const t = new THREE.Texture(P.im); t.colorSpace = THREE.NoColorSpace; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = pr.capabilities.getMaxAnisotropy(); t.needsUpdate = true; P.tex = t; } return P.tex; }
   let casa = null, tCasa = T.now;   // { key, yaw, uscita, chiude }
   function disegnaPano() { const P = PANO[casa.key], m = P.meta, v = THREE.MathUtils.degToRad((m.fov || 70) / 2), kk = 2 * Math.tan(v), Hc = THREE.MathUtils.degToRad(m.gradi || 187.2);
-    Object.assign(pmat.uniforms.tex, { value: panoTex(P) }); pmat.uniforms.yaw.value = casa.yaw; pmat.uniforms.pitch.value = m.pitch || 0; pmat.uniforms.tanV.value = Math.tan(v); pmat.uniforms.k.value = kk; pmat.uniforms.Hc.value = Hc; pr.render(pscene, pcam); }
+    Object.assign(pmat.uniforms.tex, { value: panoTex(P) }); pmat.uniforms.yaw.value = casa.yaw; pmat.uniforms.pitch.value = m.pitch || 0; pmat.uniforms.tanV.value = Math.tan(v); pmat.uniforms.k.value = m.k || kk;   /* 29/11: un panorama può essere più alto dello schermo (k dell'immagine, fov dello schermo) */ pmat.uniforms.Hc.value = Hc; pr.render(pscene, pcam); }
+  const limiti = P => { const ym = yawMax(P); return [P.meta.yawMin != null ? Math.min(ym, -THREE.MathUtils.degToRad(P.meta.yawMin)) : ym, P.meta.yawMax != null ? Math.min(ym, THREE.MathUtils.degToRad(P.meta.yawMax)) : ym]; };   /* 29/11: quanto si gira a sinistra e a destra */
   const yawMax = P => { const v = THREE.MathUtils.degToRad((P.meta.fov || 70) / 2), hv = 2 * Math.atan(Math.tan(v) * W / H); return Math.max(0, (THREE.MathUtils.degToRad(P.meta.gradi || 187.2) - hv) / 2); };
   if (Object.keys(PANO).length) { panoPronto(); for (const P of Object.values(PANO)) pr.initTexture(panoTex(P)); }   /* texture già sulla scheda video all'avvio: al clic su «View the house» niente scatto (21/11) */
   function chiudiCasa(dur = 0.25) { if (!casa || casa.chiude) return; casa.chiude = true; fade(pc, 0, dur); tardi(() => { casa = null; }, dur); }
@@ -168,7 +197,8 @@ export async function creaRealeTorre(S, M, { renderer, scene, camera, T, W, H, u
     quandoArriva(liv, fn) { const id = S.livelli[liv].id, s = poi || seq;
       if (s && s.aId === id) { s.att.push({ lead: anticipo(id), fn }); return; }
       if (diss && T.now < diss.fine) { diss.att.push(fn); return; } fn(); },
-    casa(on, id) { if (!on || !PANO[id]) return; panoPronto(); casa = { key: id, yaw: 0 }; tCasa = T.now; disegnaPano(); pc.style.opacity = '0'; fade(pc, 1, 0.35); },
+    trascina(dx, w) { if (!casa || casa.uscita) return; const P = PANO[casa.key], [yL, yR] = limiti(P), hv = 2 * Math.atan(Math.tan(THREE.MathUtils.degToRad((P.meta.fov || 70) / 2)) * W / H); casa.target = Math.max(-yL, Math.min(yR, (casa.target || 0) - dx / w * hv)); },
+    casa(on, id) { if (!on || !PANO[id]) return; panoPronto(); casa = { key: id, yaw: 0, target: 0 }; tCasa = T.now; disegnaPano(); pc.style.opacity = '0'; fade(pc, 1, 0.35); },
     reset(id) {   /* da capo (R, giro automatico): via ogni dissolvenza rimasta, la foto d'arrivo subito piena (21/11: prima il giro partiva dal nero) */
       for (const v of Object.values(V)) { v.pause(); v.style.opacity = '0'; } tw.clear(); for (const im of Object.values(FOTO)) im.style.opacity = '0';
       seq = poi = diss = null; tieni = null; senza = false; tardivi.length = 0; foto = null; fotoIn(id, 0); chiave = ''; casa = null; pc.style.opacity = '0'; },
@@ -183,7 +213,7 @@ export async function creaRealeTorre(S, M, { renderer, scene, camera, T, W, H, u
         if (seq) { const r = restante(seq); seq.att = seq.att.filter(a => { if (r <= a.lead) { a.fn(); return false; } return true; }); }
       }
       if (diss && T.now >= diss.fine) { const f = diss.att; diss = null; f.forEach(fn => fn()); }
-      if (casa) { const P = PANO[casa.key], dt = Math.max(0, Math.min(0.1, T.now - tCasa)), ym = yawMax(P), obj = casa.uscita ? 0 : ((st.mx ?? 0.5) - 0.5) * 2 * ym, y0 = casa.yaw;
+      if (casa) { const P = PANO[casa.key], dt = Math.max(0, Math.min(0.1, T.now - tCasa)), ym = yawMax(P), mx2 = ((st.mx ?? 0.5) - 0.5) * 2, [yL, yR] = limiti(P), obj = casa.uscita ? 0 : st.mouseVero ? (casa.target || 0) : mx2 * (mx2 < 0 ? yL : yR),   /* 29/11 (Nico): col mouse vero si gira trascinando col tasto premuto; nel giro automatico segue il cursore */   /* 29/11: un panorama può girare più da un lato che dall'altro (yawMin/yawMax nel json) */ y0 = casa.yaw;
         casa.yaw += (obj - casa.yaw) * (1 - Math.exp(-dt / (casa.uscita ? 0.16 : 0.3))); if (Math.abs(casa.yaw - y0) > 1e-5) disegnaPano();
         if (casa.uscita && Math.abs(casa.yaw) < 0.004 && !casa.chiude) { casa.yaw = 0; disegnaPano(); chiudiCasa(0.25); } }
       tCasa = T.now;

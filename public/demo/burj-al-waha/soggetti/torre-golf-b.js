@@ -24,19 +24,21 @@ export default {
   ...A, id: 'torre-golf-b', nome: 'Torre golf B',
   torre: { ...A.torre, logge },
   casa: { ...A.casa, vetri: { dx: [43.1] }, passaggio: null, uscita: { lato: 'dx', x: 999, w: 0 }, pianoSpeciale: { n: 11, lato: 'dx', nome: 'The Sky Diwan' } },
-  benvenuto: { sopra: 'Welcome to', titolo: 'The Sky Diwan', ar: 'الديوان', sotto: 'Level 11B · Burj Al Waha', piano: 'Floor 11B', stile: 'W2', da: 3.3, a: 8.6, fadeIn: 1.4, fadeOut: 0.9, livello: 'salotto', wf: 'V1' },   /* Nico 24/11 sera: welcome al centro a tutto schermo, il nero copre la vetrata che si apre */   /* Nico 24/11: W2 con dissolvenza leggera mentre si entra dalla vetrata */   /* F2 senza punto (Nico 24/11) */
+  benvenuto: { sopra: 'Welcome to', titolo: 'The Sky Diwan', ar: 'الديوان', sotto: 'Level 11B · Burj Al Waha', piano: 'Floor 11B', stile: 'W2', da: 3.3, a: 8.6, fadeIn: 1.4, fadeOut: 0.9, livello: 'salotto', wf: 'V1' },   /* 29/11 notte (Nico): niente nero pieno, il velo leggero di prima */   /* Nico 24/11 sera: welcome al centro a tutto schermo, il nero copre la vetrata che si apre */   /* Nico 24/11: W2 con dissolvenza leggera mentre si entra dalla vetrata */   /* F2 senza punto (Nico 24/11) */
   casaFn: casaGolfB, giroFn: giroCasaB, lucePerLato: true, rettangoli: { foto: [2720, 1536], lista: RETT }, aree: { sx: 230, dx: 380 },   /* m² STIMA dal 3D: 11,5 e 18,6 x 22 m meno muri */
   /* versione vera (?reale=1): foto 1 e le 4 clip Kling del giro a catena; si torna sulla foto 1 e si sceglie di nuovo */
   reale: { modulo: 'torre', cartella: 'assets/reale/torre-golf-b/', luce: 0.62, stileLuce: 'accese,contorno', foto: { piani: '4k/1.jpg', dentro: '4k/1.jpg' },
-    clip: { 'piani>salotto': ['clip/K1'], 'salotto>cucina': ['clip/K2'], 'cucina>camera': ['clip/K3'], 'camera>piani': ['clip/K4'] },
-    anticipo: { piani: 0, salotto: 0, cucina: 0, camera: 0 } },
+    clip: { 'piani>salotto': ['clip/K1c'], 'salotto>cucina': ['clip/K2b'], 'cucina>camera': ['clip/K3'], 'camera>piani': ['clip/K4'] },   /* 29/11 (Nico: «dal divano devi arrivare un po' più dentro»): K1c = K1 + K1b in una clip sola, senza fermata alla vetrata, frenata morbida sul divano (unisci.py); da lì la K2b va in cucina */
+    anticipo: { piani: 0, salotto: 0, cucina: 0, camera: 0 },
+    /* 29/11 (Nico): nelle tre stanze ti guardi intorno a 180° col mouse (panorami Seedream dal 3D, al centro l'ultimo fotogramma vero della clip) */
+    pano: { salotto: 'pano/salotto', cucina: 'pano/cucina', camera: 'pano/camera' }, panoAuto: true },
   /* Nico 24/11 sera: «sono io che scelgo dove andare»: ci si ferma nel salotto, in cucina e in camera, poi si esce. Niente fermata al tavolo («sennò si blocca»).
      dir = da che parte va la clip dopo (la freccia della pill punta lì): K2 gira a sinistra verso la cucina, K3 a sinistra verso la camera, K4 dritto fuori dalla vetrata. */
   stanze: [
     { id: 'salotto', nome: 'The Lounge', breve: 'Lounge', dir: 'sx' },
     { id: 'cucina', nome: 'The Kitchen', breve: 'Kitchen', dir: 'sx' },
     { id: 'camera', nome: 'The Master Suite', breve: 'Suite', dir: 'su', esci: 'piani' },
-  ], fermateStile: 'P2',
+  ], fermateStile: 'P2', fermateRitardo: 3.5,   /* 29/11 (Nico): il bottone esce da solo dopo 3-4 s, mentre ti guardi intorno */
   /* Nico 24/11 notte: «tutti i floor abbiano i loro nomi, inventali tu; prima si vede il numero; sopra le penthouse». Nomi dell'oasi e del deserto, [nome, tipo]. */
   nomiPiani: {
     '20B': ['The Crown', 'Penthouse'], '19B': ['The Falcon', 'Penthouse'], '18B': ['The Pearl', 'Penthouse'], '17B': ['The Amber', 'Residence'], '16B': ['The Saffron', 'Residence'],

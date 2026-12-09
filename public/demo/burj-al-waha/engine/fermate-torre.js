@@ -29,7 +29,7 @@ export function welcomeSchermo(c, ui, B, t, stile = 'V1') {
   c.save();
   if (stile === 'V2') { const g = c.createRadialGradient(W / 2, yC, 60, W / 2, yC, W * 0.6); g.addColorStop(0, `rgba(8,6,4,${0.55 * v})`); g.addColorStop(0.55, `rgba(8,6,4,${0.3 * v})`); g.addColorStop(1, `rgba(8,6,4,${0.12 * v})`); c.fillStyle = g; c.fillRect(0, 0, W, H); }
   else if (stile === 'V3') { const g = c.createRadialGradient(W / 2, yC, W * 0.18, W / 2, yC, W * 0.72); g.addColorStop(0, `rgba(8,6,4,${0.24 * v})`); g.addColorStop(1, `rgba(8,6,4,${0.68 * v})`); c.fillStyle = g; c.fillRect(0, 0, W, H); }
-  else { c.fillStyle = `rgba(8,6,4,${0.42 * v})`; c.fillRect(0, 0, W, H); }
+  else { c.fillStyle = `rgba(8,6,4,${(B.veloMax ?? 0.42) * v})`; c.fillRect(0, 0, W, H); }   /* 29/11 (Nico): B.veloMax 1 = nero pieno */
   c.textBaseline = 'alphabetic'; c.shadowColor = 'rgba(0,0,0,0.55)'; c.shadowBlur = 28;
   if (s1 > 0.001) { c.globalAlpha = s1; const y = yC - 46 + (1 - s1) * 10; T(c, 'WELCOME  TO', W / 2, y, '30px SFTS', '#f3dfa6', 16); }
   if (s2 > 0.001) {

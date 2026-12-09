@@ -402,7 +402,7 @@ export function costruisciTorreGolf(S) {
           const B = S.benvenuto, wf = Q.get('wf') || (B && B.wf) || 'V1';
           if (B && id === (B.livello || S.stanze[0].id) && welcomeSchermo(c, ui, B, now - (st.tEntra ?? st.tIn), wf)) return;
           if (st.arrivato !== st.liv) return;
-          const q = S.stanze[iS], dopo = S.stanze[iS + 1], ritardo = iS === 0 ? 0.8 : 0.25, a0 = Math.max(0, Math.min(1, (now - st.tIn - ritardo) / 0.9)), a = a0 * a0 * (3 - 2 * a0);   /* entra morbida, dopo il welcome */
+          const q = S.stanze[iS], dopo = S.stanze[iS + 1], ritardo = S.fermateRitardo ?? (iS === 0 ? 0.8 : 0.25), a0 = Math.max(0, Math.min(1, (now - st.tIn - ritardo) / 0.9)), a = a0 * a0 * (3 - 2 * a0);   /* entra morbida, dopo il welcome */
           if (a <= 0) return;
           const idB = dopo ? 'liv:' + S.livelli.findIndex(l => l.id === dopo.id) : 'liv:' + S.livelli.findIndex(l => l.id === (q.esci || 'piani'));
           fermata(c, ui, { stanza: q.nome, n: iS + 1, tot: S.stanze.length, prossima: dopo ? dopo.nome : '', esci: !dopo, dir: q.dir, xy: q.xy, id: idB, hov: st.hBtn === idB, sotto: S.testi.stanzeSotto, stanze: [...S.stanze.map(z => z.breve || z.nome), 'Outside'] }, a, now, Q.get('fermate') || S.fermateStile || 'P1');
