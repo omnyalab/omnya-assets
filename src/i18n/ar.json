@@ -369,9 +369,6 @@
  "Private lessons ‖ one to one, on your own project": "دروس خاصة ‖ فردية، على مشروعك أنت",
  "Project": "المشروع",
  "Project request": "طلب مشروع",
- "Project · I saw the prices and I want to try one floor of my building": "Project · اطّلعت على الأسعار وأرغب في تجربة طابق واحد من مبناي",
- "Project · I saw your site and I’d like to talk about my project.": "Project · اطّلعت على موقعكم وأودّ مناقشة مشروعي معكم.",
- "Project · I saw {name} at {price} on your prices, can you tell me more for my project?": "Project · اطّلعت على {name} بسعر {price} في قائمة أسعاركم، هل يمكنكم تزويدي بمزيد من التفاصيل لمشروعي؟",
  "Project ‖ Price*": "المشروع ‖ السعر*",
  "Put me on the waiting list": "ضعني على قائمة الانتظار",
  "Questions ‖ before you buy": "أسئلة ‖ قبل الشراء",
@@ -425,7 +422,6 @@
  "Stills": "صور ثابتة",
  "Stills and films": "صور وأفلام",
  "Studio": "الاستوديو",
- "Support · My payment didn’t go through, can you help me? ": "Support · لم تتم عملية الدفع، هل يمكنكم مساعدتي؟ ",
  "Talk ‖ to us": "تحدّث ‖ إلينا",
  "Terms": "الشروط والأحكام",
  "Terms of sale": "شروط البيع",
@@ -616,5 +612,9 @@
  "★ Best value": "★ القيمة الأفضل",
  "Casa Cresta": "Casa Cresta",
  "Lift the roof of the house above Los Angeles and step inside the rooms.": "ارفع سقف المنزل المطلّ على لوس أنجلوس وادخل إلى غرفه.",
- "A black-stone house above Los Angeles at night, the camera rising over it and the roof lifting to show the rooms": "منزل من الحجر الأسود فوق لوس أنجلوس ليلاً، والكاميرا ترتفع فوقه والسقف يُرفع ليكشف الغرف"
+ "A black-stone house above Los Angeles at night, the camera rising over it and the roof lifting to show the rooms": "منزل من الحجر الأسود فوق لوس أنجلوس ليلاً، والكاميرا ترتفع فوقه والسقف يُرفع ليكشف الغرف",
+ "Hi! I saw your prices and I’d like to try one floor of my building first. How does it work?": "مرحباً! اطّلعت على أسعاركم وأرغب في تجربة طابق واحد من مبناي أولاً. كيف تتم العملية؟",
+ "Hi! I found you on omnyalab.com and I’d like to talk about my project.": "مرحباً! وجدتكم على omnyalab.com وأودّ مناقشة مشروعي معكم.",
+ "Hi! I saw {name} at {price} on your price list. Can you tell me more for my project?": "مرحباً! رأيت {name} بسعر {price} في قائمة أسعاركم. هل يمكنكم إخباري بالمزيد لمشروعي؟",
+ "Hi! My payment didn’t go through, can you help me? ": "مرحباً! لم تتم عملية الدفع، هل يمكنكم مساعدتي؟ "
 }

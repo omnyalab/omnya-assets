@@ -94,8 +94,8 @@ const dark: Record<string, { accent: string; head?: boolean }> = {
   'full-city': { accent: '#0a84ff', head: true }, 'full-miami': { accent: '#ff3d8b', head: true },
   bundle: { accent: '#0a84ff', head: true }, everything: { accent: '#0a84ff', head: true },
 };
-const ask = 'https://wa.me/393792220465?text=' + encodeURIComponent(lang === 'it' ? `Assistenza · Ho appena comprato ${bought} e ho una domanda: ` : `Support · I just bought ${bought} and I have a question: `);
-const help = 'https://wa.me/393792220465?text=' + encodeURIComponent(lang === 'it' ? 'Assistenza · Ho pagato ma non trovo i miei file. La mail che ho usato è: ' : 'Support · I paid but I can’t find my files. The email I used is: ');
+const ask = 'https://wa.me/393792220465?text=' + encodeURIComponent(lang === 'it' ? `Ciao! Ho appena comprato ${bought} e ho una domanda: ` : `Hi! I just bought ${bought} and I have a question: `);
+const help = 'https://wa.me/393792220465?text=' + encodeURIComponent(lang === 'it' ? 'Ciao! Ho pagato ma non trovo i miei file. La mail che ho usato è: ' : 'Hi! I paid but I can’t find my files. The email I used is: ');
 ---
 
 <Base page="thanks" title={X.title} noindex wa={ask}>

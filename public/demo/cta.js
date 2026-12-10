@@ -14,28 +14,44 @@
   var S = it
     ? {
         label: 'Lo voglio per il mio progetto',
-        msg: 'Progetto · Ho visto la demo e la voglio per il mio progetto',
+        msg: '',
         kick: 'Offerta lancio',
         title: 'Lo vuoi per il tuo progetto?',
         price: '490 €',
         note: 'per partire da un piano o da una stanza, e li scaliamo dal prezzo se vai avanti',
         noteShort: 'per partire da un piano',
         btn: 'Scrivici su WhatsApp',
-        pilot: 'Progetto · Ho visto la demo e voglio partire da un piano del mio progetto',
+        pilot: '',
         close: 'Chiudi',
       }
     : {
         label: 'Get this for your project',
-        msg: 'Project · I saw the demo and I want this for my project',
+        msg: '',
         kick: 'Launch offer',
         title: 'Want this for your project?',
         price: '€490',
         note: 'to start with one floor or one room, and we take it off the price if you go on',
         noteShort: 'to start with one floor',
         btn: 'Ask on WhatsApp',
-        pilot: 'Project · I saw the demo and I want to start with one floor of my project',
+        pilot: '',
         close: 'Close',
       };
+  // 10/12 (Nico: «che senso ha "Project" davanti?»): the message is the visitor's own first line, so it reads like a person
+  // wrote it and it names the 3D they just tried (49 chats in a row said only «I saw the demo»: nobody knew which one).
+  var NAMES = {
+    'burj-al-waha': 'Burj Al Waha', 'alta-selva': 'Alta Selva', 'marina-wave': 'Marina Wave', 'casa-cresta': 'Casa Cresta',
+    'aether': 'Æther', 'burj-al-ballur': 'Burj Al Ballur', 'choose-your-floor': 'SAMAR', 'dg-tower-dubai': 'Trump Tower Dubai',
+    'choose-your-seat': it ? 'lo stadio' : 'the stadium', 'choose-your-view': it ? 'le tre torri' : 'the three towers',
+    'hold-to-build': it ? 'la casa nel bosco' : 'the house in the woods'
+  };
+  var slug = (location.pathname.match(/\/demo\/([^/]+)/) || [])[1];
+  var demo = NAMES[slug];
+  S.msg = it
+    ? 'Ciao! Ho appena provato ' + (demo ? demo + ' in 3D' : 'la vostra demo 3D') + ' sul vostro sito e ne vorrei uno così per il mio progetto.'
+    : 'Hi! I just tried ' + (demo ? demo + ' in 3D' : 'your 3D demo') + ' on your site and I’d love one like it for my project.';
+  S.pilot = it
+    ? 'Ciao! Ho appena provato ' + (demo ? demo + ' in 3D' : 'la vostra demo 3D') + ' sul vostro sito. Vorrei partire da un piano del mio progetto, come funziona?'
+    : 'Hi! I just tried ' + (demo ? demo + ' in 3D' : 'your 3D demo') + ' on your site. I’d like to start with one floor of my project, how does it work?';
   var ICON = '<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91C21.95 6.45 17.5 2 12.04 2Zm0 18.15c-1.48 0-2.93-.4-4.2-1.15l-.3-.18-3.12.82.83-3.04-.2-.31a8.26 8.26 0 0 1-1.26-4.38c0-4.54 3.7-8.24 8.24-8.24 4.54 0 8.24 3.7 8.24 8.24 0 4.55-3.7 8.24-8.23 8.24Zm4.52-6.16c-.25-.12-1.47-.72-1.69-.81-.23-.08-.39-.12-.56.13-.16.25-.64.81-.79.97-.14.17-.29.19-.54.06-.25-.12-1.05-.39-1.99-1.23-.74-.66-1.23-1.47-1.38-1.72-.14-.25-.02-.38.11-.51.11-.11.25-.29.37-.43.13-.15.17-.25.25-.42.08-.17.04-.31-.02-.43-.06-.12-.56-1.34-.76-1.84-.2-.48-.41-.42-.56-.43h-.48c-.17 0-.43.06-.66.31-.22.25-.86.85-.86 2.07 0 1.22.89 2.4 1.01 2.56.12.17 1.75 2.67 4.23 3.74.59.26 1.05.41 1.41.52.59.19 1.13.16 1.56.1.48-.07 1.47-.6 1.67-1.18.21-.58.21-1.07.14-1.18-.06-.1-.22-.16-.47-.28Z"/></svg>';
   var css =
     '.oc{position:fixed;z-index:2147483000;right:max(14px,env(safe-area-inset-right,0px));bottom:max(14px,env(safe-area-inset-bottom,0px));display:grid;justify-items:end;gap:10px;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased;pointer-events:none;max-width:calc(100vw - 28px)}' +

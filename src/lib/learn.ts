@@ -214,19 +214,21 @@ const WA = 'https://wa.me/393792220465?text=';
 
 /** Where a button goes when its checkout link is still empty: a WhatsApp message naming the product. */
 export function fallback(id: ProductId, lang: Lang, name: string, word?: string) {
-  const from = word ? (lang === 'it' ? ` (da ${word.toUpperCase()})` : ` (from ${word.toUpperCase()})`) : '';
+  // 10/12 (Nico): no label in front any more, a line a person would write; the reel word stays, in words
+  const W = word ? word.toUpperCase() : '';
+  const from = W ? (lang === 'it' ? ` Arrivo dal vostro reel ${W}.` : ` I came from your ${W} reel.`) : '';
   const msg =
     id === 'community'
       ? lang === 'it'
-        ? `Club · Mettimi in lista per la community The 3D Future${from}.`
-        : `Club · Put me on the list for The 3D Future community${from}.`
+        ? `Ciao! Mi mettete in lista per la community The 3D Future?${from}`
+        : `Hi! Can you put me on the list for The 3D Future community?${from}`
       : id === 'session' || id === 'build'
         ? lang === 'it'
-          ? `Lezione · Vorrei prenotare la lezione ${name}${from}.`
-          : `Lesson · I’d like to book the ${name} lesson${from}.`
+          ? `Ciao! Vorrei prenotare la lezione ${name}.${from}`
+          : `Hi! I’d like to book the ${name} lesson.${from}`
         : lang === 'it'
-          ? `Guida · Voglio ${name}${from}.`
-          : `Guide · I want ${name}${from}.`;
+          ? `Ciao! Vorrei ${name}, come posso fare?${from}`
+          : `Hi! I’d like ${name}, how can I get it?${from}`;
   return WA + encodeURIComponent(msg);
 }
 

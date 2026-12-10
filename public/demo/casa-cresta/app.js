@@ -463,7 +463,7 @@
   });
 
   // ------------------------------------------------------------------ buttons, pins, rows
-  const WA = 'https://wa.me/393792220465?text=' + encodeURIComponent(IT ? 'Progetto · Ho visto la demo Casa Cresta e la voglio per il mio progetto' : 'Project · I saw the Casa Cresta demo and I want this for my project');
+  const WA = 'https://wa.me/393792220465?text=' + encodeURIComponent(IT ? 'Ciao! Ho appena provato Casa Cresta in 3D sul vostro sito e ne vorrei uno così per il mio progetto.' : 'Hi! I just tried Casa Cresta in 3D on your site and I’d love one like it for my project.');
   document.addEventListener('click', e => {
     const b = e.target.closest('button,[data-book],[data-act]'); if (!b) return;
     if (b.hasAttribute('data-book') || b.dataset.act === 'book') { window.open(WA, '_blank', 'noopener'); return; }
