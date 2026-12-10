@@ -14,6 +14,7 @@ import { fixEmail } from './_lib/mail-fix.js';
 import { noteSale } from './_lib/centrale-sales.js';
 import { markMailed } from './_lib/drip.js';
 import { clubJoined, clubLeft, clubCharged, noteBuyer, noteReceipt } from './_lib/club.js';
+import { agentStripe } from './_lib/agents.js';
 
 // Omnya City upsell (6/11/2026): these products move the buyer (client_reference_id = username, dots sent as dashes).
 const CITY = { 'Omnya City · The penthouse': 'penthouse', 'Omnya City · The best villa in Omnyawood': 'villa', 'Omnya City · A house by the fountain': 'fountain',
@@ -96,6 +97,9 @@ export async function POST(request) {
     }
     return new Response('ok');
   }
+  // 10/12 (agents programme): a paid checkout of a developer an agent registered puts the agent's 20% in the ledger and
+  // tells Nico (api/_lib/agents.js). Once per session, never throws, nothing else below changes.
+  if (event.type === 'checkout.session.completed' || event.type === 'checkout.session.async_payment_succeeded') await agentStripe(event.data.object);
   const clubPaid = event.type === 'checkout.session.async_payment_succeeded' && event.data.object?.metadata?.club;
   if (event.type !== 'checkout.session.completed' && !clubPaid) return new Response('ok');
   const session = event.data.object;

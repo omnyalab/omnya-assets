@@ -1,0 +1,120 @@
+---
+// /agents/register?c=<code> (10/12/2026): the private page where an agent with a signed agreement registers a developer.
+// Contract 9.1: the email with company and contact (this form), then the real introduction by email or in a meeting.
+// The Mac checks the developer against our chats, mails, leads and clients and Nico confirms or refuses with dated proof
+// within 5 working days (api/agents.js, ~/Omnya Automazioni/agenti/giro.mjs). Not in search, not linked from the site.
+import Base from '../../layouts/Base.astro';
+import Arrow from '../../components/Arrow.astro';
+---
+
+<Base page="agents-register" title="Register a developer" description="Private page for Omnya Lab agents." onlyLang="en" noindex>
+  <section class="rg wrap">
+    <h1 class="t-h3 rg-h"><span data-rg-hi>Register a developer</span> <span class="mute">We confirm it in writing within 5 working days</span></h1>
+    <p class="rg-lead">Send us the company and the person you know, then introduce us by email, copying info@omnyalab.com, or in a meeting. From the day you send this, the developer is registered to you for 12 months, unless we show you within 5 working days that we already talked to them.</p>
+    <p class="rg-off" data-rg-off hidden>This link is not active. Write to us at <a class="u" href="mailto:info@omnyalab.com">info@omnyalab.com</a> and we’ll send you yours.</p>
+    <form class="rg-form" data-rg-form novalidate>
+      <label>Developer’s company<input name="company" type="text" required /><span class="rg-err" data-err="company"></span></label>
+      <label>The person you know there, with their role<input name="contact" type="text" placeholder="Name, Head of Sales" required /><span class="rg-err" data-err="contact"></span></label>
+      <label>Their work email<input name="email" type="email" required /><span class="rg-err" data-err="email"></span></label>
+      <label>Their phone (optional)<input name="phone" type="tel" placeholder="+971 …" /></label>
+      <label>Company website (optional)<input name="site" type="url" inputmode="url" /></label>
+      <label>How you know them, and what they’re building<textarea name="how" rows="4" required></textarea><span class="rg-err" data-err="how"></span></label>
+      <label>How you introduce us
+        <select name="intro" required>
+          <option value="">Choose one</option>
+          <option value="email">By email, copying info@omnyalab.com</option>
+          <option value="meeting">In a meeting or a call with them</option>
+          <option value="done">I already introduced you</option>
+        </select><span class="rg-err" data-err="intro"></span>
+      </label>
+      <input class="rg-hp" name="web" type="text" tabindex="-1" autocomplete="off" aria-hidden="true" />
+      <div><button class="btn rg-btn" type="submit">Register the developer <Arrow /></button></div>
+      <p class="rg-err" data-err="c" role="alert"></p>
+    </form>
+    <div class="rg-done" data-rg-done hidden>
+      <p class="t-h3 rg-h">Registered <span class="mute" data-rg-until></span></p>
+      <p class="rg-lead">We check our records and write to you by email. You can register another developer below.</p>
+      <button class="btn" type="button" data-rg-again>Register another one <Arrow /></button>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .rg { padding-top: calc(var(--hdr) + 24px); padding-bottom: clamp(64px, 10vw, 140px); max-width: 720px; }
+  .rg-h { margin: 0 0 18px; }
+  .rg-lead { color: var(--mute); max-width: 56ch; margin: 0 0 28px; }
+  .rg-off { margin: 0 0 28px; }
+  .rg-form { display: grid; gap: 16px; }
+  .rg-form label { display: grid; gap: 6px; font-size: 0.95rem; }
+  .rg-form input, .rg-form select, .rg-form textarea {
+    font: inherit; font-size: 16px; color: var(--ink); background: #f6f4f0; border: 1px solid var(--line); border-radius: 12px;
+    padding: 12px 14px; min-height: 50px; width: 100%;
+  }
+  .rg-form textarea { min-height: 110px; resize: vertical; }
+  .rg-form :is(input, select, textarea):focus-visible { outline: 2px solid var(--ink); outline-offset: 1px; }
+  .rg-form [aria-invalid='true'] { border-color: #a1261b; }
+  .rg-err { color: #a1261b; font-size: 0.8125rem; }
+  .rg-err:empty { display: none; }
+  .rg-hp { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
+  .rg-btn { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+  .rg-done { padding: 28px; border-radius: 18px; background: #f6f4f0; border: 1px solid var(--line); }
+</style>
+
+<script>
+  document.addEventListener('astro:page-load', async () => {
+    const form = document.querySelector<HTMLFormElement>('[data-rg-form]');
+    if (!form || form.dataset.ready) return;
+    form.dataset.ready = '1';
+    const c = new URLSearchParams(location.search).get('c') || '';
+    const off = document.querySelector<HTMLElement>('[data-rg-off]');
+    const done = document.querySelector<HTMLElement>('[data-rg-done]');
+    try {
+      const r = await fetch(`/api/agents?c=${encodeURIComponent(c)}`);
+      const j = await r.json();
+      if (!j.ok) throw 0;
+      const hi = document.querySelector('[data-rg-hi]');
+      if (hi && j.name) hi.textContent = `Register a developer, ${j.name}`;
+    } catch {
+      if (off) off.hidden = false;
+      form.hidden = true;
+      return;
+    }
+    const say = (k: string, msg: string) => {
+      const el = form.querySelector<HTMLElement>(`[data-err="${k}"]`);
+      if (el) el.textContent = msg;
+      const f = form.elements.namedItem(k);
+      if (f instanceof HTMLElement) f.setAttribute('aria-invalid', msg ? 'true' : 'false');
+    };
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const data = { ...Object.fromEntries(new FormData(form).entries()), action: 'register', c };
+      form.querySelectorAll<HTMLElement>('[data-err]').forEach((el) => (el.textContent = ''));
+      const btn = form.querySelector<HTMLButtonElement>('button[type="submit"]');
+      if (btn) btn.disabled = true;
+      try {
+        const r = await fetch('/api/agents', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) });
+        const j = await r.json().catch(() => ({}));
+        if (r.ok && j.ok) {
+          const until = document.querySelector('[data-rg-until]');
+          if (until && j.deadline) until.textContent = `We confirm it by ${new Intl.DateTimeFormat('en-GB', { weekday: 'long', day: 'numeric', month: 'long' }).format(new Date(j.deadline))}`;
+          form.hidden = true;
+          if (done) done.hidden = false;
+          return;
+        }
+        const errs = (j && j.errors) || {};
+        for (const [k, v] of Object.entries(errs)) say(k, String(v));
+        if (!Object.keys(errs).length) say('c', 'Something went wrong on our side. Write to us at info@omnyalab.com.');
+      } catch {
+        say('c', 'No connection. Try again in a moment.');
+      } finally {
+        if (btn) btn.disabled = false;
+      }
+    });
+    document.querySelector('[data-rg-again]')?.addEventListener('click', () => {
+      form.reset();
+      form.hidden = false;
+      if (done) done.hidden = true;
+      form.querySelector('input')?.focus();
+    });
+  });
+</script>

@@ -11,7 +11,7 @@ const url = (p: string) => {
 };
 
 // 6/12 (Nico, ID): search pages that exist in English only (Base.astro onlyLang), no Italian alternate
-const enOnly = ['/interactive-3d-real-estate-dubai'];
+const enOnly = ['/interactive-3d-real-estate-dubai', '/agents']; // 10/12 programma agenti (la pagina privata /agents/register resta fuori)
 const urlEn = (p: string) => `<url><loc>${site + p}</loc></url>`;
 
 export const GET: APIRoute = () =>
