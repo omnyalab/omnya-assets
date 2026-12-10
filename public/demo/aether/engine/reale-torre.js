@@ -21,13 +21,24 @@ export async function creaRealeTorre(S, M, { renderer, scene, camera, T, W, H, u
 
   // ---------- foto 4K ----------
   const FOTO = {};
-  await Promise.all(Object.entries(R.foto).map(async ([k, f]) => { const im = new Image(); im.src = base + f; await im.decode().catch(() => 0); im.style.cssText = css; box.appendChild(im); FOTO[k] = im; }));
+  /* 10/12: the page waits only for the first photo (the tower); the other three come right after, before anyone gets there */
+  const fotoK = Object.keys(R.foto);
+  for (const k of fotoK) { const im = new Image(); im.style.cssText = css; box.appendChild(im); FOTO[k] = im; }
+  FOTO[fotoK[0]].src = base + R.foto[fotoK[0]]; await FOTO[fotoK[0]].decode().catch(() => 0);
+  (async () => { for (const k of fotoK.slice(1)) { FOTO[k].src = base + R.foto[k]; await FOTO[k].decode().catch(() => 0); } })();   /* one after the other: the line is free for the first flight too */
   // ---------- clip originali (scaricate intere in memoria: niente attese a metà volo) ----------
   const QC = new URLSearchParams(location.search).get('clip');   /* ?clip=clip4k: per il video 4K si usano le clip ingrandite in lanczos (solo registrazione) */
   async function blob(n) { if (QC) n = n.replace(/^clip\//, QC + '/'); for (let k = 0; ; k++) { try { const r = await fetch(base + n + '.mp4'); if (!r.ok) throw new Error(r.status); return URL.createObjectURL(await r.blob()); } catch (e) { if (k >= 3) throw e; await new Promise(t => setTimeout(t, 300 * (k + 1))); } } }
   const V = {};
-  await Promise.all([...new Set(Object.values(R.clip).flat())].map(async n => { const v = document.createElement('video'); v.muted = true; v.playsInline = true; v.preload = 'auto'; v.src = await blob(n);
-    await (window.OmnyaLoad ? (v.load(), OmnyaLoad.ready(v)) : new Promise(ok => { v.onloadeddata = ok; v.load(); }));   /* 2/12: iPhone in risparmio energetico non decodifica mai: si va avanti e parte al primo tocco */ v.style.cssText = css; v.dataset.nome = n; box.appendChild(v); V[n] = v; }));
+  /* 10/12 (Nico: «certi non funzionano»; same fix as Burj Al Waha 9/12): the clips stay the originals, only the order changes.
+     The page opens with the photo and the first flight, or after 4 s on a slow line; the others follow one by one in the order
+     of the tour. A flight whose clip is not in yet passes with the soft dissolve onto the arrival (see entra). Before: all
+     the clips and the two houses first, 8-15 s on a good line. */
+  async function caricaClip(n) { const v = document.createElement('video'); v.muted = true; v.playsInline = true; v.preload = 'auto'; v.src = await blob(n);
+    await (window.OmnyaLoad ? (v.load(), OmnyaLoad.ready(v)) : new Promise(ok => { v.onloadeddata = ok; v.load(); }));   /* 2/12: iPhone in risparmio energetico non decodifica mai: si va avanti e parte al primo tocco */ v.style.cssText = css; v.dataset.nome = n; box.appendChild(v); V[n] = v; }
+  const tutte = [...new Set(Object.values(R.clip).flat())];
+  const prima = caricaClip(tutte[0]);
+  await Promise.race([prima.catch(() => 0), new Promise(ok => setTimeout(ok, 4000))]);
   const seek = (v, t) => Math.abs(v.currentTime - t) < 1e-3 ? Promise.resolve() : new Promise(ok => { const f = () => { v.removeEventListener('seeked', f); ok(); }; v.addEventListener('seeked', f); setTimeout(f, 3000); v.currentTime = t; });
 
   // ---------- dissolvenze a tempo del motore (uguali dal vivo e nei giri registrati a passi) ----------
@@ -91,8 +102,9 @@ export async function creaRealeTorre(S, M, { renderer, scene, camera, T, W, H, u
   // ---------- «View the house» (Nico 21/11): panorama a 180° della casa, ti guardi intorno col mouse ----------
   // Il panorama è cilindrico (21:9, ~187°), alto come la foto d'arrivo (fov 70): al centro combacia con la foto e con la clip dopo.
   const PANO = {};
-  if (R.pano) await Promise.all(Object.entries(R.pano).map(async ([k, f]) => { const im = new Image(); im.src = base + f + '.jpg'; await im.decode().catch(() => 0);
-    const meta = await fetch(base + f + '.json').then(r => r.json()).catch(() => ({ fov: 70, pitch: 0, gradi: 187.2 })); PANO[k] = { im, meta, tex: null }; }));
+  /* 10/12: the houses' panoramas no longer hold the opening: they come in the order of the tour, after their clip (below) */
+  async function caricaPano(k) { const f = R.pano[k]; const im = new Image(); im.src = base + f + '.jpg'; await im.decode().catch(() => 0);
+    const meta = await fetch(base + f + '.json').then(r => r.json()).catch(() => ({ fov: 70, pitch: 0, gradi: 187.2 })); PANO[k] = { im, meta, tex: null }; if (pr) pr.initTexture(panoTex(PANO[k])); }
   const DPR = REC ? 2 : Math.min(2, Math.max(1, window.devicePixelRatio || 1)), pc = document.createElement('canvas'); pc.style.cssText = css + 'z-index:800000'; box.appendChild(pc);
   let pr = null, pmat = null, pscene = null, pcam = null;
   function panoPronto() { if (pr) return; pr = new THREE.WebGLRenderer({ canvas: pc, antialias: false, alpha: false, preserveDrawingBuffer: true }); pr.setPixelRatio(1); pr.setSize(Math.round(W * DPR), Math.round(H * DPR), false);
@@ -109,7 +121,14 @@ export async function creaRealeTorre(S, M, { renderer, scene, camera, T, W, H, u
   function disegnaPano() { const P = PANO[casa.key], m = P.meta, v = THREE.MathUtils.degToRad((m.fov || 70) / 2), kk = 2 * Math.tan(v), Hc = THREE.MathUtils.degToRad(m.gradi || 187.2);
     Object.assign(pmat.uniforms.tex, { value: panoTex(P) }); pmat.uniforms.yaw.value = casa.yaw; pmat.uniforms.pitch.value = m.pitch || 0; pmat.uniforms.tanV.value = Math.tan(v); pmat.uniforms.k.value = kk; pmat.uniforms.Hc.value = Hc; pr.render(pscene, pcam); }
   const yawMax = P => { const v = THREE.MathUtils.degToRad((P.meta.fov || 70) / 2), hv = 2 * Math.atan(Math.tan(v) * W / H); return Math.max(0, (THREE.MathUtils.degToRad(P.meta.gradi || 187.2) - hv) / 2); };
-  if (Object.keys(PANO).length) { panoPronto(); for (const P of Object.values(PANO)) pr.initTexture(panoTex(P)); }   /* texture già sulla scheda video all'avvio: al clic su «View the house» niente scatto (21/11) */
+  if (R.pano) panoPronto();   /* each panorama goes on the graphics card as soon as it is in: at «View the house» no jolt (21/11) */
+  /* 10/12: what is left, in the order of the tour: the next clip, its house, the next clip… (the first flight is already on its way) */
+  (async () => {
+    await prima.catch(() => 0);
+    const fila = []; for (const [key, lista] of Object.entries(R.clip)) { const a = key.split('>')[1]; for (const n of lista) if (n !== tutte[0]) fila.push(() => caricaClip(n)); if (R.pano && R.pano[a] && !fila.some(f => f.pano === a)) { const f = () => caricaPano(a); f.pano = a; fila.push(f); } }
+    if (R.pano) for (const k of Object.keys(R.pano)) if (!fila.some(f => f.pano === k)) fila.push(() => caricaPano(k));
+    for (const f of fila) await f().catch(() => 0);
+  })();
   function chiudiCasa(dur = 0.25) { if (!casa || casa.chiude) return; casa.chiude = true; fade(pc, 0, dur); tardi(() => { casa = null; }, dur); }
 
   // ---------- sfondo piccolo per le carte di vetro della UI (sfocato, basta poco) ----------
@@ -124,7 +143,7 @@ export async function creaRealeTorre(S, M, { renderer, scene, camera, T, W, H, u
     entra(daTipo, aTipo, volo, ids = {}) {
       const a = ids.a, key = (ids.da || '') + '>' + a; senza = false;
       if (!volo || !ids.da) { if (!seq) fotoIn(a, 0); return; }
-      if (R.clip[key]) { const s = nuovaSeq(key, a, !!seq); if (casa) { poi = s; casa.uscita = true; return; } if (seq) poi = s; else { seq = s; avvia(s); } return; }   /* dal panorama: prima torni dritto al centro, poi parte la clip */
+      if (R.clip[key] && R.clip[key].every(n => V[n])) { const s = nuovaSeq(key, a, !!seq); if (casa) { poi = s; casa.uscita = true; return; } if (seq) poi = s; else { seq = s; avvia(s); } return; }   /* dal panorama: prima torni dritto al centro, poi parte la clip */
       if (casa) chiudiCasa(0.3);
       senza = true; poi = null; const durD = R.dissolvenza ?? 1.1;   // volo senza clip: dissolvenza lenta sulla foto d'arrivo
       if (seq) { const s = seq; seq = null; s.lista.forEach(v => { fade(v, 0, durD); tardi(() => v.pause(), durD); }); }
