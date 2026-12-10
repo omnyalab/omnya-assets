@@ -3,6 +3,7 @@
 // pages, Riyadh, Rome) and of the thanks pages, in place of the old €9 join card: Nico chose «B» on the board (the cover
 // of the Skool story: white, the blue band with the lime line, Nico in the hoodie, the tower and the stadium, Claude and
 // Higgsfield), «più figo», with «Join our community on skool» for people who never saw the club (not «We moved to»).
+// 10/12 (Nico): the orange line says «Master 3D interactive with AI», like the Skool cover (two lines on a phone, off the lime line).
 // Full screen (Nico: «schermo intero, non quel bordino sopra e sotto»): edge to edge, a phone poster with the dark panel
 // under it, and on a computer one 16:9 frame. Words: never course names or counts, no price (Skool says it).
 const SKOOL = 'https://www.skool.com/the-3d-future/about';
@@ -21,7 +22,7 @@ const POINTS = ['Step-by-step video courses, click by click', 'New courses every
     <div class="skc__txt">
       <div class="skc__head"><img class="skc__om" src="/learn/skool/omnya.svg" alt="omnya lab" width="831" height="175"><span class="skc__dot"></span><img class="skc__kn" src="/learn/3df_knot.webp" alt="" width="120" height="120"><span class="skc__name">THE <i>3D</i> FUTURE</span></div>
       <h2 class="skc__t">Join our<br>community<br>on <span class="skc__sk"><img src="/learn/skool-logo.svg" alt="Skool" width="2783" height="905"></span></h2>
-      <p class="skc__note">learn 3D interactive</p>
+      <p class="skc__note">Master 3D interactive<br class="skc__br"> with AI</p>
     </div>
     <div class="skc__s">
       <ul class="skc__li">{POINTS.map((p) => <li>{p}</li>)}</ul>
@@ -63,7 +64,7 @@ const POINTS = ['Step-by-step video courses, click by click', 'New courses every
 .skc__t{position:absolute;left:5.556cqw;top:13.889cqw;margin:0;font:900 12.963cqw/.95 Inter,sans-serif;letter-spacing:-.055em;color:#14163a}
 .skc__sk{position:absolute;left:18.704cqw;top:26.111cqw;transform:rotate(-3deg);background:#fff;border-radius:3.148cqw;padding:1.667cqw 3.148cqw 2.778cqw;box-shadow:0 3.148cqw 5.556cqw -1.852cqw rgba(20,25,60,.45),0 0.741cqw 1.667cqw rgba(20,25,60,.12);line-height:0}
 .skc__sk img{display:block;height:13.889cqw;width:auto}
-.skc__note{position:absolute;left:6.481cqw;top:62.963cqw;margin:0;font:italic 400 7.222cqw/1 'Instrument Serif',Georgia,serif;color:#ff6a13;transform:rotate(-4deg);white-space:nowrap}
+.skc__note{position:absolute;left:6.481cqw;top:62.963cqw;margin:0;font:italic 400 7.222cqw/1.02 'Instrument Serif',Georgia,serif;color:#ff6a13;transform:rotate(-4deg);white-space:nowrap}
 .skc__s{position:relative;margin-top:-28px;border-radius:28px 28px 0 0;background:#14163a;color:#fff;padding:26px 20px 30px}
 .skc__li{list-style:none;margin:0;padding:0;display:grid;gap:10px}
 .skc__li li{position:relative;margin:0;padding:0 0 0 34px;font:600 15.5px/1.35 Geist,Inter,sans-serif;color:#eef1ff}
@@ -94,6 +95,7 @@ const POINTS = ['Step-by-step video courses, click by click', 'New courses every
  .skc__t{position:static;margin:2.083cqw 0 0;font-size:max(40px,6.528cqw)}
  .skc__sk{position:relative;left:auto;top:auto;display:inline-block;vertical-align:-.12em;margin-left:.1em;border-radius:.2em;padding:.1em .2em .17em;box-shadow:0 .2em .38em -.12em rgba(20,25,60,.45),0 .05em .12em rgba(20,25,60,.12)}
  .skc__sk img{height:.92em}
+ .skc__br{display:none}
  .skc__note{position:static;display:inline-block;margin:2.083cqw 0 0;font-size:max(24px,3.611cqw);transform-origin:left center}
  .skc__s{width:50%;margin:2.083cqw 0 0;border-radius:0;background:none;color:#14163a;padding:0 0 3.889cqw 6.944cqw}
  .skc__li{grid-template-columns:1fr 1fr;gap:1.111cqw 2.083cqw}
