@@ -6,7 +6,8 @@
 // funnels keep doing the selling. No guide prices here: each funnel shows its own, and the hub never shows a price
 // the visitor won't find on the next page. Titles, covers and links are the ones of the live funnel pages.
 // 10/12 (Nico): the club is on Skool now, «rimarrà sempre 9 a month per sempre»: one price, $9 a month, no phases, no sale.
-// The rows are the Skool card's (SkoolCard.astro), general: no course names or counts («i corsi escono nuovi ogni settimana»).
+// 10/12 sera (Nico: «la versione di oggi era super bella… anche queste qua»): the club block is the funnels' SkoolCard.
+import SkoolCard from '../components/club/SkoolCard.astro';
 
 /** 28/11 (Nico: «più generali, quello che puoi fare anche tu»): the hub's own numbers, not the club's.
     6.5M views in 20 days (Nico, 28/11). Instagram of @omnyalab read by Tana (Graph API) on 28/11 09:00: +4,574 followers in 7 days,
@@ -45,15 +46,7 @@ const GUIDES = [
 const START = { w: '3D AI Mastery', t: 'How to build any 3D with Claude, step by step', href: '/the-3d-ai-mastery', img: '/learn/mx_cover_book.webp', book: '/learn/mx_book_tight.webp', sw: SW };
 const FULL = [START, ...GUIDES];
 const CLUB = 'https://www.skool.com/the-3d-future/about';
-const VALUE: [string, string][] = [
-  ['Step-by-step video courses, click by click', ''],
-  ['New courses every week', ''],
-  ['The files, prompts and Claude skills of our builds', ''],
-  ['All our full guides, the same ones we sell here', ''],
-  ['A community that builds with you', ''],
-];
 const arrow = '<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M3 8h9M8.5 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-const check = '<svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 ---
 <!doctype html>
 <html lang="en">
@@ -149,27 +142,7 @@ const check = '<svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true
     </div>
   </section>
 
-  <section class="sec" id="all">
-    <div class="in">
-      <h2 class="h2">How we do <span class="kw">all of it</span></h2>
-      <p class="lead">Every full guide, the Claude skills we use, and video courses where we build each project with you, in our community on Skool</p>
-      <div class="offer">
-        <span class="obg" style="background-image:url(/club/course/step-01.webp)" aria-hidden="true"></span><span class="oveil" aria-hidden="true"></span>
-        <div class="ol">
-                    <h2>THE <span class="kw">3D</span> FUTURE</h2>
-          <ul class="rows">
-            {VALUE.map(([t, v]) => <li><span class="ck"><Fragment set:html={check} /></span><span class="rt">{t}</span>{v && <span class="rv">{v}</span>}</li>)}
-          </ul>
-        </div>
-        <div class="or">
-          <p class="price"><b>$9</b><span>a month</span></p>
-          <p class="lock">forever, the price never goes up</p>
-          <a class="btn cta wide" href={CLUB}>Join on Skool <Fragment set:html={arrow} /></a>
-          <p class="fine">Cancel anytime</p>
-        </div>
-      </div>
-    </div>
-  </section>
+  <div id="all"><SkoolCard /></div>
 
   <section class="sec">
     <div class="in">

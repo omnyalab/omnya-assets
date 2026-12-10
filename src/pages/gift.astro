@@ -11,6 +11,7 @@
 import Base from '../layouts/Base.astro';
 import RiyadhBlackFriday from '../components/RiyadhBlackFriday.astro';
 import T3FLoader from '../components/club/T3FLoader.astro';
+import SkoolCard from '../components/club/SkoolCard.astro'; // 10/12 sera (Nico): the funnels' club card here too
 import { DOORS, opensAt, ADVENT_END } from '../lib/advent';
 const data = JSON.stringify(DOORS.map((d) => ({ ...d, at: opensAt(d.day) })));
 // Nico's Christmas video (16:9, in public/learn/watch/): until it exists the section and the «Watch this» button stay out
@@ -52,19 +53,8 @@ const VIDEO = '/learn/watch/advent_nico.mp4';   // 1/12 sera: Nico's Christmas m
   <section class="xm-under">
     <RiyadhBlackFriday name="3D AI Mastery" book="/learn/mx_book_tight.webp" h="Under the tree" p="Our Christmas offer on everything we teach, until 25 December" />
     <p class="xm-or">Not ready for everything? Start here.</p>
-    <a class="xm-club" href="https://www.skool.com/the-3d-future/about">
-      <span class="xm-club-fx" aria-hidden="true"></span>
-      <span class="xm-club-k">The 3D Future · on Skool</span>
-      <span class="xm-club-t"><b>Join our community on Skool</b></span>
-      <span class="xm-club-s">Master 3D interactive with AI.</span>
-      <ul class="xm-club-l">
-        <li>Step-by-step video courses, click by click</li>
-        <li>New courses every week</li>
-        <li>A community that builds with you</li>
-      </ul>
-      <span class="xm-club-go">Join on Skool →</span>
-    </a>
   </section>
+  <SkoolCard />
 
   <p class="xm-close">The calendar closes on 26 December. Every gift you opened stays yours.</p>
   <p class="xm-toast" data-toast role="status" hidden></p>
