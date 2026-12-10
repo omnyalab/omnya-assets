@@ -8,6 +8,10 @@ import Stripe from 'stripe';
 
 const SITE = 'https://www.omnyalab.com';
 const stripe = process.env.STRIPE_SECRET_KEY ? new Stripe(process.env.STRIPE_SECRET_KEY) : null;
+// 10/12 (Nico, euro per reel): the reel's code that brought the buyer (?reel=<code> in the Instant DM link), kept 30 days by
+// Base.astro in the cookie omnya_ig. It goes on the session (metadata.reel, client_reference_id ig_<code> like /go/<product>),
+// so the Pagella in Tana puts each sale on its reel
+const reelDi = (request) => ((request.headers.get('cookie') || '').match(/(?:^|;\s*)omnya_ig=([A-Za-z0-9_-]{1,60})/) || [])[1] || '';
 const json = (o, status = 200) => new Response(JSON.stringify(o), { status, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } });
 
 // product -> the prices of its live payment link (src/lib/learn.ts), copied from the Stripe dashboard on 13/11: the
@@ -119,6 +123,7 @@ export async function POST(request) {
   // go through, with a button back to this page
   let from = '';
   try { const u = new URL(request.headers.get('referer') || ''); if (/^\/(it\/)?[a-z0-9-]+\/watch$/.test(u.pathname)) from = u.pathname; } catch (e) {}
+  const reel = reelDi(request);
   try {
     const session = await stripe.checkout.sessions.create({
       // 13/11 (Nico): "elements" = Stripe's card fields inside OUR checkout (black and blue), not Stripe's white page
@@ -137,7 +142,8 @@ export async function POST(request) {
       // 16/11 (Nico, T1/T2): on the stadium the card is kept for the one-tap offer on the thanks page (api/upsell.js).
       // Stripe writes the line that says so under the card fields
       ...(p.save ? { customer_creation: 'always', payment_intent_data: { setup_future_usage: 'off_session' } } : {}),
-      metadata: { from: 'watch-funnel' },
+      ...(reel ? { client_reference_id: `ig_${reel}` } : {}),
+      metadata: { from: 'watch-funnel', ...(reel ? { reel } : {}) },
     });
     return json({ cs: session.client_secret, pk });
   } catch (e) {
