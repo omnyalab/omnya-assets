@@ -124,6 +124,7 @@ const en = {
       ballur: { name: 'Burj Al Ballur', text: 'The new Riyadh mega project: pick a view and fly around it.', alt: 'A crystal tower over Riyadh at night, the camera flying from the whole tower down to a sky pool' },
       altaselva: { name: 'Alta Selva', text: 'Pick a block and a floor of the forest tower, then look around the sky villa and the penthouse.', alt: 'A tower covered in trees rising out of the fog, the camera flying in to a floor that opens up' },
       marina: { name: 'Marina Wave', text: 'Open the building floor by floor and step inside the homes.', alt: 'A building with wave-shaped balconies on Dubai Marina at dusk, the top floors lifting to show the homes inside' },
+      cresta: { name: 'Casa Cresta', text: 'Lift the roof of the house above Los Angeles and step inside the rooms.', alt: 'A black-stone house above Los Angeles at night, the camera rising over it and the roof lifting to show the rooms' },
     },
   },
   home: {
@@ -819,6 +820,7 @@ const it: Dict = {
       ballur: { name: 'Burj Al Ballur', text: 'Il nuovo mega progetto di Riyadh: scegli una vista e ci voli intorno.', alt: 'Una torre di cristallo su Riyadh di notte, la camera che vola dalla torre intera fino a una piscina in cielo' },
       altaselva: { name: 'Alta Selva', text: 'Scegli un blocco e un piano della torre nel bosco, poi ti guardi intorno nella sky villa e nell’attico.', alt: 'Una torre piena di alberi che esce dalla nebbia, la camera che vola fino a un piano che si apre' },
       marina: { name: 'Marina Wave', text: 'Apri il palazzo piano per piano ed entri nelle case.', alt: 'Un palazzo con balconi a onda sulla Dubai Marina al tramonto, i piani alti che si alzano e mostrano le case dentro' },
+      cresta: { name: 'Casa Cresta', text: 'Togli il tetto della casa sopra Los Angeles ed entri nelle stanze.', alt: 'Una casa di pietra nera sopra Los Angeles di notte, la camera che sale e il tetto che si toglie e mostra le stanze' },
     },
   },
   home: {

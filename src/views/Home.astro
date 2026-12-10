@@ -4,7 +4,7 @@ import Duo from '../components/Duo.astro';
 import ProjectCard from '../components/ProjectCard.astro';
 import Arrow from '../components/Arrow.astro';
 import I3dCard from '../components/I3dCard.astro';
-import { projects, pad, workMix } from '../lib/data';
+import { projects, pad, homeMix } from '../lib/data';
 import { sizes as dims } from '../lib/media';
 import { t, langFromPath, localize } from '../i18n';
 import { demoHref } from '../lib/contact';
@@ -29,7 +29,7 @@ const sizes = [
 ];
 // 9/12 (Nico): a mix, one interactive 3D then one project, in the order of workMix (src/lib/data.ts)
 const badge = 'round';
-const items = workMix(true);
+const items = homeMix();
 
 // Learn on the home page (A1): the three playbook covers as a fan, like the bundle on Learn
 const books = ['white-to-real', 'reel', 'before-it-exists'].map((id) => `/studio/book_${id}_${lang === 'ar' ? 'en' : lang}_mobile.webp`);

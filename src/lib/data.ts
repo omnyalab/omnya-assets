@@ -61,7 +61,7 @@ export function deliverables(p: Project) {
 }
 
 // The interactive 3D demos that can sit in the work grids (I3dCard)
-export type I3Id = 'house' | 'tower' | 'towers' | 'stadium' | 'waha' | 'aether' | 'ballur' | 'altaselva' | 'marina';
+export type I3Id = 'house' | 'tower' | 'towers' | 'stadium' | 'waha' | 'aether' | 'ballur' | 'altaselva' | 'marina' | 'cresta';
 export type WorkItem = { p?: Project; i3?: I3Id };
 
 // 9/12 (Nico): the work is a mix, one interactive 3D then one project of images and films, so the first screens
@@ -89,4 +89,12 @@ export function workMix(onlyFeatured: boolean): WorkItem[] {
   }
   for (const p of pool) if (!used.has(p.id)) out.push({ p });
   return out;
+}
+
+/** 10/12 (Nico): on the home the selected works stop at Marina Wave (seven cards, one full turn of the grid),
+ *  «sennò troppa roba», and Casa Cresta (live like Marina Wave) takes the stadium's place. /work keeps everything. */
+export function homeMix(): WorkItem[] {
+  const all = workMix(true).map((it): WorkItem => (it.i3 === 'stadium' ? { i3: 'cresta' } : it));
+  const end = all.findIndex((it) => it.i3 === 'marina');
+  return end < 0 ? all : all.slice(0, end + 1);
 }
