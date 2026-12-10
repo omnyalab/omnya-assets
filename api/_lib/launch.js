@@ -24,13 +24,78 @@ export const LAUNCH = [
   { id: 'e5', at: '2026-11-30T17:00:00Z', list: 'consent', seats: true, hold: true },
   { id: 'e6', at: '2026-12-03T17:00:00Z', list: 'consent', seats: true, hold: true },
   { id: 'e7', at: '2026-12-04T17:00:00Z', list: 'consent', seats: true, hold: true },
+  // 10/12 Nico: «manda una mail super figa a tutti gli iscritti alla newsletter/community: abbiamo fatto, siamo su Skool».
+  // list 'everyone' = who said yes to updates + the club's own list; seats: true skips who is already a member (they got their own mail)
+  { id: 'sk1', at: '2026-12-10T16:00:00Z', list: 'everyone', seats: true, hold: true },
 ];
 
 const PAGE = 'omnyalab.com/the-3d-future';
+const SKOOL = 'https://www.skool.com/the-3d-future/about';
+const IMG = 'https://www.omnyalab.com/mail/skool';
+
+// 10/12 sk1, designed (Nico: «una mail super figa»): the cover, «We moved to [Skool logo]», the four courses as on Skool, price and button.
+// Tables and inline styles so Gmail, Apple Mail and Outlook show it the same; pictures are JPG/PNG (no SVG or WebP in mail).
+function skoolHtml(name, why, off) {
+  const F = "-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif";
+  const p = (t, st = '') => `<p style="margin:0 0 16px;font-family:${F};font-size:17px;line-height:1.55;color:#14163a;${st}">${t}</p>`;
+  const card = (img, title, line) => `<td width="50%" valign="top" style="padding:8px"><a href="${SKOOL}" style="text-decoration:none"><img src="${IMG}/${img}.jpg" width="252" alt="${title}" style="display:block;width:100%;max-width:252px;height:auto;border:0;border-radius:12px"></a>
+<p style="margin:10px 2px 0;font-family:${F};font-size:15px;line-height:1.3;font-weight:700;color:#14163a">${title}</p><p style="margin:3px 2px 0;font-family:${F};font-size:13px;line-height:1.4;color:#5b6283">${line}</p></td>`;
+  return `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light only"><meta name="supported-color-schemes" content="light"><title>THE 3D FUTURE is now on Skool</title></head>
+<body style="margin:0;padding:0;background:#eef0f7">
+<div style="display:none;max-height:0;overflow:hidden;opacity:0;color:#eef0f7">Every course, build and guide in one app. $9 a month, cancel anytime.</div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#eef0f7"><tr><td align="center" style="padding:24px 10px">
+<table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:600px;background:#ffffff;border-radius:22px;overflow:hidden">
+<tr><td><a href="${SKOOL}"><img src="${IMG}/hero.jpg" width="600" alt="THE 3D FUTURE: master 3D interactive with AI" style="display:block;width:100%;height:auto;border:0"></a></td></tr>
+<tr><td style="padding:32px 32px 4px">
+<h1 style="margin:0 0 20px;font-family:${F};font-size:30px;line-height:1.2;font-weight:800;letter-spacing:-0.5px;color:#14163a">We moved to <img src="${IMG}/skool.png" width="105" height="34" alt="Skool" style="display:inline-block;width:105px;height:34px;vertical-align:-8px;margin-left:3px;border:0"></h1>
+${p(`Hi ${name},`)}
+${p('We did it: THE 3D FUTURE now lives on Skool. It’s the club where you learn to build the 3D that sells, with Claude and no code.')}
+${p('We sell this 3D to developers for <b>€4,900</b>. Inside, I show you how we build it, click by click, in one app on your phone and your computer.', 'margin-bottom:8px')}
+</td></tr>
+<tr><td style="padding:4px 24px 0"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+<tr>${card('tower', 'Course 1 · The tower', '11 steps, from a floor plan to a tower where buyers pick their floor')}${card('stadium', 'Course 2 · The stadium', '11 steps to a stadium where fans pick their seat')}</tr>
+<tr>${card('vault', '6 ready builds', 'Every build from our reels, with the files and Claude skills')}${card('guides', '9 full guides', 'The same guides we sell on our site')}</tr>
+</table></td></tr>
+<tr><td style="padding:18px 32px 0">${p('New builds every week, and I look at what you build myself.')}</td></tr>
+<tr><td align="center" style="padding:6px 32px 4px">
+<p style="margin:0 0 14px;font-family:${F};font-size:16px;line-height:1.4;color:#14163a"><b style="font-size:22px">$9</b> a month · cancel anytime</p>
+<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:420px"><tr><td align="center" bgcolor="#2457ff" style="border-radius:14px;background:#2457ff">
+<a href="${SKOOL}" style="display:block;padding:17px 20px;font-family:${F};font-size:18px;font-weight:700;color:#ffffff;text-decoration:none;border-radius:14px">Join THE 3D FUTURE &rarr;</a></td></tr></table>
+</td></tr>
+<tr><td style="padding:26px 32px 32px">${p('See you inside,<br><b>Nico</b>', 'margin:0')}</td></tr>
+</table>
+<p style="margin:18px 0 0;max-width:560px;font-family:${F};font-size:12px;line-height:1.5;color:#8a90a8">${why} <a href="${off}" style="color:#8a90a8">Unsubscribe</a></p>
+</td></tr></table></body></html>`;
+}
 
 // 20/11 evening (Nico): «testi più fluidi e umani», subjects with a capital first letter and the club's name in capitals.
 // Same facts as the approved brief, written as one person talking, no bullet lists.
 const TEXTS = {
+  sk1: {
+    // 10/12 (Nico): the club moved to Skool. Plain English for people all over the world, no «free» (only members get the month),
+    // the facts of the Skool page ($9 a month, cancel anytime, what is inside). The designed version is skoolHtml() below.
+    subject: 'THE 3D FUTURE is now on Skool',
+    rich: true,
+    body: `Hi {name},
+
+We did it: THE 3D FUTURE now lives on Skool. It's the club where you learn to build the 3D that sells, with Claude and no code.
+
+We sell this 3D to developers for €4,900. Inside, I show you how we build it, click by click, in one app on your phone and your computer.
+
+Course 1, the tower: 11 steps, from a floor plan to a 3D tower where buyers pick their floor.
+Course 2, the stadium: 11 steps to a stadium where fans pick their seat.
+6 ready builds from our reels, with the files and the Claude skills.
+9 full guides, the same ones we sell on our site.
+
+New builds every week, and I look at what you build myself.
+
+It's $9 a month, and you can cancel anytime.
+
+Join here: ${'$'}{SKOOL}
+
+See you inside,
+Nico`,
+  },
   r2: {
     // 26/11 fourth round (Nico, M1 on board SycwEeXgJPv3fh9ACHRJJA): what they always find inside, the club as an Instagram made
     // only of 3D (Nico looks at every post and writes privately), «Step inside» before the €9 (S1, the real club page on a phone,
@@ -292,11 +357,17 @@ export function renderLaunch(id, p, { seatsLeft, listCount } = {}) {
   const subject = typeof t.subject === 'string' ? t.subject : t.subject[v];
   const off = unsubUrl(p.email);
   const list = LAUNCH.find((x) => x.id === id)?.list;
-  const why = list === 'club' // the club list's own mails (e3, e4a)
+  const why = list === 'everyone' // 10/12 sk1: the newsletter and the club's list together
+    ? "You're getting this because you asked for one of our guides on omnyalab.com and said yes to updates, or joined the list of THE 3D FUTURE. Omnya Lab, Venice, Italy."
+    : list === 'club' // the club list's own mails (e3, e4a)
     ? `You're getting this because you joined the list of ${v === 'b' ? '3D THAT SELLS' : 'THE 3D FUTURE'}. Omnya Lab, Venice, Italy.`
     : list === 'reserve' // 26/11: r2, the list and the reservations left halfway
       ? "You're getting this because you joined the list of THE 3D FUTURE or started reserving your seat. Omnya Lab, Venice, Italy."
       : "You're getting this because you asked for one of our guides on omnyalab.com and said yes to updates. Omnya Lab, Venice, Italy.";
+  if (t.rich) { // 10/12 sk1: the designed mail, same words as the text version
+    const text = body.replace(/\$\{SKOOL\}/g, SKOOL);
+    return { subject, variant: v, seatsImg: null, text: `${text}\n\n--\n${why}\nUnsubscribe: ${off}`, html: skoolHtml(esc(first(p.name)), esc(why), off), headers: { 'List-Unsubscribe': `<${off}>`, 'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click' } };
+  }
   const paras = body.split('\n\n');
   const picOf = (im) => (im ? `<p><img src="https://www.omnyalab.com${im.src}" alt="${esc(im.alt)}" width="560" style="display:block;width:100%;max-width:560px;height:auto;border:0;border-radius:12px"></p>` : '');
   const pic = picOf(t.img), pic2 = picOf(t.img2); // 26/11: r2 has two pictures, «Step inside» ({img2}) and the gifts ({img})

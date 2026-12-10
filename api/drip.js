@@ -173,12 +173,13 @@ async function launchList(m) {
       let o; try { o = JSON.parse(r); } catch { continue; }
       const email = String(o.email || '').trim().toLowerCase();
       if (!email || rows.has(email) || isTest(o, email)) continue;
-      const fits = m.list === 'club' || m.list === 'reserve' ? o.free === 'waitlist-3d-future' : !!o.consent?.newsletter && o.free !== 'waitlist-3d-future';
+      const fits = m.list === 'everyone' ? !!o.consent?.newsletter || o.free === 'waitlist-3d-future' // 10/12 sk1: newsletter + club list
+        : m.list === 'club' || m.list === 'reserve' ? o.free === 'waitlist-3d-future' : !!o.consent?.newsletter && o.free !== 'waitlist-3d-future';
       if (fits) rows.set(email, o.name);
     }
     if (raw.length < 1000) break;
   }
-  if (m.list === 'club' || m.list === 'reserve') { // the people who asked on WhatsApp (Nico's CSV), loaded with &clubextra=
+  if (m.list === 'club' || m.list === 'reserve' || m.list === 'everyone') { // the people who asked on WhatsApp (Nico's CSV), loaded with &clubextra=
     const ex = await redis('HGETALL', `${LK}club:extra`);
     for (let i = 0; i < (ex?.length || 0); i += 2) if (!rows.has(ex[i])) rows.set(ex[i], ex[i + 1]);
   }
