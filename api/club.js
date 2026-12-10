@@ -197,6 +197,9 @@ const NO = {
 };
 
 async function checkout(req) {
+  // 10/12 sera (Nico: «non deve più essere che gli fanno pagare i 9 euro… Join on Skool e basta»): the club is on Skool, our
+  // own €9 checkout is closed. 429 because a join page opened before the move shows d.error only for a 429.
+  return fail(429, 'moved', 'THE 3D FUTURE is on Skool now: join on skool.com/the-3d-future', { skool: 'https://www.skool.com/the-3d-future/about' });
   if (await limited(req, 'checkout', 12, 600)) return tooMany();
   const b = await body(req);
   if (!b || b.company) return fail(400, 'bad_request', 'bad request'); // company: the hidden field, a bot filled it
