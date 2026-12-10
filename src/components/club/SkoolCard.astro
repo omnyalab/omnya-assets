@@ -1,0 +1,106 @@
+---
+// 10/12/2026 (Nico): THE 3D FUTURE moved to Skool. This is the club block of every funnel video page (the 8 Mastery-type
+// pages, Riyadh, Rome) and of the thanks pages, in place of the old €9 join card: Nico chose «B» on the board (the cover
+// of the Skool story: white, the blue band with the lime line, Nico in the hoodie, the tower and the stadium, Claude and
+// Higgsfield), «più figo», with «Join our community on skool» for people who never saw the club (not «We moved to»).
+// Full screen (Nico: «schermo intero, non quel bordino sopra e sotto»): edge to edge, a phone poster with the dark panel
+// under it, and on a computer one 16:9 frame. Words: never course names or counts, no price (Skool says it).
+const SKOOL = 'https://www.skool.com/the-3d-future/about';
+const POINTS = ['Step-by-step video courses, click by click', 'New courses every week', 'The files, prompts and Claude skills of our builds', 'A community that builds with you'];
+---
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@900&family=Instrument+Serif:ital@1&display=swap">
+<section class="skc" data-skool-card aria-label="THE 3D FUTURE on Skool">
+  <div class="skc__in">
+    <div class="skc__art" aria-hidden="true">
+      <i class="skc__band"></i><i class="skc__lime"></i>
+      <img class="skc__nico" src="/learn/skool/nico.webp" alt="" width="1150" height="1705" loading="lazy" decoding="async">
+      <span class="skc__c skc__c1"><img src="/learn/skool/tower.webp" alt="" loading="lazy" decoding="async"></span><span class="skc__chip skc__ch1">step by step</span>
+      <span class="skc__c skc__c2"><img src="/learn/skool/stadium.webp" alt="" loading="lazy" decoding="async"></span><span class="skc__chip skc__ch2">new every week</span>
+      <span class="skc__tile skc__cl"><img src="/learn/skool/claude.png" alt="" loading="lazy"></span><span class="skc__tile skc__hg"><img src="/learn/skool/higgs.png" alt="" loading="lazy"></span>
+    </div>
+    <div class="skc__txt">
+      <div class="skc__head"><img class="skc__om" src="/learn/skool/omnya.svg" alt="omnya lab" width="831" height="175"><span class="skc__dot"></span><img class="skc__kn" src="/learn/3df_knot.webp" alt="" width="120" height="120"><span class="skc__name">THE <i>3D</i> FUTURE</span></div>
+      <h2 class="skc__t">Join our<br>community<br>on <span class="skc__sk"><img src="/learn/skool-logo.svg" alt="Skool" width="2783" height="905"></span></h2>
+      <p class="skc__note">learn 3D interactive</p>
+    </div>
+    <div class="skc__s">
+      <ul class="skc__li">{POINTS.map((p) => <li>{p}</li>)}</ul>
+      <div class="skc__go"><a class="skc__btn" href={SKOOL} rel="noopener">Join on Skool →</a><p class="skc__x">Cancel anytime</p></div>
+    </div>
+  </div>
+</section>
+<script is:inline>
+{ const f = () => document.documentElement.style.setProperty('--skc-sb', (innerWidth - document.documentElement.clientWidth) + 'px'); f(); addEventListener('resize', f) }
+</script>
+<style is:global>
+.skc{position:relative;width:calc(100vw - var(--skc-sb,0px));margin:32px 0 0 calc(50% - 50vw + var(--skc-sb,0px) / 2);background:#fff;color:#14163a;font-family:Geist,Inter,-apple-system,system-ui,sans-serif;overflow:hidden;text-align:left}
+.skc *{box-sizing:border-box}
+.skc__in{position:relative;container-type:inline-size}
+.skc__art{position:absolute;left:0;right:0;top:0;height:163.889cqw;overflow:hidden;pointer-events:none}
+.skc__art>*{position:absolute;display:block}
+.skc__band{right:-48.148cqw;top:-46.296cqw;width:83.333cqw;height:250.000cqw;background:linear-gradient(180deg,#3d6bff,#1f47e6);transform:rotate(24deg)}
+.skc__lime{right:27.778cqw;top:-46.296cqw;width:3.704cqw;height:250.000cqw;background:#d6ff1f;transform:rotate(24deg)}
+.skc__nico{height:144.444cqw;width:auto;left:22.593cqw;top:75.556cqw;filter:drop-shadow(0 2.037cqw 3.148cqw rgba(20,30,80,.28))}
+.skc__c{border-radius:2.037cqw;overflow:hidden;border:0.556cqw solid #fff;box-shadow:0 2.778cqw 4.630cqw -1.296cqw rgba(20,25,60,.45),0 0.741cqw 1.481cqw rgba(20,25,60,.12)}
+.skc__c img{width:100%;height:100%;object-fit:cover;display:block}
+.skc__c1{left:4.074cqw;top:82.037cqw;width:39.815cqw;height:27.778cqw;transform:rotate(-6deg)}
+.skc__c2{left:8.889cqw;top:114.444cqw;width:37.963cqw;height:25.926cqw;transform:rotate(5deg)}
+.skc__chip{background:#fff;border:0.185cqw solid #dcdfe8;border-radius:999px;padding:0.833cqw 2.037cqw 1.019cqw;font:700 2.778cqw/1.1 Geist,Inter,sans-serif;color:#14163a;box-shadow:0 1.296cqw 2.222cqw -0.926cqw rgba(20,25,60,.35);white-space:nowrap}
+.skc__ch1{left:6.481cqw;top:107.037cqw;transform:rotate(-5deg)}
+.skc__ch2{left:13.889cqw;top:138.519cqw;transform:rotate(4deg)}
+.skc__tile{border-radius:23%;overflow:hidden;box-shadow:inset 0 1px 10px rgba(255,255,255,.18),inset 0 -12px 20px rgba(0,0,0,.12),0 2.407cqw 4.074cqw -1.481cqw rgba(20,25,60,.42)}
+.skc__tile img{display:block;width:100%;height:100%}
+.skc__cl{left:38.889cqw;top:78.333cqw;width:11.481cqw;height:11.481cqw;background:linear-gradient(160deg,#ee9a77,#c85834);transform:rotate(-10deg)}
+.skc__cl img{width:62%;height:62%;margin:19%;filter:brightness(0) invert(1)}
+.skc__hg{left:36.111cqw;top:107.963cqw;width:10.741cqw;height:10.741cqw;background:#d6ff1f;transform:rotate(9deg)}
+.skc__txt{position:relative;height:163.889cqw}
+.skc__head{position:absolute;left:5.926cqw;top:4.074cqw;display:flex;align-items:center;gap:2.222cqw}
+.skc__om{display:block;height:4.074cqw;width:auto}
+.skc__dot{width:1.296cqw;height:1.296cqw;border-radius:50%;background:#2457ff;box-shadow:0 0 0 0.463cqw rgba(36,87,255,.18)}
+.skc__kn{display:block;width:5.556cqw;height:5.556cqw}
+.skc__name{font:900 3.333cqw/1 Inter,sans-serif;letter-spacing:-.02em;margin-left:-1.019cqw;color:#14163a}
+.skc__name i{font-style:normal;color:#2457ff}
+.skc__t{position:absolute;left:5.556cqw;top:13.889cqw;margin:0;font:900 12.963cqw/.95 Inter,sans-serif;letter-spacing:-.055em;color:#14163a}
+.skc__sk{position:absolute;left:18.704cqw;top:26.111cqw;transform:rotate(-3deg);background:#fff;border-radius:3.148cqw;padding:1.667cqw 3.148cqw 2.778cqw;box-shadow:0 3.148cqw 5.556cqw -1.852cqw rgba(20,25,60,.45),0 0.741cqw 1.667cqw rgba(20,25,60,.12);line-height:0}
+.skc__sk img{display:block;height:13.889cqw;width:auto}
+.skc__note{position:absolute;left:6.481cqw;top:62.963cqw;margin:0;font:italic 400 7.222cqw/1 'Instrument Serif',Georgia,serif;color:#ff6a13;transform:rotate(-4deg);white-space:nowrap}
+.skc__s{position:relative;margin-top:-28px;border-radius:28px 28px 0 0;background:#14163a;color:#fff;padding:26px 20px 30px}
+.skc__li{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.skc__li li{position:relative;margin:0;padding:0 0 0 34px;font:600 15.5px/1.35 Geist,Inter,sans-serif;color:#eef1ff}
+.skc__li li::before{content:"✓";position:absolute;left:0;top:-1px;width:22px;height:22px;border-radius:50%;background:#d6ff1f;color:#14163a;display:grid;place-items:center;font:800 12px Geist,Inter,sans-serif}
+.skc__go{display:flex;flex-direction:column;align-items:stretch;margin-top:22px}
+.skc__btn{display:flex;align-items:center;justify-content:center;height:60px;border-radius:999px;background:#d6ff1f;color:#14163a;font:800 19px Geist,Inter,sans-serif;text-decoration:none;box-shadow:0 18px 34px -14px #d6ff1f88}
+.skc__x{margin:10px 0 0;text-align:center;font:500 13px Geist,Inter,sans-serif;color:#9aa3c7}
+@container (min-width:760px){
+ .skc__in{aspect-ratio:16/9}
+ .skc__art{height:auto;bottom:0}
+ .skc__band{right:auto;left:61.111cqw;top:-48.264cqw;width:52.778cqw;height:152.778cqw}
+ .skc__lime{right:auto;left:56.806cqw;top:-48.264cqw;width:1.528cqw;height:152.778cqw}
+ .skc__nico{height:69.444cqw;left:57.639cqw;top:7.639cqw;filter:drop-shadow(0 1.111cqw 1.806cqw rgba(20,30,80,.28))}
+ .skc__c{border-width:0.417cqw;border-radius:1.250cqw;box-shadow:0 1.528cqw 2.500cqw -0.833cqw rgba(20,25,60,.45),0 0.417cqw 0.833cqw rgba(20,25,60,.12)}
+ .skc__c1{left:51.042cqw;top:28.472cqw;width:19.444cqw;height:13.056cqw}
+ .skc__c2{left:54.861cqw;top:41.667cqw;width:18.056cqw;height:11.944cqw}
+ .skc__chip{border-width:1px;padding:0.486cqw 1.111cqw 0.556cqw;font-size:1.389cqw}
+ .skc__ch1{left:52.431cqw;top:39.306cqw}
+ .skc__ch2{left:57.639cqw;top:51.736cqw}
+ .skc__cl{left:67.708cqw;top:26.667cqw;width:5.833cqw;height:5.833cqw}
+ .skc__hg{left:70.000cqw;top:39.861cqw;width:5.278cqw;height:5.278cqw}
+ .skc__txt{height:auto;width:50%;padding:4.444cqw 0 0 6.944cqw}
+ .skc__head{position:static;gap:0.972cqw}
+ .skc__om{height:max(16px,2.083cqw)}
+ .skc__dot{width:0.694cqw;height:0.694cqw;box-shadow:0 0 0 0.278cqw rgba(36,87,255,.18)}
+ .skc__kn{width:max(22px,2.778cqw);height:max(22px,2.778cqw)}
+ .skc__name{font-size:max(14px,1.736cqw);margin-left:-0.417cqw}
+ .skc__t{position:static;margin:2.083cqw 0 0;font-size:max(40px,6.528cqw)}
+ .skc__sk{position:relative;left:auto;top:auto;display:inline-block;vertical-align:-.12em;margin-left:.1em;border-radius:.2em;padding:.1em .2em .17em;box-shadow:0 .2em .38em -.12em rgba(20,25,60,.45),0 .05em .12em rgba(20,25,60,.12)}
+ .skc__sk img{height:.92em}
+ .skc__note{position:static;display:inline-block;margin:2.083cqw 0 0;font-size:max(24px,3.611cqw);transform-origin:left center}
+ .skc__s{width:50%;margin:2.083cqw 0 0;border-radius:0;background:none;color:#14163a;padding:0 0 3.889cqw 6.944cqw}
+ .skc__li{grid-template-columns:1fr 1fr;gap:1.111cqw 2.083cqw}
+ .skc__li li{font-size:max(14px,1.319cqw);color:#14163a;padding-left:max(30px,2.778cqw)}
+ .skc__li li::before{width:max(20px,1.875cqw);height:max(20px,1.875cqw);background:#14163a;color:#d6ff1f;font-size:max(11px,0.972cqw)}
+ .skc__go{flex-direction:row;align-items:center;gap:1.667cqw;margin-top:2.361cqw}
+ .skc__btn{height:max(52px,5.139cqw);padding:0 3.194cqw;background:#14163a;color:#d6ff1f;font-size:max(16px,1.597cqw);box-shadow:0 1.250cqw 2.361cqw -0.972cqw rgba(20,22,58,.55)}
+ .skc__x{margin:0;color:#6b7190;font-size:max(13px,1.111cqw)}
+}
+</style>
