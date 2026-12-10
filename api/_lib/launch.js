@@ -53,10 +53,10 @@ ${p('We did it: THE 3D FUTURE now lives on Skool. It’s the club where you lear
 ${p('We sell this 3D to developers for <b>€4,900</b>. Inside, I show you how we build it, click by click, in one app on your phone and your computer.', 'margin-bottom:8px')}
 </td></tr>
 <tr><td style="padding:4px 24px 0"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
-<tr>${card('tower', 'Course 1 · The tower', '11 steps, from a floor plan to a tower where buyers pick their floor')}${card('stadium', 'Course 2 · The stadium', '11 steps to a stadium where fans pick their seat')}</tr>
-<tr>${card('vault', '6 ready builds', 'Every build from our reels, with the files and Claude skills')}${card('guides', '9 full guides', 'The same guides we sell on our site')}</tr>
+<tr>${card('tower', 'Step-by-step courses', 'Video courses, click by click')}${card('stadium', 'New courses every week', 'The club grows with what we build')}</tr>
+<tr>${card('vault', 'Ready builds', 'The files, prompts and Claude skills of our builds')}${card('guides', 'Full guides', 'The same guides we sell on our site')}</tr>
 </table></td></tr>
-<tr><td style="padding:18px 32px 0">${p('New builds every week, and I look at what you build myself.')}</td></tr>
+<tr><td style="padding:18px 32px 0">${p('A community that builds with you, and I look at what you build myself.')}</td></tr>
 <tr><td align="center" style="padding:6px 32px 4px">
 <p style="margin:0 0 14px;font-family:${F};font-size:16px;line-height:1.4;color:#14163a"><b style="font-size:22px">$9</b> a month · cancel anytime</p>
 <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:420px"><tr><td align="center" bgcolor="#2457ff" style="border-radius:14px;background:#2457ff">
@@ -73,7 +73,8 @@ ${p('We sell this 3D to developers for <b>€4,900</b>. Inside, I show you how w
 const TEXTS = {
   sk1: {
     // 10/12 (Nico): the club moved to Skool. Plain English for people all over the world, no «free» (only members get the month),
-    // the facts of the Skool page ($9 a month, cancel anytime, what is inside). The designed version is skoolHtml() below.
+    // the facts of the Skool page ($9 a month, cancel anytime, what is inside). 10/12 later (Nico: «NON DEVI METTERE I CORSI… i corsi escono
+    // nuovi ogni settimana… devi essere generale»): no course names or counts, only what is always true. The designed version is skoolHtml() below.
     subject: 'THE 3D FUTURE is now on Skool',
     rich: true,
     body: `Hi {name},
@@ -82,12 +83,10 @@ We did it: THE 3D FUTURE now lives on Skool. It's the club where you learn to bu
 
 We sell this 3D to developers for €4,900. Inside, I show you how we build it, click by click, in one app on your phone and your computer.
 
-Course 1, the tower: 11 steps, from a floor plan to a 3D tower where buyers pick their floor.
-Course 2, the stadium: 11 steps to a stadium where fans pick their seat.
-6 ready builds from our reels, with the files and the Claude skills.
-9 full guides, the same ones we sell on our site.
-
-New builds every week, and I look at what you build myself.
+Step-by-step video courses, click by click, and new ones every week.
+The files, prompts and Claude skills of our builds.
+Our full guides, the same ones we sell on our site.
+A community that builds with you, and I look at what you build myself.
 
 It's $9 a month, and you can cancel anytime.
 
