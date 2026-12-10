@@ -82,7 +82,7 @@ const buyData = (b: { id: string; a: string; b: string; price: string }) => ({
 // 13/11 (Nico): the shelf shows the same finished covers as the funnels and the studio page, in the page's language
 const book = (id: string) => ({ mobile: `/studio/book_${id}_${lang === 'ar' ? 'en' : lang}_mobile.webp`, srcset: `/studio/book_${id}_${lang === 'ar' ? 'en' : lang}_mobile.webp 540w, /studio/book_${id}_${lang === 'ar' ? 'en' : lang}.webp 900w` });
 // 2/12 (Nico): the link of the section opens THE 3D FUTURE straight on its cards; the price is only at the end of the cards
-const CLUB_IN = '/the-3d-future?join=1&from=learn&ig=learn';
+const CLUB_IN = 'https://www.skool.com/the-3d-future/about'; // 10/12: the club is on Skool
 ---
 
 <Base page="learn" title={tower ? L.towerA : crestaPage ? `${L.crestaA} ${L.crestaB}` : blueprint ? L.freeA : w ? `${L.heroA} ${L.heroB} · ${w.label}` : `${L.heroA} ${L.heroB}`} seoTitle={!tower && !crestaPage && !blueprint && !w ? T.seo.learn.title : undefined} description={L.description} noindex={!!w}>
@@ -278,7 +278,7 @@ const CLUB_IN = '/the-3d-future?join=1&from=learn&ig=learn';
        straight on Buddy's cards (?join=1, the price only at the end of the cards) -->
   <section class="c2 wrap" aria-labelledby="c2-title">
     <link href="https://fonts.googleapis.com/css2?family=Geist:wght@800&display=swap" rel="stylesheet" />
-    <a class="c2__win" href={CLUB_IN} data-astro-reload data-t3l-go>
+    <a class="c2__win" href={CLUB_IN}>
       <img class="c2__bg" src="/club/bg-burj-fog.webp" alt="" loading="lazy" decoding="async" />
       <span class="c2__fade" aria-hidden="true"></span>
       <div class="c2__copy">

@@ -5,7 +5,8 @@
 // then every free guide that is live today, each one opening its own funnel (opt-in → watch page → Full → thanks), so the
 // funnels keep doing the selling. No guide prices here: each funnel shows its own, and the hub never shows a price
 // the visitor won't find on the next page. Titles, covers and links are the ones of the live funnel pages.
-import { OPEN, FOUNDERS_END, XMAS_END, VALUE } from '../components/club/data';
+// 10/12 (Nico): the club is on Skool now, «rimarrà sempre 9 a month per sempre»: one price, $9 a month, no phases, no sale.
+// The rows are the Skool card's (SkoolCard.astro), general: no course names or counts («i corsi escono nuovi ogni settimana»).
 
 /** 28/11 (Nico: «più generali, quello che puoi fare anche tu»): the hub's own numbers, not the club's.
     6.5M views in 20 days (Nico, 28/11). Instagram of @omnyalab read by Tana (Graph API) on 28/11 09:00: +4,574 followers in 7 days,
@@ -43,23 +44,23 @@ const GUIDES = [
 ];
 const START = { w: '3D AI Mastery', t: 'How to build any 3D with Claude, step by step', href: '/the-3d-ai-mastery', img: '/learn/mx_cover_book.webp', book: '/learn/mx_book_tight.webp', sw: SW };
 const FULL = [START, ...GUIDES];
-const CLUB = '/the-3d-future';
+const CLUB = 'https://www.skool.com/the-3d-future/about';
+const VALUE: [string, string][] = [
+  ['Step-by-step video courses, click by click', ''],
+  ['New courses every week', ''],
+  ['The files, prompts and Claude skills of our builds', ''],
+  ['All our full guides, the same ones we sell here', ''],
+  ['A community that builds with you', ''],
+];
 const arrow = '<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M3 8h9M8.5 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const check = '<svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 ---
 <!doctype html>
-<html lang="en" data-phase="open" data-t-open={Date.parse(OPEN)} data-t-close={Date.parse(FOUNDERS_END)} data-t-xmas={Date.parse(XMAS_END)} data-xmas="on">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <title>{title}</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<script is:inline>
-/* the club's price of the moment, before the first paint (Europe/Rome, the same clock as /the-3d-future; ?at= previews) */
-(function () { var h = document.documentElement, q = new URLSearchParams(location.search);
-  var at = Date.parse((q.get('at') || '').replace(' ', '+')), t = isNaN(at) ? Date.now() : at;
-  h.setAttribute('data-phase', t < +h.dataset.tOpen ? 'early' : t < +h.dataset.tClose ? 'open' : 'after');
-  h.setAttribute('data-xmas', t < +h.dataset.tXmas ? 'on' : 'off'); })(); // 5/12 Nico: Christmas sale, 6/12 at €9, until 31/12 23:59
-</script>
 <meta name="description" content={description}>
 <link rel="canonical" href={canonical}>
 <meta name="theme-color" content="#0b1534">
@@ -151,7 +152,7 @@ const check = '<svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true
   <section class="sec" id="all">
     <div class="in">
       <h2 class="h2">How we do <span class="kw">all of it</span></h2>
-      <p class="lead">Every full guide, the Claude skills we use, and video courses where we build each project with you, in our club</p>
+      <p class="lead">Every full guide, the Claude skills we use, and video courses where we build each project with you, in our community on Skool</p>
       <div class="offer">
         <span class="obg" style="background-image:url(/club/course/step-01.webp)" aria-hidden="true"></span><span class="oveil" aria-hidden="true"></span>
         <div class="ol">
@@ -161,14 +162,10 @@ const check = '<svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true
           </ul>
         </div>
         <div class="or">
-          <p class="was"><s>€150+ on our site</s></p>
-          <p class="price"><b data-when="early open">€9</b><b data-when="after" data-xmas-on>€9</b><b data-when="after" data-xmas-off>€19</b><span>a month</span></p>
-          <p class="lock" data-when="after" data-xmas-on>Christmas sale · €9 a month, all December</p>
-          <p class="lock" data-when="early open">locked for as long as you stay, if you join by Friday 4 December</p>
-          <p class="lock" data-when="after">€9 a month if you bought one of our guides</p>
-          <p class="tag" data-when="early"><i></i>Open for everyone today at 18:00</p>
-          <a class="btn cta wide" href={CLUB}>Join THE 3D FUTURE <Fragment set:html={arrow} /></a>
-          <p class="fine">Cancel in one tap, whenever you want</p>
+          <p class="price"><b>$9</b><span>a month</span></p>
+          <p class="lock">forever, the price never goes up</p>
+          <a class="btn cta wide" href={CLUB}>Join on Skool <Fragment set:html={arrow} /></a>
+          <p class="fine">Cancel anytime</p>
         </div>
       </div>
     </div>
@@ -193,7 +190,7 @@ const check = '<svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true
     <div class="in c">
       <h2 class="h2">Build the <span class="kw">3D</span> that sells</h2>
       <a class="btn cta" href={CLUB}>
-        <span data-when="early open">Join for €9/month</span><span data-when="after" data-xmas-on>Join for €9/month</span><span data-when="after" data-xmas-off>Join for €19/month</span>
+        <span>Join for $9/month</span>
         <Fragment set:html={arrow} />
       </a>
       <a class="lnk" href="#free">or start with a free guide</a>
