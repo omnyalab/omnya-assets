@@ -548,8 +548,18 @@
       "permanent": false
     },
     {
+      "source": "/the-3d-future",
+      "destination": "https://www.skool.com/the-3d-future/about",
+      "permanent": false
+    },
+    {
+      "source": "/the-3d-future/",
+      "destination": "https://www.skool.com/the-3d-future/about",
+      "permanent": false
+    },
+    {
       "source": "/club",
-      "destination": "/the-3d-future",
+      "destination": "/the-3d-future/inside",
       "permanent": false
     },
     {

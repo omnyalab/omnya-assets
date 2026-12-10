@@ -1889,8 +1889,38 @@ const P = {
     if (d.state === 'none') { say('We are getting your seat ready. Refresh this page in a minute.'); return }
     if (d.state === 'unpaid') { opnDone(false); root.innerHTML = `<div class="mtop"><div><p class="eyebrow">THE 3D FUTURE</p><h1>Your payment didn't go through</h1></div></div><div class="glass mbox"><p>Your club page is paused for now, and everything is still here waiting for you: your course, the Vault and your place in the Feed. Pay with a card that works and it opens again straight away.</p><a class="btn cta wide" href="${esc(d.payUrl || '')}" target="_blank" rel="noopener">Pay and open my page</a><p class="lostjoin">Already paid? Refresh this page in a minute. Something wrong? <a href="mailto:support@omnyalab.com">Write to us</a></p></div>`; return } // 28/11: a failed payment pauses the page
     if (d.state === 'ended') { opnDone(false); root.innerHTML = `<div class="mtop"><div><h1>Your membership has ended</h1></div></div><div class="glass mbox"><p>Thank you for being part of it. If you want to come back, the doors are always open: <a href="/the-3d-future">omnyalab.com/the-3d-future</a>.</p></div>`; return }
-    DATA = d; render(d)
+    DATA = d; render(d); skoolPop(d)
   }).catch(() => { say('Could not open the club right now, try again in a minute.') })
+}
+
+// 10/12 (Nico: «We're moving to Skool… mettilo più figo, skool deve essere il logo di Skool»; «il primo mese è gratis, scrivilo FREE in
+// verde sottolineato»; «Enter from here» e sotto «Can't find the email?»): the club moves to Skool. Shown to every member whose page is open,
+// until they press Enter from here; not to the 5 who already cancelled (their month is not skipped, they just end), matched by a short hash.
+function skoolPop(d) {
+  try { if (localStorage.getItem('t3f-skool') === '1') return } catch (e) {}
+  const show = () => {
+    const w = document.createElement('div')
+    w.setAttribute('role', 'dialog'); w.setAttribute('aria-modal', 'true'); w.setAttribute('aria-labelledby', 'skpop-t')
+    w.style.cssText = 'position:fixed;inset:0;z-index:9999;background:rgba(6,9,24,.62);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);display:grid;place-items:center;padding:20px'
+    const wa = 'https://wa.me/393792220465?text=' + encodeURIComponent("Hi! I can't find the Skool invite for THE 3D FUTURE")
+    w.innerHTML = `<div style="position:relative;box-sizing:border-box;max-width:380px;width:100%;background:#fff;color:#14163a;border-radius:26px;padding:30px 24px 20px;text-align:center;box-shadow:0 34px 70px rgba(0,0,0,.4);font:16px/1.45 -apple-system,BlinkMacSystemFont,'Inter',system-ui,sans-serif">
+      <button type="button" data-skx aria-label="Close" style="position:absolute;top:10px;right:12px;width:34px;height:34px;border:0;border-radius:50%;background:#f1f2f7;color:#14163a;font-size:20px;line-height:1;cursor:pointer">×</button>
+      <img src="/club/knot-360.webp" width="58" height="58" alt="" style="display:block;margin:0 auto 10px">
+      <h2 id="skpop-t" style="margin:0 0 14px;font-size:25px;line-height:1.15;font-weight:800;letter-spacing:-.02em;display:flex;align-items:center;justify-content:center;gap:9px;flex-wrap:wrap">We’re moving to <img src="/learn/skool-logo.svg" alt="Skool" style="height:28px;width:auto;transform:translateY(3px)"></h2>
+      <p style="margin:0 0 12px;font-size:17px;text-wrap:balance">This month is <b style="color:#16a34a;font-weight:800;text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:4px">FREE</b>.<br>From next month it is €9 a month again, on the same card.</p>
+      <p style="margin:0 0 18px;color:#4a5070;text-wrap:balance">We sent you an invite by email. Press <b>JOIN NOW</b> in it.</p>
+      <a href="https://www.skool.com/the-3d-future" target="_blank" rel="noopener" data-skgo style="display:block;background:#2457ff;color:#fff;border-radius:15px;padding:15px 16px;font-weight:700;font-size:17px;text-decoration:none;box-shadow:0 12px 24px -10px rgba(36,87,255,.7)">Enter from here</a>
+      <a href="${wa}" target="_blank" rel="noopener" style="display:block;margin-top:14px;font-size:14px;color:#5b6283;text-decoration:underline;text-underline-offset:3px">Can’t find the email? Write to us on WhatsApp</a></div>`
+    const close = () => w.remove()
+    w.addEventListener('click', e => { if (e.target === w || e.target.closest('[data-skx]')) close() })
+    w.querySelector('[data-skgo]').addEventListener('click', () => { try { localStorage.setItem('t3f-skool', '1') } catch (e) {}; setTimeout(close, 300) })
+    document.addEventListener('keydown', function k(e) { if (e.key === 'Escape') { close(); document.removeEventListener('keydown', k) } })
+    document.body.appendChild(w)
+  }
+  const ended = ['e4387659cf163869', 'f086db4477b89c93', '497cca4ec2f5f54e', '5f5b96e48fcaae22', '84d36da28749fd64']
+  const em = String((d && d.email) || '').trim().toLowerCase()
+  if (!em || !(window.crypto && crypto.subtle)) return show()
+  crypto.subtle.digest('SHA-256', new TextEncoder().encode(em)).then(b => { const h = [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('').slice(0, 16); if (!ended.includes(h)) show() }).catch(show)
 }
 
 </script>
