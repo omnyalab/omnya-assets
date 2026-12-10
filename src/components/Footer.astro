@@ -65,6 +65,7 @@ const pages = [
       <p>
         {F.supA}{' '}<a class="u" href={`mailto:${contact.support}`}>{contact.support}</a>{' '}{F.supOr}{' '}<button class="u" type="button" aria-expanded="false" aria-controls="ftr-rs" data-ftr-rs>{F.supFiles}</button>
       </p>
+      <p>{F.agentsQ}{' '}<a class="u" href="/agents" data-astro-reload>{F.agentsA}</a></p>
       <form id="ftr-rs" class="ftr__rs" method="post" action="/api/resend" hidden>
         <input type="email" name="email" required autocomplete="email" placeholder={F.rsPlaceholder} aria-label={F.rsPlaceholder} />
         <button type="submit">{F.rsSend}</button>

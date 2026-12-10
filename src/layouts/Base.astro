@@ -125,7 +125,9 @@ const schema = {
       // 10/11 (Nico): which reel brought this visit. The bot's links carry the reel's code (?ig=<code>; ?reel=<code> or
       // #ig=<code> are read too). It is kept in this browser (localStorage omnya-ig,
       // with the day in omnya-ig-at) and /go/<product> adds it to the Stripe link as client_reference_id=ig_<code>.
-      (function () { try { var q = new URLSearchParams(location.search), c = q.get('ig') || q.get('reel') || (location.hash.match(/[#&]ig=([^&]+)/) || [])[1] || ''; c = c.replace(/[^A-Za-z0-9_-]/g, '').slice(0, 60); if (c) { localStorage.setItem('omnya-ig', c); localStorage.setItem('omnya-ig-at', String(Date.now())); } } catch (e) {} })();
+      // 10/12 (Nico, euro per reel): also a cookie omnya_ig for 30 days, so the checkout inside the watch pages
+      // (api/embed-checkout.js) and the opt-in (api/optin.js) see it too: Stripe keeps it on the payment as metadata.reel.
+      (function () { try { var q = new URLSearchParams(location.search), c = q.get('ig') || q.get('reel') || (location.hash.match(/[#&]ig=([^&]+)/) || [])[1] || ''; c = c.replace(/[^A-Za-z0-9_-]/g, '').slice(0, 60); if (c) { localStorage.setItem('omnya-ig', c); localStorage.setItem('omnya-ig-at', String(Date.now())); document.cookie = 'omnya_ig=' + c + '; max-age=2592000; path=/; samesite=lax' + (location.protocol === 'https:' ? '; secure' : ''); } } catch (e) {} })();
       document.documentElement.classList.add('js');
       // 6/12 (Nico, S3): the Arabic pages open by themselves only for phones set to Arabic, never for anyone else. The
       // language links remember a choice (omnya-lang), so «EN» on an Arabic page keeps the visitor in English.

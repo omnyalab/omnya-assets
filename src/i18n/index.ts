@@ -97,6 +97,9 @@ const en = {
     supFiles: 'get your files again',
     rsPlaceholder: 'The email you paid with',
     rsSend: 'Send them again',
+    // 10/12 (Nico, PG1): the agents programme, one line above the legal notes
+    agentsQ: 'Know a developer?',
+    agentsA: 'Become an agent',
     withdraw: 'Refunds and withdrawal',
   },
   sheet: {
@@ -793,6 +796,8 @@ const it: Dict = {
     supFiles: 'fatti rimandare i file',
     rsPlaceholder: 'La mail con cui hai pagato',
     rsSend: 'Rimandami i file',
+    agentsQ: 'Conosci un developer?',
+    agentsA: 'Diventa nostro agente',
     withdraw: 'Rimborsi e recesso',
   },
   sheet: {

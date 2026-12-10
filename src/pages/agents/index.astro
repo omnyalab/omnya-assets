@@ -1,0 +1,240 @@
+---
+// /agents (10/12/2026, Nico: «we're searching for agents», board 9sMFfECf, row CM1 PG1 CT1 BT1 RL1).
+// Brokers, agencies, architects and 3D studios who already sit with developers bring us one, and earn 20% of everything
+// that developer pays us for 12 months. One page in English for every language (its own copy here, like the club).
+// The form filters out who knows no developer or wants free work: company website or LinkedIn, a developer named in full,
+// the "no free samples" tick. It goes to /api/agents, which tells Nico on ntfy with Sì / No (api/_lib/agents.js).
+import Base from '../../layouts/Base.astro';
+import Arrow from '../../components/Arrow.astro';
+
+const C = {
+  title: 'Become an agent',
+  seo: 'Become an agent · Earn 20% for every developer you bring · Omnya Lab',
+  description: 'Bring us a developer and earn 20% of everything they pay us for 12 months. For brokers, agencies, architects and 3D studios who already sit with developers.',
+  heroA: 'Bring us a developer',
+  heroB: 'Earn 20% of everything they pay us for 12 months',
+  heroP: 'For brokers, agencies, architects and studios who already sit with developers. You make the introduction, and we take care of the call, the proposal and the whole project.',
+  apply: 'Apply in 2 minutes',
+  earn: 'On a €5,000 project you earn €1,000, and if the same developer signs a second project within the year, you earn 20% of that too.',
+  whoA: 'Who it’s for',
+  whoB: 'If developers already take your calls',
+  who: [
+    ['Brokers and real-estate agencies', 'You’re with developers before every launch, when they decide how to sell it.'],
+    ['Architects and interior designers', 'Your client has to sell what you designed, and buyers want to see it before it’s built.'],
+    ['Virtual tour and 3D studios', 'Your clients already pay for visuals. Bring them the interactive 3D, or resell it under your own brand at partner prices.'],
+  ],
+  howA: 'How it works',
+  howB: 'Three steps, and the work is ours',
+  how: [
+    ['Apply', 'Tell us who you are and which developers you know. We reply within 2 working days, and if it’s a fit you sign our partner agreement online.'],
+    ['Introduce the developer', 'Send us the company and the person you know, then introduce us by email or in a meeting. We confirm the registration in writing within 5 working days, and it holds for 12 months.'],
+    ['Get paid', 'We do the call, the proposal and the work. Every time the developer pays us, you earn 20%, for 12 months from their first payment.'],
+  ],
+  paidA: 'When you get paid',
+  paidB: 'After the developer pays us, every time',
+  paid: 'You earn 20% of every payment the developer makes us in the 12 months after their first one: the first project, any project after it and the hosting. After each payment we tell you the amount, you send us your invoice and we pay it within 15 days, in euro by bank transfer.',
+  paid2: 'There’s no minimum, no target and no exclusivity. We set the price with the developer on the call, so you never have to quote.',
+  showA: 'What you show them',
+  showB: 'Our demos, not free samples',
+  show: 'You show our public demos, like the tower where buyers pick their floor and walk inside. We don’t make free demos or samples of a prospect’s building: for their own project the first step is the paid pilot, and your 20% counts on that too.',
+  demos: 'See the tower demo',
+  faqA: 'Questions',
+  faq: [
+    ['What if you already know the developer?', 'If we’ve already talked to them, we tell you within 5 working days and show you the email or message that proves it. Otherwise the registration is yours.'],
+    ['Can I resell it under my own brand?', 'Yes. Partners buy at our partner price and sell at the price they choose. Tick it in the form and we’ll send you the details.'],
+    ['Who talks to the developer after the introduction?', 'We do, from the first call to delivery, and we tell you every time they pay.'],
+  ],
+  formA: 'Apply',
+  formB: 'We read every application and reply within 2 working days',
+  roles: ['Broker or real-estate agency', 'Architect or interior designer', 'Virtual tours, 3D or photography', 'Marketing or sales agency', 'Something else'],
+  thanksB: 'We’ll reply on WhatsApp or by email within 2 working days.',
+};
+---
+
+<Base page="agents" title={C.title} seoTitle={C.seo} description={C.description} onlyLang="en">
+  <section class="ag-hero wrap">
+    <div class="ag-hero__text">
+      <h1 class="t-h2 ag-title" data-fade data-intro>{C.heroA} <span class="mute">{C.heroB}</span></h1>
+      <p class="ag-lead" data-fade data-intro>{C.heroP}</p>
+      <a class="btn ag-btn" href="#apply" data-fade data-intro>{C.apply} <Arrow /></a>
+      <p class="ag-earn" data-fade data-intro>{C.earn}</p>
+    </div>
+    <figure class="ag-hero__pic">
+      <img src="/interactive/waha-800.webp" srcset="/interactive/waha-800.webp 800w, /interactive/waha-1600.webp 1600w" sizes="(min-width: 900px) 50vw, 100vw" alt="Burj Al Waha, the tower where buyers pick their floor and walk inside" width="800" height="450" fetchpriority="high" decoding="async" />
+    </figure>
+  </section>
+
+  <section class="ag-sec wrap">
+    <h2 class="t-h3 ag-h">{C.whoA} <span class="mute">{C.whoB}</span></h2>
+    <div class="ag-rows">
+      {C.who.map(([a, b]) => <div class="ag-row"><h3>{a}</h3><p>{b}</p></div>)}
+    </div>
+  </section>
+
+  <section class="ag-sec wrap">
+    <h2 class="t-h3 ag-h">{C.howA} <span class="mute">{C.howB}</span></h2>
+    <ol class="ag-steps">
+      {C.how.map(([a, b]) => <li><h3>{a}</h3><p>{b}</p></li>)}
+    </ol>
+  </section>
+
+  <section class="ag-sec wrap">
+    <h2 class="t-h3 ag-h">{C.paidA} <span class="mute">{C.paidB}</span></h2>
+    <div class="ag-copy">
+      <p>{C.paid}</p>
+      <p class="ag-grey">{C.paid2}</p>
+    </div>
+  </section>
+
+  <section class="ag-sec wrap">
+    <h2 class="t-h3 ag-h">{C.showA} <span class="mute">{C.showB}</span></h2>
+    <div class="ag-copy">
+      <p>{C.show}</p>
+      <a class="btn" href="/demo/burj-al-waha/" data-astro-reload>{C.demos} <Arrow /></a>
+    </div>
+  </section>
+
+  <section class="ag-sec wrap">
+    <h2 class="t-h3 ag-h">{C.faqA}</h2>
+    <div class="ag-copy">
+      {C.faq.map(([q, a]) => <details class="ag-faq"><summary>{q}</summary><p>{a}</p></details>)}
+    </div>
+  </section>
+
+  <section class="ag-sec wrap" id="apply">
+    <h2 class="t-h3 ag-h">{C.formA} <span class="mute">{C.formB}</span></h2>
+    <div class="ag-copy">
+      <form class="ag-form" data-agents-form novalidate>
+        <label>Full name<input name="name" type="text" autocomplete="name" required /><span class="ag-err" data-err="name"></span></label>
+        <label>Email<input name="email" type="email" autocomplete="email" required /><span class="ag-err" data-err="email"></span></label>
+        <label>WhatsApp number, with country code<input name="wa" type="tel" autocomplete="tel" placeholder="+971 …" required /><span class="ag-err" data-err="wa"></span></label>
+        <label>Company website or LinkedIn profile<input name="link" type="url" inputmode="url" placeholder="linkedin.com/in/…" required /><span class="ag-err" data-err="link"></span></label>
+        <label>Country you work in<input name="country" type="text" autocomplete="country-name" required /><span class="ag-err" data-err="country"></span></label>
+        <label>What you do
+          <select name="role" required>
+            <option value="">Choose one</option>
+            {C.roles.map((r) => <option>{r}</option>)}
+          </select><span class="ag-err" data-err="role"></span>
+        </label>
+        <label>Which developers can you introduce us to?<small>Company names and the person you know at each one.</small><textarea name="devs" rows="4" required></textarea><span class="ag-err" data-err="devs"></span></label>
+        <label>A launch coming up? (optional)<input name="launch" type="text" placeholder="Project, city and when it goes on sale" /></label>
+        <label class="ag-ck"><input name="resell" type="checkbox" /><span>I’d also like the partner prices, to resell under my own brand.</span></label>
+        <label class="ag-ck"><input name="free" type="checkbox" required /><span>I understand Omnya Lab doesn’t make free demos or samples for prospects, and I show the public demos.</span></label>
+        <span class="ag-err" data-err="free"></span>
+        <label class="ag-ck"><input name="privacy" type="checkbox" required /><span>I’ve read the <a class="u" href="/privacy-policy">privacy policy</a>.</span></label>
+        <span class="ag-err" data-err="privacy"></span>
+        <input class="ag-hp" name="web" type="text" tabindex="-1" autocomplete="off" aria-hidden="true" />
+        <div><button class="btn ag-btn" type="submit">Send application <Arrow /></button></div>
+        <p class="ag-err" data-err="all" role="alert"></p>
+      </form>
+      <div class="ag-done" data-agents-done hidden>
+        <p class="t-h3 ag-h" data-agents-thanks>Thanks</p>
+        <p class="ag-grey">{C.thanksB}</p>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .ag-hero { display: grid; gap: 28px; padding-top: calc(var(--hdr) + 24px); padding-bottom: clamp(48px, 8vw, 96px); }
+  .ag-title { margin: 0 0 20px; max-width: 14ch; }
+  .ag-lead { max-width: 46ch; color: var(--mute); margin: 0 0 24px; }
+  .ag-earn { max-width: 46ch; color: var(--mute); font-size: var(--fs-small); margin: 18px 0 0; }
+  .ag-hero__pic { margin: 0 calc(var(--g) * -1); }
+  .ag-hero__pic img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: cover; object-position: 50% 40%; }
+  .ag-sec { padding-block: clamp(56px, 9vw, 120px); border-top: 1px solid var(--line); display: grid; gap: 28px; }
+  .ag-h { margin: 0; max-width: 16ch; }
+  .ag-rows { display: grid; }
+  .ag-row { padding: 18px 0; border-top: 1px solid var(--line); }
+  .ag-row h3, .ag-steps h3 { font-size: 1.2rem; font-weight: 400; letter-spacing: -0.02em; margin: 0 0 4px; }
+  .ag-row p, .ag-steps p { margin: 0; color: var(--mute); max-width: 52ch; }
+  .ag-steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 22px; counter-reset: s; }
+  .ag-steps li { counter-increment: s; display: grid; grid-template-columns: 2.4em minmax(0, 1fr); gap: 8px; }
+  .ag-steps li::before { content: counter(s); font-size: 1.9rem; line-height: 1; letter-spacing: -0.04em; color: var(--mute-lg); grid-row: span 2; }
+  .ag-steps h3, .ag-steps p { grid-column: 2; } /* il testo sotto il titolo, non nella colonna del numero */
+  .ag-copy { max-width: 600px; }
+  .ag-copy > p { margin: 0 0 16px; }
+  .ag-grey { color: var(--mute); }
+  .ag-faq { border-top: 1px solid var(--line); }
+  .ag-faq:last-child { border-bottom: 1px solid var(--line); }
+  .ag-faq summary { min-height: 56px; display: flex; align-items: center; cursor: pointer; font-size: 1.05rem; list-style: none; }
+  .ag-faq summary::-webkit-details-marker { display: none; }
+  .ag-faq summary::after { content: '+'; margin-left: auto; padding-left: 16px; color: var(--mute); }
+  .ag-faq[open] summary::after { content: '−'; }
+  .ag-faq p { margin: 0 0 18px; color: var(--mute); }
+  .ag-form { display: grid; gap: 16px; }
+  .ag-form label { display: grid; gap: 6px; font-size: 0.95rem; }
+  .ag-form label small { color: var(--mute); font-size: 0.8125rem; }
+  .ag-form input:not([type='checkbox']), .ag-form select, .ag-form textarea {
+    font: inherit; font-size: 16px; color: var(--ink); background: #f6f4f0; border: 1px solid var(--line); border-radius: 12px;
+    padding: 12px 14px; min-height: 50px; width: 100%;
+  }
+  .ag-form textarea { min-height: 110px; resize: vertical; }
+  .ag-form select { appearance: none; background-image: linear-gradient(45deg, transparent 50%, var(--ink) 50%), linear-gradient(135deg, var(--ink) 50%, transparent 50%); background-position: calc(100% - 20px) 50%, calc(100% - 15px) 50%; background-size: 5px 5px; background-repeat: no-repeat; padding-right: 40px; }
+  .ag-form :is(input, select, textarea):focus-visible { outline: 2px solid var(--ink); outline-offset: 1px; }
+  .ag-form [aria-invalid='true'] { border-color: #a1261b; }
+  .ag-ck { grid-template-columns: 22px minmax(0, 1fr) !important; align-items: start; gap: 12px !important; }
+  .ag-ck input { width: 20px; height: 20px; margin: 2px 0 0; accent-color: var(--ink); }
+  .ag-err { color: #a1261b; font-size: 0.8125rem; }
+  .ag-err:empty { display: none; }
+  .ag-hp { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
+  .ag-btn { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+  .ag-btn[disabled] { opacity: 0.6; }
+  .ag-done { padding: 28px; border-radius: 18px; background: #f6f4f0; border: 1px solid var(--line); }
+  .ag-done .ag-h { margin-bottom: 10px; }
+  @media (min-width: 900px) {
+    .ag-hero { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: end; gap: 48px; }
+    .ag-hero__pic { margin: 0; }
+    .ag-hero__pic img { aspect-ratio: 4 / 3; border-radius: 4px; }
+    .ag-sec { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 48px; }
+  }
+</style>
+
+<script>
+  // the application: checked here and again on the server, sent as JSON, errors under each field
+  document.addEventListener('astro:page-load', () => {
+    const form = document.querySelector<HTMLFormElement>('[data-agents-form]');
+    if (!form || form.dataset.ready) return;
+    form.dataset.ready = '1';
+    const done = document.querySelector<HTMLElement>('[data-agents-done]');
+    const say = (k: string, msg: string) => {
+      const el = form.querySelector<HTMLElement>(`[data-err="${k}"]`);
+      if (el) el.textContent = msg;
+      const f = form.elements.namedItem(k);
+      if (f instanceof HTMLElement) f.setAttribute('aria-invalid', msg ? 'true' : 'false');
+    };
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const fd = new FormData(form);
+      const data: Record<string, unknown> = Object.fromEntries(fd.entries());
+      for (const k of ['resell', 'free', 'privacy']) data[k] = fd.has(k);
+      data.action = 'apply';
+      form.querySelectorAll<HTMLElement>('[data-err]').forEach((el) => (el.textContent = ''));
+      const btn = form.querySelector<HTMLButtonElement>('button[type="submit"]');
+      if (btn) btn.disabled = true;
+      try {
+        const r = await fetch('/api/agents', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) });
+        const j = await r.json().catch(() => ({}));
+        if (r.ok && j.ok) {
+          form.hidden = true;
+          if (done) {
+            const t = done.querySelector('[data-agents-thanks]');
+            if (t && j.first) t.textContent = `Thanks, ${j.first}`;
+            done.hidden = false;
+            done.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          }
+          return;
+        }
+        const errs = (j && j.errors) || {};
+        for (const [k, v] of Object.entries(errs)) say(k, String(v));
+        if (!Object.keys(errs).length) say('all', 'Something went wrong on our side. Write to us at info@omnyalab.com.');
+        const first = form.querySelector<HTMLElement>('[aria-invalid="true"]');
+        first?.focus();
+      } catch {
+        say('all', 'No connection. Try again in a moment.');
+      } finally {
+        if (btn) btn.disabled = false;
+      }
+    });
+  });
+</script>

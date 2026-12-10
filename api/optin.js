@@ -71,7 +71,9 @@ export async function POST(request) {
   const cv = CONSENT_TEXTS[b.cv] ? b.cv : 'v1'; // the checkbox version the form showed
   const newsletter = CONSENT_TEXTS[cv].newsletter && b.nl === true; // only a ticked box (v3: the box starts empty)
   const consent = { at: new Date().toISOString(), version: cv, text: newsletter ? CONSENT_TEXTS[cv].text : CONSENT_TEXTS[cv].base || CONSENT_TEXTS[cv].text, page, newsletter };
-  const row = { at: Date.now(), name, email, free: b.free, page, k: String(b.k || '').slice(0, 20), consent };
+  // 10/12 (Nico, euro per reel): the reel's code kept by Base.astro (cookie omnya_ig), so the Pagella counts the mails per reel
+  const reel = ((request.headers.get('cookie') || '').match(/(?:^|;\s*)omnya_ig=([A-Za-z0-9_-]{1,60})/) || [])[1] || '';
+  const row = { at: Date.now(), name, email, free: b.free, page, k: String(b.k || '').slice(0, 20), consent, ...(reel ? { reel } : {}) };
   if (hasStore()) {
     try {
       await redis('LPUSH', KEY, JSON.stringify(row));
@@ -164,6 +166,6 @@ export async function GET(request) {
     const csv = ['email,name,consent_date,consent_text,page,unsubscribe_link', ...rows.map((r) => [r.email, r.name, r.consent.at, r.consent.text, r.consent.page, unsubUrl(r.email)].map(cell).join(','))].join('\n');
     return new Response(csv, { headers: { 'Content-Type': 'text/csv; charset=utf-8', 'Content-Disposition': 'attachment; filename="omnya-newsletter.csv"' } });
   }
-  const csv = ['date,name,email,blueprint,page,word,consent_version,newsletter', ...rows.map((r) => [new Date(r.at).toISOString(), r.name, r.email, r.free, r.page, r.k, r.consent?.version || 'v1', r.consent?.newsletter ? 'yes' : 'no'].map(cell).join(','))].join('\n');
+  const csv = ['date,name,email,blueprint,page,word,consent_version,newsletter,reel', ...rows.map((r) => [new Date(r.at).toISOString(), r.name, r.email, r.free, r.page, r.k, r.consent?.version || 'v1', r.consent?.newsletter ? 'yes' : 'no', r.reel || ''].map(cell).join(','))].join('\n');
   return new Response(csv, { headers: { 'Content-Type': 'text/csv; charset=utf-8', 'Content-Disposition': 'attachment; filename="omnya-optin.csv"' } });
 }
