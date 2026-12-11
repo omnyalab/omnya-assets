@@ -36,19 +36,28 @@ const FREE_CAP = hasM365() ? Number(process.env.FREE_MAIL_CAP || 5000) : Number(
 const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const json = (o, status = 200) => new Response(JSON.stringify(o), { status, headers: { 'Content-Type': 'application/json' } });
 
-// Written like a personal note from Nico (no button, no design, one link) so Gmail files it in Primary, not Promotions.
-// Unsubscribe stays in the List-Unsubscribe header, which Gmail shows next to the sender.
+// 11/12 (Nico: «anche le mail guida gratis mettila, è lì che attiriamo di più, falle belle»): the free guide email looks
+// like the delivery email of the guides (api/stripe-webhook.js filesEmail): the guide as a button, then the Skool card
+// (public/learn/skool/mail.jpg, the whole picture is the link) and one line. Nico chose it knowing a picture can move
+// it from Primary to Promotions. Unsubscribe stays in the List-Unsubscribe header, which Gmail shows next to the sender.
 const firstName = (n) => String(n || '').trim().split(/\s+/)[0] || 'there';
+const SKOOL = 'https://www.skool.com/the-3d-future/about';
+const SKOOL_IMG = `${SITE}/learn/skool/mail.jpg`;
+const SKOOL_LINE = 'P.S. When you want to build more, our step-by-step video courses, with the files and Claude skills of our builds, are in our community on Skool, and there\u2019s a new course every week';
 function mailText(name, f) {
-  return `Hi ${firstName(name)},\n\nhere's ${f.name} you asked for, the method in five steps, so open it next to your screen and follow it step by step:\n\n${SITE}${f.file}\n\nThe Omnya Lab team`;
+  return `Hi ${firstName(name)},\n\nhere's ${f.name} you asked for, the method in five steps, so open it next to your screen and follow it step by step:\n\n${SITE}${f.file}\n\nThe Omnya Lab team\n\n${SKOOL_LINE}: ${SKOOL}`;
 }
 function mailHtml(name, f) {
   const url = `${SITE}${f.file}`;
-  return `<!doctype html><html><body><div style="font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.5;color:#222">
-<p>Hi ${esc(firstName(name))},</p>
-<p>here's ${esc(f.name)} you asked for, the method in five steps, so open it next to your screen and follow it step by step:</p>
-<p><a href="${url}">${url}</a></p>
-<p>The Omnya Lab team</p>
+  return `<!doctype html><html><body style="margin:0;background:#edeae4;font:16px/1.5 -apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;color:#111">
+<div style="max-width:520px;margin:0 auto;padding:40px 24px">
+<p style="margin:0 0 28px;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:#6b6761">Omnya Lab</p>
+<h1 style="margin:0 0 20px;font-size:28px;line-height:1.1;letter-spacing:-.03em;font-weight:600">Here\u2019s your guide, ${esc(firstName(name))}.</h1>
+<p style="margin:0 0 14px">${esc(f.name)}, the method in five steps. Open it next to your screen and follow it step by step.</p>
+<p style="margin:28px 0"><a href="${url}" style="display:inline-block;background:#b8613c;color:#fff;text-decoration:none;padding:12px 20px;border-radius:999px">Open ${esc(f.name.replace(/^The /, 'the '))}</a></p>
+<p style="margin:0;font-size:15px;color:#3a3936">The Omnya Lab team</p>
+<p style="margin:32px 0 0"><a href="${SKOOL}"><img src="${SKOOL_IMG}" width="472" alt="Join our community on Skool" style="display:block;width:100%;max-width:472px;height:auto;border:0;border-radius:14px"></a></p>
+<p style="margin:14px 0 0;font-size:15px;color:#3a3936">${SKOOL_LINE} \u00b7 <a href="${SKOOL}" style="color:#b8613c;font-weight:600">join on Skool</a></p>
 </div></body></html>`;
 }
 

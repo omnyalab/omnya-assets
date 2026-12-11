@@ -45,9 +45,12 @@ export const subjectFor = (files) => {
   return `Your ${pdfs[0].name}` + (zips.length ? ` and ${zips.map((z) => z.name.replace(/^The /, 'the ')).join(' and ')}` : '');
 };
 
-// 20/11 (Nico): a P.S. at the end of every delivery email: who bought a guide keeps The 3D Future at €9 a month
-const CLUB_URL = 'https://www.omnyalab.com/the-3d-future';
-const CLUB_PS = ['P.S. You bought this guide, so your seat in THE 3D FUTURE stays €9 a month, even after the first 100 · ', 'omnyalab.com/the-3d-future'];
+// 20/11 (Nico): a P.S. at the end of every delivery email. 11/12 (Nico): the club is on Skool now: the P.S. is the
+// Skool card (public/learn/skool/mail.jpg, the card of the thanks pages, the whole picture is the link) and one line
+// under it. Like components/club/SkoolCard.astro: no course names, no counts, no price (Skool says it)
+const CLUB_URL = 'https://www.skool.com/the-3d-future/about';
+const CLUB_IMG = 'https://www.omnyalab.com/learn/skool/mail.jpg';
+const CLUB_PS = ['P.S. Want to build the next one with us? Our step-by-step video courses, with the files and Claude skills of our builds, are in our community on Skool, and there\u2019s a new course every week · ', 'join on Skool'];
 
 export function filesEmail(name, files, upgrade = false) {
   const { zips } = split(files); // files come with the PDFs first and the zips after them (filesForProduct)
@@ -61,7 +64,8 @@ export function filesEmail(name, files, upgrade = false) {
 <p style="margin:28px 0${zips.length ? ' 14px' : ''}">${files.map(btn).join('')}</p>${zips.filter((z) => z.note).map((z) => `
 <p style="margin:0 0 28px;font-size:15px;color:#3a3936"><b>${z.name}</b> ${z.note}</p>`).join('')}${upgrade ? `
 <p style="margin:0;padding-top:22px;border-top:1px solid #d6d1c8;font-size:15px;color:#3a3936">${UPGRADE_LINE[0]}<b>${UPGRADE_LINE[1]}</b>${UPGRADE_LINE[2]}<a href="${UPGRADE_URL}" style="color:#b8613c;font-weight:600">you can upgrade here</a>.</p>` : ''}
-<p style="margin:28px 0 0;font-size:15px;color:#3a3936">${CLUB_PS[0]}<a href="${CLUB_URL}" style="color:#b8613c;font-weight:600">${CLUB_PS[1]}</a></p>
+<p style="margin:32px 0 0"><a href="${CLUB_URL}"><img src="${CLUB_IMG}" width="472" alt="Join our community on Skool" style="display:block;width:100%;max-width:472px;height:auto;border:0;border-radius:14px"></a></p>
+<p style="margin:14px 0 0;font-size:15px;color:#3a3936">${CLUB_PS[0]}<a href="${CLUB_URL}" style="color:#b8613c;font-weight:600">${CLUB_PS[1]}</a></p>
 </div></body></html>`;
 }
 
@@ -230,7 +234,7 @@ export async function POST(request) {
         ...(upgrade ? [`${UPGRADE_LINE.join('')}you can upgrade here: ${UPGRADE_URL}`, ''] : []),
         'Omnya Lab · Client Care',
         '',
-        CLUB_PS[0] + CLUB_URL,
+        CLUB_PS[0].replace(' · ', ': ') + CLUB_URL,
       ].join('\n'),
     });
     // 20/11: the follow-up series sends this buyer nothing more today (one email from us a day)

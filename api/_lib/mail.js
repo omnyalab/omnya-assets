@@ -83,13 +83,28 @@ const words = {
 const when = (ms, lang, tz) =>
   new Intl.DateTimeFormat(lang === 'it' ? 'it-IT' : 'en-GB', { timeZone: tz, weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit', timeZoneName: 'short' }).format(ms);
 
-function page(title, rows, cta) {
+// 11/12 (Nico: «in tutte si DEVE vedere la foto, in tutte le conferme»): the Skool card (public/learn/skool/mail.jpg, the
+// whole picture is the link) and one line at the end of the paid call confirmations (Session, Build). Not on the free
+// call: that one is for clients who want us to build, the community is not what they came for
+const SKOOL = 'https://www.skool.com/the-3d-future/about';
+const SKOOL_IMG = 'https://www.omnyalab.com/learn/skool/mail.jpg';
+const SKOOL_LINE = {
+  en: ['Before the call, our step-by-step video courses, with the files and Claude skills of our builds, are in our community on Skool, and there’s a new course every week · ', 'join on Skool'],
+  it: ['Prima della call, i nostri corsi video passo passo, con i file e le skill di Claude dei nostri lavori, sono nella nostra community su Skool, con un corso nuovo ogni settimana · ', 'entra su Skool'],
+};
+const skoolBlock = (lang) => {
+  const [a, b] = SKOOL_LINE[lang] || SKOOL_LINE.en;
+  return `<p style="margin:32px 0 0"><a href="${SKOOL}"><img src="${SKOOL_IMG}" width="472" alt="Join our community on Skool" style="display:block;width:100%;max-width:472px;height:auto;border:0;border-radius:14px"></a></p>
+<p style="margin:14px 0 0;font-size:15px;color:#3a3936">${html(a)}<a href="${SKOOL}" style="color:#b8613c;font-weight:600">${html(b)}</a></p>`;
+};
+
+function page(title, rows, cta, extra = '') {
   return `<!doctype html><html><body style="margin:0;background:#edeae4;font:16px/1.5 -apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;color:#111">
 <div style="max-width:520px;margin:0 auto;padding:40px 24px">
 <p style="margin:0 0 28px;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:#6b6761">Omnya Lab</p>
 <h1 style="margin:0 0 20px;font-size:28px;line-height:1.1;letter-spacing:-.03em;font-weight:600">${html(title)}</h1>
 ${rows.map((r) => `<p style="margin:0 0 14px">${r}</p>`).join('\n')}
-${cta ? `<p style="margin:28px 0"><a href="${html(cta.href)}" style="display:inline-block;background:#b8613c;color:#fff;text-decoration:none;padding:14px 24px;border-radius:999px">${html(cta.label)}</a></p>` : ''}
+${cta ? `<p style="margin:28px 0"><a href="${html(cta.href)}" style="display:inline-block;background:#b8613c;color:#fff;text-decoration:none;padding:14px 24px;border-radius:999px">${html(cta.label)}</a></p>` : ''}${extra}
 </div></body></html>`;
 }
 
@@ -115,8 +130,8 @@ export function bookingMails(b) {
       to: `${b.name} <${b.email}>`,
       replyTo: host.email,
       subject: W.subject(b.typeName + part, when(s, b.lang, b.tz)),
-      text: [W.hi(b.name), '', W.booked, '', ...clientTimes, '', MEET ? `${W.join}: ${MEET}` : W.noLink, '', W.change, '', W.sign].join('\n'),
-      html: page(`${b.typeName}${part}`, [html(W.hi(b.name)), html(W.booked), `<b>${W.when}</b><br>${clientTimes.map(html).join('<br>')}`, MEET ? '' : html(W.noLink), html(W.change), html(W.sign).replace('\n', '<br>')], MEET && { href: MEET, label: W.join }),
+      text: [W.hi(b.name), '', W.booked, '', ...clientTimes, '', MEET ? `${W.join}: ${MEET}` : W.noLink, '', W.change, '', W.sign, ...(b.type === 'call' ? [] : ['', 'P.S. ' + (SKOOL_LINE[b.lang] || SKOOL_LINE.en)[0].replace(' · ', ': ') + SKOOL])].join('\n'),
+      html: page(`${b.typeName}${part}`, [html(W.hi(b.name)), html(W.booked), `<b>${W.when}</b><br>${clientTimes.map(html).join('<br>')}`, MEET ? '' : html(W.noLink), html(W.change), html(W.sign).replace('\n', '<br>')], MEET && { href: MEET, label: W.join }, b.type === 'call' ? '' : skoolBlock(b.lang)),
       icalEvent: {
         method: 'REQUEST', filename: 'invite.ics',
         content: invite({ uid: `${b.id}-${i + 1}-c@omnyalab.com`, start: s, end: e, summary: `${b.typeName} · Omnya Lab`, description: `${b.typeName}${part}\n${MEET || W.noLink}`, organizer: nico, attendee: client }),
