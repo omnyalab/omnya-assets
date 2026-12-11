@@ -28,6 +28,8 @@ COPIE = {
     'f1': ('f1', 'F1', SP + '04 Dom 6 - 13.00 e 18.30 TRIAL F1/video.mp4', '6dic', 'F1 Yas Marina choose your seat', SP + '04 Dom 6 - 13.00 e 18.30 TRIAL F1/13.00 gancio A normale.png'),
     'marina': ('mw', 'DUBAI', SP + '09 Lun 13.00 TRIAL - Marina Wave/09 video.mp4', '6dic', 'Marina Wave', SP + '09 Lun 13.00 TRIAL - Marina Wave/09 M1 gancio A normale.png'),
     'clouds': ('cl', 'CLOUDS', SP + '12 Mar 18.00 REEL NORMALE - Alta Selva/12 video.mp4', '6dic', 'Alta Selva, the tower above the clouds', SP + '12 Mar 18.00 REEL NORMALE - Alta Selva/12 R2 gancio A normale.png'),
+    # 11/12 Burj Al Waha v2 quadrato (reel «Floor plans are dead», trial X1, terzo): parola TOWER
+    'floorplans': ('wh', 'TOWER', os.path.expanduser('~/Desktop/Personal Projects/Progetti 3D Interactive/29 Burj Al Waha v2 · reel come Alta Selva/Social · reel e trial/') + 'Burj Al Waha v2 · 9x16 senza gancio (60 fps).mp4', '11dic', 'Burj Al Waha, choose your floor', os.path.expanduser('~/Desktop/Personal Projects/Progetti 3D Interactive/29 Burj Al Waha v2 · reel come Alta Selva/Social · reel e trial/') + 'Reel · gancio A · Floor plans are dead 🤯.png'),
     'train': ('tn', 'TRAIN', SP + '06 Mer 13.00 TRIAL - treno tre strati/06 video con pills.mp4', '6dic', 'Dream of the Desert train', SP + '06 Mer 13.00 TRIAL - treno tre strati/06 gancio A normale.png'),
 }
 
