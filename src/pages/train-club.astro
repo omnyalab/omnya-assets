@@ -1,0 +1,255 @@
+---
+// /train-club (12/12, Nico): where the train carousel sends people (Comment "TRAIN"). No cards and no prices: one page in the
+// look of our Skool covers (white, blue #2457FF, lime #D6FF1F, Inter Black). It says what you build and what you do inside the
+// community; the price and the join are on Skool (skool.com/the-3d-future/about). No email, no PDF.
+// v3 (Nico): «You’ll» with the capital, one linear sentence under it, the video sharp, a better Skool pill, step titles you
+// understand at once with train pictures, the courses as a fan, the end like our cover, and no stripe ever cut in the open:
+// every stripe lives inside a card with a clean border.
+const SKOOL = 'https://www.skool.com/the-3d-future/about';
+// THE SUBJECT OF THE REEL: the only lines to change for the next one (12/12 Nico: «you'll build this tower, le prossime volte»)
+const SUB = {
+  word: 'this train',                                   // «You'll build ___»
+  video: '/club/train/hero-loop.mp4', poster: '/club/train/hero-loop.webp',
+  videoLabel: 'The desert train: you pick Economy, then seat 12A, and you sit inside',
+  moments: [['pick your class', 2.6, 4.8], ['pick your seat', 5.3, 6.8], ['sit inside', 6.8, 99]],
+  steps: ['/club/train/do-0.webp', '/club/train/do-1.webp', '/club/train/do-2.webp', '/club/train/do-3.webp', '/club/train/do-4.webp'],
+  endPhoto: '/club/train/do-2.webp',
+};
+const title = `You’ll build ${SUB.word} · THE 3D FUTURE`;
+const description = 'The train you just saw, towers, stadiums and villas in interactive 3D, with AI and no coding experience. Learn it step by step in THE 3D FUTURE, our community on Skool.';
+const canonical = new URL('/train-club', Astro.site);
+const og = new URL('/og/the-3d-future-p5a.jpg', Astro.site);
+const DO = [
+  ['00', 'Start from zero', 'You set up everything you need in a few minutes.'],
+  ['01', 'Build the 3D with Claude', 'You describe it, Claude builds it in 3D.'],
+  ['02', 'Turn it into real photos', 'Each 3D view becomes a real photo, then a clip.'],
+  ['03', 'Put it on one page', 'People explore it in 3D, on any phone.'],
+  ['04', 'Share it, get feedback', 'You post it in the community and we guide you.'],
+];
+const BUILD = [['c-a1', 'a tower where buyers pick their floor'], ['c-a2', 'a stadium where fans pick their seat'], ['c-a5', 'a villa you walk through, room by room'], ['c-a3', '6 ready builds from our reels, with the files'], ['c-a4', 'all our full guides']];
+const TAG = ['<span class="tg st0">no code</span>', '<span class="tg tile c"><img src="/club/train/claude.webp" alt=""></span>', '<span class="tg tile h"><img src="/club/train/higgs.webp" alt=""></span>', '<span class="tg st3">pick your seat</span>', '<span class="tg tile m">💬</span>'];
+const COMM = [['🏗️', 'post your builds', 'and see what everyone else is building'], ['💬', 'ask anything', 'stuck on a step? someone has done it'], ['🆕', 'new courses', 'every week, step by step'], ['🧭', 'we guide you', 'on every step, until it works']];
+---
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>{title}</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content={description}>
+<meta name="robots" content="noindex">
+<link rel="canonical" href={canonical}>
+<meta property="og:type" content="website">
+<meta property="og:title" content={title}>
+<meta property="og:description" content={description}>
+<meta property="og:url" content={canonical}>
+<meta property="og:image" content={og}>
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#f3f4f7">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<link rel="preload" as="font" href="/club/train/inter-black.otf" type="font/otf" crossorigin>
+<link rel="preload" as="image" href={SUB.poster} fetchpriority="high">
+{import.meta.env.PROD && <script is:inline defer src="/_vercel/insights/script.js"></script>}
+<script is:inline defer src="/consent.js"></script>
+<style is:global>
+@font-face { font-family: IB; src: url(/club/train/inter-black.otf) format('opentype'); font-display: swap }
+:root { --bg: #f3f4f7; --ink: #111216; --mu: #5b6170; --blue: #2457FF; --lime: #D6FF1F; --sf: -apple-system, BlinkMacSystemFont, "SF Pro Text", Inter, system-ui, sans-serif; --edge: 0 0 0 1px rgba(17,18,22,.07) }
+* { box-sizing: border-box; min-width: 0 }
+html { scroll-behavior: smooth }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 17px/1.5 var(--sf); -webkit-font-smoothing: antialiased; overflow-x: clip }
+img, video { display: block; max-width: 100%; height: auto }
+.w { max-width: 1120px; margin: 0 auto; padding: 0 20px }
+h1, h2 { font-family: IB, var(--sf); font-weight: 900; letter-spacing: -.035em; line-height: .98; margin: 0 }
+mark { background: var(--lime); color: var(--ink); padding: 0 .14em; border-radius: .16em; box-decoration-break: clone; -webkit-box-decoration-break: clone }
+.blue { color: var(--blue) }
+/* stripes: always inside a card with a clean border, never cut in the open */
+.stp { position: absolute; inset: 0; overflow: hidden; border-radius: inherit; pointer-events: none }
+.stp i { position: absolute; top: -30%; height: 160%; transform: rotate(24deg) }
+.stp .b { background: linear-gradient(90deg, var(--lime) 0 var(--lw), var(--blue) var(--lw) 100%) } .stp .l { display: none }
+/* top bar */
+.top { display: flex; align-items: center; gap: 10px; padding: max(16px, env(safe-area-inset-top)) 20px 8px; max-width: 1120px; margin: 0 auto }
+.brand { display: flex; align-items: center; gap: 7px; text-decoration: none; color: inherit; min-width: 0; flex: 1 1 auto }
+.knot { width: 36px; height: 36px; flex: none; animation: spin 14s linear infinite; filter: drop-shadow(0 4px 8px rgba(36,87,255,.35)) }
+.brand:hover .knot, .brand:active .knot, .lg:hover .knot { animation-duration: 1.4s }
+@keyframes spin { to { transform: rotate(360deg) } }
+.top b { font: 900 19px/1 IB, var(--sf); letter-spacing: -.055em; word-spacing: -.06em; white-space: nowrap }
+.top b span { color: var(--blue) }
+.sk { margin-left: auto; flex: none; display: inline-flex; align-items: center; gap: 8px; height: 38px; padding: 0 14px 0 12px; border-radius: 99px; background: #fff; box-shadow: var(--edge), 0 4px 14px rgba(20,30,80,.08); text-decoration: none; color: var(--ink); font: 700 13px/1 var(--sf); white-space: nowrap }
+.sk .dot { width: 8px; height: 8px; border-radius: 50%; background: #22c55e; box-shadow: 0 0 0 3px rgba(34,197,94,.2) }
+.sk img { height: 16px; width: 49px; flex: none }
+/* hero */
+.hero { padding: 14px 0 40px }
+.hero .w { display: grid; gap: 22px }
+.hero h1 { font-size: clamp(50px, 14vw, 96px) }
+.hero p.s { margin: 0; font: 700 21px/1.3 var(--sf); letter-spacing: -.01em; color: #22252d; max-width: 25ch }
+.cta { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 60px; padding: 0 28px; border-radius: 18px; background: var(--lime); color: var(--ink); text-decoration: none; font: 900 20px/1 IB, var(--sf); letter-spacing: -.02em; box-shadow: 0 5px 0 #9fc400, 0 18px 30px rgba(120,160,0,.28); transition: transform .12s, box-shadow .12s }
+.cta:active { transform: translateY(4px); box-shadow: 0 1px 0 #9fc400, 0 8px 16px rgba(120,160,0,.25) }
+.cta:focus-visible, .sk:focus-visible { outline: 3px solid var(--blue); outline-offset: 3px }
+.ctas { display: grid; gap: 8px; justify-items: start }
+.ctas p { margin: 0; font: 600 14px/1.3 var(--sf); color: var(--mu) }
+.ctas p.go { display: inline-flex; align-items: center; gap: 8px; font: 800 15px/1.2 var(--sf); color: var(--ink) }
+.ctas p.go i { width: 9px; height: 9px; border-radius: 50%; background: #22c55e; box-shadow: 0 0 0 0 rgba(34,197,94,.5); animation: ping 1.8s ease-out infinite }
+@keyframes ping { 70%, 100% { box-shadow: 0 0 0 9px rgba(34,197,94,0) } }
+/* the hero picture: a cover-like card (stripes inside, clean border), the train video tilted on it, the two tiles */
+.cov { position: relative; border-radius: 28px; background: #fff; box-shadow: var(--edge), 0 24px 60px rgba(20,30,80,.12); padding: 34px 26px 30px; justify-self: center; width: min(100%, 460px) }
+.cov .stp .b { width: 54%; right: -14%; --lw: 14.8% }
+.frame { position: relative; z-index: 1; border-radius: 20px; overflow: hidden; aspect-ratio: 4 / 5; transform: rotate(-2.5deg); box-shadow: 0 26px 50px rgba(20,30,80,.3); outline: 4px solid #fff }
+.frame video, .frame img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover }
+.mom { position: absolute; z-index: 2; left: 10px; right: 10px; bottom: 12px; display: flex; flex-wrap: wrap; gap: 6px }
+.mom span { background: rgba(255,255,255,.82); color: var(--ink); border-radius: 99px; padding: 7px 11px; font: 800 13px/1 var(--sf); box-shadow: 0 6px 16px rgba(0,0,0,.18); transition: background .25s, transform .25s; backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px) }
+.mom span.on { background: var(--lime); transform: translateY(-3px) scale(1.06) }
+.cov { perspective: 900px } .frame { transition: transform .35s cubic-bezier(.2,.8,.2,1) }
+.tiles { position: absolute; z-index: 3; right: 6px; top: 14px; display: grid; gap: 10px }
+.tile { width: 62px; height: 62px; border-radius: 18px; display: grid; place-items: center; box-shadow: 0 12px 24px rgba(20,30,80,.25) }
+.tile img { width: 62%; height: 62%; object-fit: contain }
+.tile.c { background: #d97757; transform: rotate(6deg) } .tile.h { background: var(--lime); transform: rotate(-5deg) }
+/* sections */
+section.sec { padding: 40px 0 }
+section.sec h2 { font-size: clamp(40px, 10.5vw, 68px); margin-bottom: 22px }
+/* what you do: every step is a small cover, like the ones of our courses */
+.do { list-style: none; margin: 0; padding: 0; display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)) }
+.do li { background: #fff; border-radius: 24px; overflow: hidden; box-shadow: var(--edge), 0 14px 34px rgba(20,30,80,.09) }
+.sc { position: relative; aspect-ratio: 16 / 9; overflow: hidden; background: #fff; border-bottom: 1px solid rgba(17,18,22,.06) }
+.sc .stp .b { width: 35.5%; right: -6%; --lw: 15.5% }
+.sc .ph { position: absolute; left: 8%; top: 17%; width: 56%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 14px; outline: 4px solid #fff; box-shadow: 0 18px 34px rgba(20,30,80,.28); transform: rotate(-3deg) }
+.do li:nth-child(even) .sc .ph { transform: rotate(2.5deg) }
+.sn { position: absolute; left: 12px; top: 12px; z-index: 2; background: var(--lime); color: var(--ink); border-radius: 10px; padding: 7px 10px; font: 900 15px/1 IB, var(--sf); letter-spacing: -.02em; box-shadow: 0 6px 14px rgba(120,160,0,.25) }
+.tg { position: absolute; z-index: 2; right: 11%; top: 38% }
+.tg.tile { width: 66px; height: 66px }
+.tg.tile.m { background: #fff; font-size: 30px; transform: rotate(-6deg) }
+.tg.st0, .tg.st3 { background: #fff; color: var(--ink); border-radius: 12px; padding: 10px 12px; font: 900 17px/1 IB, var(--sf); letter-spacing: -.02em; box-shadow: 0 12px 24px rgba(20,30,80,.25); transform: rotate(5deg); white-space: nowrap; right: 7% }
+.tg.st0 { background: var(--lime) }
+.tx { padding: 16px 18px 20px }
+.tx b { display: block; font: 900 23px/1.05 IB, var(--sf); letter-spacing: -.03em }
+.tx span { display: block; margin-top: 6px; font: 500 16px/1.4 var(--sf); color: var(--mu) }
+.tile { animation: bob 4.5s ease-in-out infinite } .tile.h, .tg.tile.h { animation-delay: -2.2s }
+@keyframes bob { 50% { translate: 0 -6px } }
+/* what you build: our Skool covers in a row you swipe, a little tilted */
+.row { display: flex; gap: 16px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 12px 20px 26px; margin: 0 -20px; scrollbar-width: none }
+.row::-webkit-scrollbar { display: none }
+.row figure { flex: none; width: min(78vw, 360px); margin: 0; scroll-snap-align: start }
+.row figure:nth-child(odd) img { transform: rotate(-1.6deg) } .row figure:nth-child(even) img { transform: rotate(1.4deg) }
+.row img { width: 100%; height: auto; aspect-ratio: 1460 / 752; object-fit: cover; border-radius: 18px; box-shadow: 0 18px 36px rgba(20,30,80,.18); outline: 3px solid #fff }
+.row figcaption { margin-top: 14px; font: 700 16px/1.3 var(--sf) }
+.rbar { position: relative; height: 6px; width: min(160px, 46%); margin: 2px auto 0; border-radius: 3px; background: rgba(17,18,22,.1); overflow: hidden }
+.rbar i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 3px; background: var(--blue); transition: width .2s }
+/* the community */
+.band { background: var(--blue); color: #fff }
+.comm { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px }
+.comm > div { background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.18); border-radius: 18px; padding: 16px; display: grid; grid-template-columns: 48px 1fr; gap: 12px; align-items: center }
+.comm i { width: 48px; height: 48px; border-radius: 12px; background: var(--lime); display: grid; place-items: center; font-style: normal; font-size: 24px }
+.comm b { display: block; font: 900 20px/1.05 IB, var(--sf); letter-spacing: -.02em }
+.comm span { font: 500 14px/1.35 var(--sf); color: rgba(255,255,255,.82) }
+/* the end: our Skool cover, then the button */
+.end { padding: 44px 0 36px }
+.endc { position: relative; border-radius: 30px; background: #fff; box-shadow: var(--edge), 0 30px 70px rgba(20,30,80,.16); overflow: hidden; min-height: 600px; padding: 26px 22px 0; display: grid; align-content: start }
+.endc .stp .b { width: 61%; right: -16%; --lw: 14.8% }
+.endc .lg { position: relative; z-index: 3; display: flex; align-items: center; gap: 7px }
+.endc .lg b { font: 900 18px/1 IB, var(--sf); letter-spacing: -.055em; word-spacing: -.06em } .endc .lg b span { color: var(--blue) }
+.endc .lg .knot { width: 32px; height: 32px }
+.endc h2 { position: relative; z-index: 3; margin-top: 22px; font-size: clamp(46px, 12.4vw, 96px) }
+.endc .pol { position: absolute; z-index: 1; left: 7%; top: 33%; width: 46%; max-width: 280px; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 14px; outline: 5px solid #fff; box-shadow: 0 20px 40px rgba(20,30,80,.3); transform: rotate(-7deg) }
+.endc .stk { position: absolute; z-index: 4; left: 20px; bottom: 30px; display: grid; gap: 2px; background: var(--lime); color: var(--ink); border-radius: 18px; padding: 12px 16px 14px; outline: 4px solid #fff; box-shadow: 0 18px 34px rgba(120,160,0,.35); transform: rotate(-6deg); animation: wob 5s ease-in-out infinite }
+.endc .stk b { font: 900 46px/.9 IB, var(--sf); letter-spacing: -.05em }
+.endc .stk span { font: 800 13px/1.15 var(--sf) }
+@keyframes wob { 50% { transform: rotate(-2deg) translateY(-4px) } }
+.endc .t2 { position: absolute; z-index: 4; left: 30px; bottom: 150px; display: flex; gap: 10px }
+.endc .t2 .tile { width: 56px; height: 56px; border-radius: 16px }
+.endc .nico { position: absolute; z-index: 2; right: -12px; bottom: 0; width: min(66%, 360px); height: auto; filter: drop-shadow(0 20px 30px rgba(20,30,80,.25)) }
+.endb { display: grid; gap: 12px; justify-items: center; margin-top: 22px; text-align: center }
+.endb .cta { width: min(100%, 420px); min-height: 66px; font-size: 22px }
+.endb p { margin: 0; display: inline-flex; align-items: center; gap: 8px; font: 700 15px/1 var(--sf); color: var(--mu) }
+.endb p img { height: 16px; width: auto }
+footer { padding: 18px 20px calc(24px + env(safe-area-inset-bottom)); text-align: center; font: 600 13px/1.4 var(--sf); color: var(--mu) }
+.rv { opacity: 0; transform: translateY(18px); transition: opacity .6s cubic-bezier(.2,.8,.2,1), transform .6s cubic-bezier(.2,.8,.2,1) }
+.rv.in { opacity: 1; transform: none }
+@media (prefers-reduced-motion: reduce) { .rv { opacity: 1; transform: none; transition: none } html { scroll-behavior: auto } .knot, .tile, .endc .stk { animation: none } }
+@media (min-width: 860px) {
+  .hero .w { grid-template-columns: 1.1fr .9fr; align-items: center }
+  .endc { min-height: 560px; padding: 40px 44px 0 } .endc .nico { width: 380px } .endc .pol { top: auto; bottom: 40px; left: 250px; width: 260px }
+  .row { margin: 0; padding: 12px 0 26px }
+}
+@media (max-width: 380px) { .sk span.t { display: none } .top b { font-size: 17px } }
+</style>
+</head>
+<body>
+<header class="top"><a class="brand" href={SKOOL} aria-label="THE 3D FUTURE on Skool"><img class="knot" src="/club/train/knot.webp" alt="" width="36" height="36"><b>THE <span>3D</span> FUTURE</b></a><a class="sk" href={SKOOL}><i class="dot" aria-hidden="true"></i><span class="t">on</span><img src="/club/train/skool.svg" alt="Skool" width="49" height="16"></a></header>
+
+<section class="hero">
+  <div class="w">
+    <div style="display:grid;gap:18px">
+      <h1>You’ll build<br><mark>{SUB.word}</mark></h1>
+      <p class="s">and towers, stadiums and villas in interactive 3D, with AI and no coding experience.</p>
+      <div class="ctas"><a class="cta" href={SKOOL}>Join the community →</a><p class="go"><i aria-hidden="true"></i>Don’t miss it: your first 3D, tonight</p></div>
+    </div>
+    <div class="cov">
+      <div class="stp" aria-hidden="true"><i class="b"></i><i class="l"></i></div>
+      <div class="frame"><img src={SUB.poster} alt="" fetchpriority="high"><video src={SUB.video} poster={SUB.poster} muted loop playsinline autoplay preload="auto" aria-label={SUB.videoLabel}></video><div class="mom" aria-hidden="true">{SUB.moments.map(([t, a, b]) => <span data-a={a} data-b={b}>{t}</span>)}</div></div>
+      <div class="tiles" aria-hidden="true"><div class="tile c"><img src="/club/train/claude.webp" alt=""></div><div class="tile h"><img src="/club/train/higgs.webp" alt=""></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="sec">
+  <div class="w">
+    <h2 class="rv">what you’ll <mark>do</mark></h2>
+    <ol class="do">{DO.map(([n, b, t], i) => <li class="rv"><div class="sc"><div class="stp" aria-hidden="true"><i class="b"></i><i class="l"></i></div><img class="ph" src={SUB.steps[i]} alt="" width="480" height="360" loading="lazy" decoding="async" /><span class="sn">step {n}</span><Fragment set:html={TAG[i]} /></div><div class="tx"><b>{b}</b><span>{t}</span></div></li>)}</ol>
+  </div>
+</section>
+
+<section class="sec" style="padding-top:8px">
+  <div class="w">
+    <h2 class="rv">what you’ll <span class="blue">build</span></h2>
+    <div class="row" data-row>{BUILD.map(([im, t]) => <figure class="rv"><img src={`/club/train/${im}.webp`} alt="" width="960" height="494" loading="lazy" decoding="async" /><figcaption>{t}</figcaption></figure>)}</div>
+    <div class="rbar" aria-hidden="true"><i data-thumb></i></div>
+  </div>
+</section>
+
+<section class="sec band">
+  <div class="w">
+    <h2 class="rv">a community that <mark>builds</mark> with you</h2>
+    <div class="comm">{COMM.map(([e, b, s]) => <div class="rv"><i aria-hidden="true">{e}</i><p style="margin:0"><b>{b}</b><span>{s}</span></p></div>)}</div>
+  </div>
+</section>
+
+<section class="end">
+  <div class="w">
+    <div class="endc rv">
+      <div class="stp" aria-hidden="true"><i class="b"></i><i class="l"></i></div>
+      <div class="lg"><img class="knot" src="/club/train/knot.webp" alt="" width="32" height="32"><b>THE <span>3D</span> FUTURE</b></div>
+      <img class="pol" src={SUB.endPhoto} alt="" width="480" height="360" loading="lazy" decoding="async">
+      <h2>your first 3D,<br><mark>tonight</mark></h2>
+      <div class="t2" aria-hidden="true"><div class="tile c"><img src="/club/train/claude.webp" alt=""></div><div class="tile h"><img src="/club/train/higgs.webp" alt=""></div></div>
+      <div class="stk"><b>10M</b><span>views on our reels<br>in 30 days</span></div>
+      <img class="nico" src="/club/train/nico.webp" alt="" width="640" height="948" loading="lazy" decoding="async">
+    </div>
+    <div class="endb rv"><a class="cta" href={SKOOL}>Join the community →</a><p>THE 3D FUTURE is on <img src="/club/train/skool.svg" alt="Skool" width="49" height="16"></p></div>
+  </div>
+</section>
+<footer>THE 3D FUTURE · by Omnya Lab</footer>
+
+<script is:inline>
+{
+  const els = document.querySelectorAll('.rv');
+  const show = e => e.classList.add('in');
+  if (!('IntersectionObserver' in window)) els.forEach(show);
+  else { const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { show(e.target); io.unobserve(e.target); } }), { rootMargin: '0px 0px -12% 0px' }); els.forEach(e => io.observe(e)); }
+  // the bar under the covers follows the swipe
+  const row = document.querySelector('[data-row]'), th = document.querySelector('[data-thumb]');
+  if (row && th) { const bar = () => { const w = row.scrollWidth, c = row.clientWidth, f = Math.min(1, c / w), x = w > c ? row.scrollLeft / (w - c) : 0; th.style.width = (f * 100) + '%'; th.style.left = (x * (1 - f) * 100) + '%'; th.parentNode.style.visibility = f >= .999 ? 'hidden' : ''; }; row.addEventListener('scroll', bar, { passive: true }); addEventListener('resize', bar); bar(); }
+  // the hero: the three moments light up with the video
+  const v = document.querySelector('.frame video'), mom = [...document.querySelectorAll('.mom span')];
+  if (v) (function tick() { const t = v.currentTime; mom.forEach(m => m.classList.toggle('on', t >= +m.dataset.a && t < +m.dataset.b)); requestAnimationFrame(tick); })();
+  // the picture leans toward your finger or mouse, and comes back
+  const cov = document.querySelector('.cov'), fr = document.querySelector('.frame');
+  if (cov && fr && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const lean = (x, y) => { const r = cov.getBoundingClientRect(), dx = (x - r.left) / r.width - .5, dy = (y - r.top) / r.height - .5; fr.style.transform = `rotate(-2.5deg) rotateY(${dx * 14}deg) rotateX(${-dy * 12}deg) scale(1.02)`; };
+    cov.addEventListener('pointermove', e => lean(e.clientX, e.clientY));
+    cov.addEventListener('pointerleave', () => { fr.style.transform = ''; });
+    cov.addEventListener('touchend', () => { fr.style.transform = ''; });
+  }
+}
+</script>
+</body>
+</html>
