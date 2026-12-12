@@ -635,13 +635,26 @@ export const isTester = async (email) => Number(await kv('SISMEMBER', TESTERS, e
 export const setTester = (email, on = true) => kv(on ? 'SADD' : 'SREM', TESTERS, email);
 /** Sends the code to a member (or, for the preview address, to Nico's own box; a tester gets it at their own address).
     False when the email is not in the club. */
-export async function sendLoginCode(email) {
+/** 12/12 (Nico: «solo a quelli che mancavano»): the login code only goes to members from before Skool who are still in. The
+    Stripe subscription must be alive (active, trialing, or a payment to fix) and not cancelled, «at the end of the period»
+    included. A member without a subscription, or Stripe not answering, works as before (a real member is never locked out). */
+const CODE_OK = ['active', 'trialing', 'past_due', 'unpaid'];
+export async function codeAllowed(m, stripe) {
+  if (!m || m.status === 'canceled') return { ok: false, why: 'none' };
+  if (!m.subscription || !stripe) return { ok: true, why: m.subscription ? 'no_stripe' : 'no_sub' };
+  let sub = null;
+  try { sub = await stripe.subscriptions.retrieve(m.subscription); } catch (e) { console.error('[club] code sub', e.message); return { ok: true, why: 'stripe_error' }; }
+  if (!CODE_OK.includes(sub.status)) return { ok: false, why: sub.status };
+  if (sub.cancel_at_period_end || sub.cancel_at) return { ok: false, why: 'cancelling' };
+  return { ok: true, why: sub.status };
+}
+export async function sendLoginCode(email, stripe = null) {
   let name = '', to = email;
   if (email === PREVIEW_EMAIL) { name = 'Nico'; to = host.email; }
   else if (await isTester(email)) name = 'Nico';
   else {
     let m = null; try { m = JSON.parse((await kv('HGET', K.members, email)) || 'null'); } catch {}
-    if (!m || m.status === 'canceled') return false;
+    if (!(await codeAllowed(m, stripe)).ok) return false;
     name = firstName(m.name);
   }
   if (!tokenKey()) throw new Error('club: no key for the login code');

@@ -28,7 +28,7 @@ import {
   CLUB, ROUND, CHEAP_SEATS, EARLY, phaseAt, decide, priceId, seats, EMAIL, cleanEmail, cleanReceipt, firstName, signToken, readToken,
   limited, ipOf, receiptEmail, isBuyerEmail, isWaitlisted, fillWaitlist, backfill, lists, KEYS, PORTAL_URL,
   readMember, insideData, insideUrl, PREVIEW_EMAIL, noteBuild, sendInsideLink,
-  sendLoginCode, checkLoginCode, sessionCookie, sessionOf, setTester, welcomeReserved, checkPayments, isPaused, HLS_COOKIE,
+  sendLoginCode, codeAllowed, checkLoginCode, sessionCookie, sessionOf, setTester, welcomeReserved, checkPayments, isPaused, HLS_COOKIE,
 } from './_lib/club.js';
 import { saveProgress, saveProfile, avatar, MAX_AVATAR, MAX_COVER, saveHello, finishedAt } from './_lib/club-me.js';
 import { CERT_COURSES, certId, certName, certSvg, linkedInUrl } from './_lib/club-cert.js';
@@ -86,6 +86,19 @@ export async function GET(req) {
     const cs = process.env.CRON_SECRET, cron = /^vercel-cron/i.test(req.headers.get('user-agent') || '') && (!cs || req.headers.get('authorization') === `Bearer ${cs}`);
     if (!admin(req) && !cron) return new Response('Not found', { status: 404 });
     try { return json(await checkPayments(stripe, { dry: new URL(req.url).searchParams.get('dry') === '1' })); } catch (e) { console.error('[club] paycheck', e.message); return fail(502, 'stripe', e.message); }
+  }
+  if (a === 'codecheck') { // 12/12: who would get a login code today (admin key, never sends anything); &email= for one address
+    if (!admin(req)) return new Response('Not found', { status: 404 });
+    const one = cleanEmail(new URL(req.url).searchParams.get('email') || '');
+    const all = one ? [one, await kv('HGET', 'omnya:club:members', one)] : ((await kv('HGETALL', 'omnya:club:members')) || []);
+    const out = { yes: 0, no: 0, why: {}, refused: [] };
+    for (let i = 0; i < all.length; i += 2) {
+      let m = null; try { m = JSON.parse(all[i + 1]); } catch {}
+      const r = await codeAllowed(m, stripe);
+      out[r.ok ? 'yes' : 'no']++; out.why[r.why] = (out.why[r.why] || 0) + 1;
+      if (!r.ok) out.refused.push({ name: String(m?.name || '').split(/\s+/)[0], why: r.why });
+    }
+    return json(out);
   }
   if (a === 'activity') { // 28/11 (Nico: «è già entrato qualcuno?»): per member, first name only: last opened, welcome video, steps done, minutes
     if (!admin(req)) return new Response('Not found', { status: 404 });
@@ -333,8 +346,9 @@ async function loginCode(req) {
   if (await limited(req, 'code', 6, 600)) return tooMany();
   const b = await body(req), email = cleanEmail(b?.email);
   if (!EMAIL.test(email)) return fail(400, 'bad_request', 'That email does not look right.');
-  try { await sendLoginCode(email); } catch (e) { console.error('[club] code', e.message); return fail(502, 'mail', 'Could not send the code right now, try again in a minute.'); }
-  return json({ ok: true }); // the page never says who is a member
+  let sent = false;
+  try { sent = await sendLoginCode(email, stripe); } catch (e) { console.error('[club] code', e.message); return fail(502, 'mail', 'Could not send the code right now, try again in a minute.'); }
+  return json({ ok: true, sent }); // 12/12 (Nico): the page says when no code is coming, so nobody waits for nothing
 }
 async function signIn(req) {
   if (await limited(req, 'signin', 12, 600)) return tooMany();

@@ -1879,8 +1879,10 @@ const P = {
         btn.disabled = true; msgEl.textContent = ''
         post('/api/club/code', { email }).then(r => {
           if (!r.ok) { msgEl.textContent = r.d.error || 'Something went wrong, try again'; return }
+          /* 12/12 (Nico): only members from before 10/12 who are still in get a code; everyone else is told straight away */
+          if (r.d.sent === false) { pEl.textContent = `We can't find ${email} among the members from before 10 December who are still in, so no code is coming. Joined on Skool? Enter from the button above. Typed another email, or think it's a mistake? Write to us on WhatsApp.`; f.email.focus(); return }
           step = 'c'; stE.hidden = true; stC.hidden = false; btn.textContent = 'Log in'
-          pEl.textContent = `If ${email} was in the club before the move to Skool, a 6-digit code is on its way: type it here (and check the spam folder too). Joined on Skool? You don't need a code, enter from the button above.`
+          pEl.textContent = `Your 6-digit code is on its way to ${email}: type it here (and check the spam folder too).`
           f.code.value = ''; f.code.focus()
         }).catch(() => { msgEl.textContent = 'Something went wrong, try again' }).then(() => { btn.disabled = false })
         return
