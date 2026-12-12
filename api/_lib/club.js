@@ -636,9 +636,9 @@ export const setTester = (email, on = true) => kv(on ? 'SADD' : 'SREM', TESTERS,
 /** Sends the code to a member (or, for the preview address, to Nico's own box; a tester gets it at their own address).
     False when the email is not in the club. */
 /** 12/12 (Nico: «solo a quelli che mancavano»): the login code only goes to members from before Skool who are still in. The
-    Stripe subscription must be alive (active, trialing, or a payment to fix) and not cancelled, «at the end of the period»
+    Stripe subscription must be active (or trialing), not unpaid and not cancelled, «at the end of the period»
     included. A member without a subscription, or Stripe not answering, works as before (a real member is never locked out). */
-const CODE_OK = ['active', 'trialing', 'past_due', 'unpaid'];
+const CODE_OK = ['active', 'trialing']; // 12/12: a failed payment (past_due, «Scaduto» on Stripe) is not in either
 export async function codeAllowed(m, stripe) {
   if (!m || m.status === 'canceled') return { ok: false, why: 'none' };
   if (!m.subscription || !stripe) return { ok: true, why: m.subscription ? 'no_stripe' : 'no_sub' };
