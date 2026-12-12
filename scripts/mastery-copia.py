@@ -29,6 +29,7 @@ COPIE = {
     'marina': ('mw', 'DUBAI', SP + '09 Lun 13.00 TRIAL - Marina Wave/09 video.mp4', '6dic', 'Marina Wave', SP + '09 Lun 13.00 TRIAL - Marina Wave/09 M1 gancio A normale.png'),
     'clouds': ('cl', 'CLOUDS', SP + '12 Mar 18.00 REEL NORMALE - Alta Selva/12 video.mp4', '6dic', 'Alta Selva, the tower above the clouds', SP + '12 Mar 18.00 REEL NORMALE - Alta Selva/12 R2 gancio A normale.png'),
     # 11/12 Burj Al Waha v2 quadrato (reel «Floor plans are dead», trial X1, terzo): parola TOWER
+    'tennis': ('te', 'TENNIS', '/learn/watch/r_tennis_preview.mp4', 'preview', 'Omnya Invitational, choose your seat', None),
     'floorplans': ('wh', 'TOWER', '/learn/watch/r_floorplans_11dic.mp4', '11dic', 'Burj Al Waha, choose your floor', None),
     'train': ('tn', 'TRAIN', SP + '06 Mer 13.00 TRIAL - treno tre strati/06 video con pills.mp4', '6dic', 'Dream of the Desert train', SP + '06 Mer 13.00 TRIAL - treno tre strati/06 gancio A normale.png'),
 }
