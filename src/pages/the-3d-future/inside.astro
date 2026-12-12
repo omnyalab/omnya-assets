@@ -429,6 +429,8 @@ const SVG = Object.fromEntries(BADGES.map(([k]) => [k, badgeB2(k)]));
   .mfooter nav a{display:inline-flex;align-items:center;min-height:44px}
   .msmall a{display:inline-block;padding:12px 0;margin:-12px 0}
   .lostjoin{margin:4px 0 0;color:#cfdcf2;font-size:15px}
+  .A .skchip { display: inline-flex; align-items: center; background: #fff; border-radius: .26em; padding: .16em .32em .13em; vertical-align: -.1em; line-height: 1; box-shadow: 0 10px 30px -12px rgba(0,0,0,.55) }
+  .A .skchip img { height: .74em; width: auto; display: block }
   .A .mbox.oldin { padding: 0 24px; gap: 0 }
   .A .oldin summary { cursor: pointer; list-style: none; padding: 18px 0; min-height: 44px; font: 500 15px/22px var(--f-sf); color: #cfdcf2 }
   .A .oldin summary::-webkit-details-marker { display: none }
@@ -1857,7 +1859,7 @@ const P = {
     opnDone(false)
     /* 12/12 (Nico: «sì, falla»): the club lives on Skool now. People who joined on Skool were asking here for a code that never comes
        (only members from before the move are in the store), so Skool comes first and the code is only for the members from before */
-    root.innerHTML = `<div class="mtop"><div><p class="eyebrow">THE 3D FUTURE</p><h1>The club is on Skool now</h1></div></div><div class="glass mbox" data-skool-first>${msg ? `<p class="err">${esc(msg)}</p>` : ''}<p>The courses, the Vault, the full guides and the skills are all on Skool. If you joined on Skool, you don't need a code: just enter from here.</p><a class="btn cta wide" href="https://www.skool.com/the-3d-future" target="_blank" rel="noopener">Enter the club on Skool</a><p class="lostjoin">Not a member yet? <a href="/the-3d-future">Join now</a></p></div>
+    root.innerHTML = `<div class="mtop"><div><p class="eyebrow">THE 3D FUTURE</p><h1 class="skh">The club is now on <span class="skchip"><img src="/learn/skool-logo.svg" alt="Skool" width="2783" height="905"></span></h1></div></div><div class="glass mbox" data-skool-first>${msg ? `<p class="err">${esc(msg)}</p>` : ''}<p>The courses, the Vault, the full guides and the skills are all on Skool. If you joined on Skool, you don't need a code: just enter from here.</p><a class="btn cta wide" href="https://www.skool.com/the-3d-future" target="_blank" rel="noopener">Enter the club on Skool</a><p class="lostjoin">Not a member yet? <a href="/the-3d-future">Join now</a></p></div>
       <details class="glass mbox oldin"><summary>Joined before 10 December? Log in here with a code</summary><form data-lost novalidate><p data-lost-p>Write the same email you used to join and pay, the one where your «you're in» email arrived, and we send you a 6-digit code: no password, and after that this phone or computer remembers you.</p>
       <div data-step-e><label for="t3m-e" class="sr">Email</label><input id="t3m-e" name="email" type="email" autocomplete="email" inputmode="email" maxlength="120" placeholder="you@studio.com" required></div>
       <div data-step-c hidden><label for="t3m-c" class="sr">Code</label><input id="t3m-c" name="code" type="text" autocomplete="one-time-code" inputmode="numeric" pattern="[0-9]*" maxlength="6" placeholder="6-digit code"></div>
