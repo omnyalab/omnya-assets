@@ -31,6 +31,8 @@ COPIE = {
     # 11/12 Burj Al Waha v2 quadrato (reel «Floor plans are dead», trial X1, terzo): parola TOWER
     'tennis': ('te', 'TENNIS', '/learn/watch/r_tennis_preview.mp4', 'preview', 'Omnya Invitational, choose your seat', None),
     'floorplans': ('wh', 'TOWER', '/learn/watch/r_floorplans_11dic.mp4', '11dic', 'Burj Al Waha, choose your floor', None),
+    # 14/12 Palm Villas (reel «Floor plans are dead» + trial «This combo is crazy»): parola PALM; «Our reel» = primi 10 s del reel N1 col gancio già dentro
+    'palm': ('pv', 'PALM', '/learn/watch/r_palm_14dic.mp4', '14dic', 'Palm Villas, choose your villa', None),
     'train': ('tn', 'TRAIN', SP + '06 Mer 13.00 TRIAL - treno tre strati/06 video con pills.mp4', '6dic', 'Dream of the Desert train', SP + '06 Mer 13.00 TRIAL - treno tre strati/06 gancio A normale.png'),
 }
 
