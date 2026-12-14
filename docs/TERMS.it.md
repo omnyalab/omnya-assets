@@ -23,7 +23,7 @@ Un file non si apre, la mail non è arrivata, hai ricevuto la cosa sbagliata? Sc
 Le lezioni private si pagano in anticipo e si prenotano dalla nostra pagina dopo il pagamento. Se non riesci a esserci, avvisaci prima della lezione e la spostiamo.
 
 ## 06 Servizi
-Immagini, video e 3D interattivi sono fatti su misura. Prezzo, cosa viene consegnato e data di consegna si concordano per iscritto prima di iniziare: di solito 50% alla conferma e il resto alla consegna. Il lavoro fatto sulle tue indicazioni non si può restituire, ma ogni progetto comprende i giri di modifiche scritti nell'offerta.
+Immagini, video e 3D interattivi sono fatti su misura. Prezzo, cosa viene consegnato e data di consegna si concordano per iscritto prima di iniziare. Fino a 1.000 € inclusi paghi il 50% alla conferma e il 50% alla consegna. Oltre 1.000 € paghi il 20% alla conferma, il 30% quando ti inviamo la prima prova e il 50% alla consegna. Il lavoro fatto sulle tue indicazioni non si può restituire, ma ogni progetto comprende i giri di modifiche scritti nell'offerta.
 
 ## 07 Legge e contatti
 Queste condizioni seguono la legge italiana, e i consumatori mantengono le tutele del paese in cui vivono. Per tutto il resto: support@omnyalab.com.

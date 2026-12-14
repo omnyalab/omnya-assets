@@ -288,9 +288,26 @@ const infos: { id: string; name: string; price: string; text: string; media?: Me
   <section class="pterms wrap" aria-labelledby="terms-title">
     <h2 class="t-h3 pterms__title" id="terms-title" data-split>{P.termsA}{' '}<span class="mute">{P.termsB}</span></h2>
     <p class="t-sub pterms__text" data-fade>{P.terms}</p>
-    <ol class="pfig" data-play>
-      {P.termsFigs.map(([n, l]) => <li><span class="pfig__n">{n}</span><span class="pfig__l">{l}</span></li>)}
-    </ol>
+    <div class="payments" role="radiogroup" aria-labelledby="terms-title">
+      <div class="payment-choice">
+        {P.termsFigs.map(({ label }, index) => (
+          <label>
+            <input type="radio" name="payment-range" value={index} checked={index === 0} />
+            <span>{label}</span>
+          </label>
+        ))}
+      </div>
+      <div class="payment-totals" aria-hidden="true">
+        {P.termsFigs.map(({ steps }) => (
+          <div class="deposit">
+            {steps.slice(0, -1).map(([amount, stage]) => (
+              <div><span>{amount}</span>{stage}</div>
+            ))}
+          </div>
+        ))}
+        <div class="balance"><span>{P.termsFigs[0].steps[1][0]}</span>{P.termsFigs[0].steps[1][1]}</div>
+      </div>
+    </div>
   </section>
 
 
@@ -316,3 +333,87 @@ const infos: { id: string; name: string; price: string; text: string; media?: Me
 
   <EndCta second="work" />
 </Base>
+
+<style>
+  .payments {
+    grid-column: 1 / -1;
+    margin-top: clamp(16px, 3vw, 48px);
+    display: grid;
+    gap: 32px;
+    align-items: center;
+    --motion: 520ms cubic-bezier(.22, 1, .36, 1);
+  }
+  .payment-choice {
+    display: inline-flex;
+    justify-self: center;
+    padding: 4px;
+    border-radius: 40px;
+    background: rgb(30 20 10 / 6%);
+    font-size: clamp(13px, 1.15vw, 18px);
+    text-align: center;
+  }
+  .payment-choice label { display: flex; position: relative; cursor: pointer; }
+  .payment-choice input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+  .payment-choice span {
+    display: grid;
+    align-items: center;
+    padding: 10px clamp(10px, 1.3vw, 24px);
+    border-radius: 36px;
+    transition: background-color .25s, color .25s;
+  }
+  .payment-choice input:checked + span { background: var(--ink); color: white; }
+  .payment-choice input:focus-visible + span { outline: 2px solid var(--cta); outline-offset: 3px; }
+  .payment-totals {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    font-size: clamp(13px, 1.2vw, 18px);
+    text-align: center;
+    align-items: start;
+  }
+  .payment-totals span {
+    display: block;
+    font-size: clamp(32px, 9.5vw, 86px);
+    line-height: 1;
+    letter-spacing: -.055em;
+    margin-bottom: 10px;
+  }
+  .deposit {
+    grid-area: 1 / 1;
+    display: flex;
+    transition: opacity .22s;
+  }
+  .deposit > div { flex: 1; min-width: 0; }
+  .deposit:first-child { width: 50%; }
+  .deposit:nth-child(2) { opacity: 0; pointer-events: none; }
+  .deposit:nth-child(2) span { color: var(--cta); }
+  .payment-totals { --inset: 50%; }
+  .payment-totals:dir(rtl) { --inset: -50%; }
+  .deposit:first-child, .deposit:nth-child(2) > div:first-child {
+    translate: var(--inset) 0;
+    transition: translate var(--motion), opacity .22s;
+  }
+  .balance {
+    translate: calc(-1 * var(--inset)) 0;
+    transition: translate var(--motion);
+  }
+  .deposit:nth-child(2) > div:last-child {
+    transform: translateY(12px) scale(.8);
+    opacity: 0;
+    transition: transform var(--motion), opacity .18s;
+  }
+  .payments:has(input[value="1"]:checked) .payment-totals { --inset: 0%; }
+  .payments:has(input[value="1"]:checked) .deposit:first-child { opacity: 0; pointer-events: none; }
+  .payments:has(input[value="1"]:checked) .deposit:nth-child(2) { opacity: 1; pointer-events: auto; }
+  .payments:has(input[value="1"]:checked) .deposit:nth-child(2) > div:last-child {
+    transform: none;
+    opacity: 1;
+    transition-delay: .1s;
+  }
+  @media (min-width: 1000px) {
+    .payments { grid-template-columns: 5fr 7fr; gap: var(--g); }
+    .payment-choice { justify-self: start; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .payments * { transition: none !important; }
+  }
+</style>

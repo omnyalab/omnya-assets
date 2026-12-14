@@ -23,7 +23,7 @@ A file does not open, the email did not arrive, you received the wrong thing? Wr
 Private lessons are paid in advance and booked on our booking page after the payment. If you cannot make it, tell us before the lesson and we move it to another time.
 
 ## 06 Services
-Images, films and interactive 3D are made to order. Price, what is delivered and the delivery date are agreed in writing before we start: usually 50% when you confirm and the rest on delivery. Work made to your specifications cannot be returned, but every project includes the rounds of changes written in the offer.
+Images, films and interactive 3D are made to order. Price, what is delivered and the delivery date are agreed in writing before we start. For projects up to and including €1,000, you pay 50% on confirmation and 50% on delivery. Above €1,000, you pay 20% on confirmation, 30% when we send the first proof and 50% on delivery. Work made to your specifications cannot be returned, but every project includes the rounds of changes written in the offer.
 
 ## 07 Law and contact
 These conditions follow Italian law, and consumers keep the protections of the country they live in. For anything else: support@omnyalab.com.

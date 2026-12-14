@@ -86,7 +86,7 @@ All in euro, the same in every country.
 1. First contact: WhatsApp, email, Instagram DM, or a free 30-min video call with Nico (omnyalab.com/book/call).
 2. We ask what the project is and what they need; they try the free demo if they haven't.
 3. Client sends files: plans, 3D model, sketches, photos. Small files on WhatsApp, real projects with many files by email to info@omnyalab.com.
-4. Pilot (interactive 3D) or quote and confirmation; client pays 50% deposit on confirmation. Timings start from the deposit.
+4. Pilot (interactive 3D) or quote and confirmation; For projects up to and including €1,000, you pay 50% on confirmation and 50% on delivery. Above €1,000, you pay 20% on confirmation, 30% when we send the first proof and 50% on delivery. Timings start from the deposit.
 5. First views in 1-2 working days. The light and composition are agreed first, then materials and furniture.
 6. Changes: two rounds included, about 1 day each.
 7. Delivery: final images in 4K, every format needed; films/reels if ordered; the interactive 3D as a web link. Remaining 50% paid on delivery.
