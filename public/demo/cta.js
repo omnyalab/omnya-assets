@@ -1,6 +1,6 @@
 /* /demo/cta.js (10/11, Nico): the demos collect contacts.
    1. A discreet fixed label, "Get this for your project", that opens WhatsApp with the message already written.
-   2. After 20 seconds on the demo, once per visit, a small card with the pilot offer (your building, one floor
+   2. After 10 seconds on Burj Al Waha or 20 seconds elsewhere, once per visit, a small card with the pilot offer (your building, one floor
       clickable, in 7 days, €490, fully credited if you go ahead within 30 days) and its own WhatsApp button; it closes
       with the ×, and then the label is back.
    One file for every demo (the English pages load it, the Italian ones are made from them by scripts/make-demo-it.py
@@ -153,7 +153,7 @@
       box.insertBefore(c, box.firstChild);
       box.classList.add('card');
       c.querySelector('.oc-x').addEventListener('click', function () { c.remove(); box.classList.remove('card'); });
-    }, 20000);
+    }, burj ? 10000 : 20000);
   };
   if (document.body) start();
   else document.addEventListener('DOMContentLoaded', start);
