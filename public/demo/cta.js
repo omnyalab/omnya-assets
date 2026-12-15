@@ -78,6 +78,30 @@
     // a small phone in landscape (667 wide): narrower still, the WhatsApp button is its icon alone, so the bar stays clear of the floor panel
     '@media (max-height:480px) and (min-width:560px) and (max-width:760px){.oc-c{max-width:380px}.oc-b{width:40px;min-height:40px;padding:0}.oc-b span{display:none}.oc-b svg{width:20px;height:20px}}' +
     '@media (prefers-reduced-motion:reduce){.oc-l{transition:none}.oc-c{animation:none}}';
+  // Burj Al Waha only. Match the December window in Base.astro and the pilot in Pricing.astro.
+  var burj = slug === 'burj-al-waha';
+  if (burj) {
+    css += `
+      .oc-sale { grid-template-columns: 1fr; gap: 8px; }
+      .oc-p .oc-price { color: inherit; display: flex; align-items: center; gap: 9px; white-space: nowrap; }
+      .oc-price s { opacity: .75; font-size: 16px; }
+      .oc-price em {
+        font: 600 11px -apple-system, sans-serif;
+        letter-spacing: -.02em;
+        color: #49300b;
+        background: linear-gradient(110deg, #f9e6b7, #e9bd73);
+        padding: 5px 8px;
+        border-radius: 20px;
+      }
+      @media (max-height: 480px) and (min-width: 560px) {
+        .oc-sale { gap: 2px; }
+        .oc-price { gap: 7px; }
+        .oc-price b { font-size: 20px; }
+        .oc-price s { font-size: 13px; }
+        .oc-price em { font-size: 10px; padding: 3px 6px; }
+      }
+    `;
+  }
   var start = function () {
     var st = document.createElement('style');
     st.textContent = css;
@@ -111,10 +135,20 @@
       c.className = 'oc-c';
       c.setAttribute('role', 'dialog');
       c.setAttribute('aria-label', S.kick);
+      var now = Date.now();
+      var christmas = burj && now >= Date.parse('2026-12-01T00:00:00+01:00')
+        && now < Date.parse('2026-12-31T23:59:59+01:00');
+      var price = '<b>' + S.price + '</b>';
+      if (christmas) {
+        price = '<span class="oc-price"><s>' + S.price + '</s><b>' + (it ? '340 €' : '€340') +
+          '</b><em>Christmas Offer</em></span>';
+      }
+      var shortNote = burj ? S.kick : S.noteShort;
       c.innerHTML =
         '<button type="button" class="oc-x" aria-label="' + S.close + '">×</button>' +
         '<p class="oc-k">' + S.kick + '</p><p class="oc-t">' + S.title + '</p>' +
-        '<p class="oc-p"><b>' + S.price + '</b><span><i class="oc-nl">' + S.note + '</i><i class="oc-ns">' + S.noteShort + '</i></span></p>' +
+        '<p class="oc-p' + (christmas ? ' oc-sale' : '') + '">' + price +
+          '<span><i class="oc-nl">' + S.note + '</i><i class="oc-ns">' + shortNote + '</i></span></p>' +
         '<a class="oc-b" href="' + WA + encodeURIComponent(S.pilot) + '" target="_blank" rel="noopener" aria-label="' + S.btn + '">' + ICON + '<span>' + S.btn + '</span></a>';
       box.insertBefore(c, box.firstChild);
       box.classList.add('card');
