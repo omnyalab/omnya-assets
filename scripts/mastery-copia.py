@@ -34,7 +34,7 @@ COPIE = {
     # 14/12 Palm Villas (reel «Floor plans are dead» + trial «This combo is crazy»): parola PALM; «Our reel» = primi 10 s del reel N1 col gancio già dentro
     'palm': ('pv', 'PALM', '/learn/watch/r_palm_14dic.mp4', '14dic', 'Palm Villas, choose your villa', None),
     # /afterlight (16/12): 32 Afterlight, concerto choose your seat, parola TICKET; reel = primi 10 s del film col gancio «The future of concert ticketing» finché non esce il reel vero
-    'afterlight': ('al', 'TICKET', '/learn/watch/r_afterlight_16dic.mp4', '16dic', 'Afterlight, choose your seat', None),
+    'afterlight': ('al', 'TICKET', '/learn/watch/r_afterlight_1612ig.mp4', '1612ig', 'Afterlight, choose your seat', None),   # 16/12 sera: reel vero DhBKQGGNoT2
     'train': ('tn', 'TRAIN', SP + '06 Mer 13.00 TRIAL - treno tre strati/06 video con pills.mp4', '6dic', 'Dream of the Desert train', SP + '06 Mer 13.00 TRIAL - treno tre strati/06 gancio A normale.png'),
 }
 
@@ -51,6 +51,10 @@ ACCENTI = {
 # 16/12 (Nico, riga PA J1 T1): solo su queste pagine video, dopo 10 s esce la card della community Skool senza prezzo
 # (foglio che sale dal basso); «Join» apre in un pop-up il funnel community /palm/club da scorrere, con la X.
 POPUP = {'afterlight'}
+
+# 16/12 sera (Nico: «la copertina nei DM è schiacciata»): anteprima del link LARGA 1200x630 come dichiara Base.astro, nome nuovo così
+# Instagram non riusa quella quadrata già vista.
+OG = {'afterlight': '/og/afterlight-v2.jpg'}
 
 
 def accento(s, id_):
@@ -98,7 +102,7 @@ def copia(id_, p, word, video, data, nome, gancio=None):
              f'// the Mastery of today with a scene of its reel on the background and on the books; same VSL, Stripe, thanks and delivery, slug stays the-3d-ai-mastery;\n'
              f'// ?k={id_} marks the opt-ins from this page). Do not edit by hand: change the Mastery and run the script again.\n'
              f'// Below, the original note of /the-3d-ai-mastery (22/11/2026, Nico)', 'la nota in cima')
-    o = sub1(o, 'og="/og/mastery.jpg"', f'og="/og/{id_}.jpg"', "l'immagine og")
+    o = sub1(o, 'og="/og/mastery.jpg"', f'og="{OG.get(id_, f"/og/{id_}.jpg")}"', "l'immagine og")
     o = re.sub(r'(<Base [^\n]*>\n)', lambda m: m.group(1) + f"<script is:inline>try{{var u=new URL(location.href);if(!u.searchParams.get('k')){{u.searchParams.set('k','{id_}');history.replaceState(null,'',u)}}}}catch(e){{}}</script>\n", o, count=1)
     o = sub1(o, 'watch="/the-3d-ai-mastery/watch"', f'watch="/{id_}/watch"', 'il link alla pagina video')
     for a in ('cover_book', 'hero_mobile', 'hero'):
