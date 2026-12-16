@@ -50,7 +50,7 @@ ACCENTI = {
 
 # 16/12 (Nico, riga PA J1 T1): solo su queste pagine video, dopo 10 s esce la card della community Skool senza prezzo
 # (foglio che sale dal basso); «Join» apre in un pop-up il funnel community /palm/club da scorrere, con la X.
-POPUP = {'afterlight'}
+POPUP = {'afterlight', 'palm', 'floorplans'}   # 16/12 sera Nico: anche su Palm e sul Burj Al Waha (TOWER) che va tanto
 
 # 16/12 sera (Nico: «la copertina nei DM è schiacciata»): anteprima del link LARGA 1200x630 come dichiara Base.astro, nome nuovo così
 # Instagram non riusa quella quadrata già vista.

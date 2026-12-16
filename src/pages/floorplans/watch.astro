@@ -8,6 +8,7 @@
 // structure online since 20/11: Full €5.99 Black Friday until 27/11 then €9.99, the €69 card with the 3 playbooks + the
 // course under it, THE 3D FUTURE at the end, words for people who start from zero): change the words there, not here.
 import RiyadhFuture from '../../components/RiyadhFuture.astro';
+import SkoolPop from '../../components/club/SkoolPop.astro';
 ---
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -810,4 +811,5 @@ document.querySelectorAll('.right .opt').forEach(o => o.addEventListener('click'
       document.addEventListener('keydown', e => { if (e.key === 'Escape' && !ov.hidden) shut() }) } }
   if (location.hash === '#buy') { document.body.classList.add('rv'); setTimeout(() => { const b = document.querySelector('#buy'); if (b) b.scrollIntoView({ block: 'start' }) }, 400) } }
 </script>
+<SkoolPop />
 </body></html>
