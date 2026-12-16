@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no, viewport-fit=cover"><meta name="theme-color" content="#f6f3eb"><link rel="icon" href="data:,"><title>Six Fisher Island · Villa 1 | Omnya Lab 3D</title>
+<meta name="robots" content="noindex,nofollow,noarchive,noimageindex">
+<meta name="referrer" content="no-referrer">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Omnya Lab 3D">
+<meta property="og:title" content="Six Fisher Island · Villa 1">
+<meta property="og:description" content="First 3D preview · Explore the villa room by room in 360°.">
+<meta name="description" content="Six Fisher Island · Villa 1 · Interactive 3D preview by Omnya Lab.">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;overflow:hidden;font:14px/1.35 -apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;background:#f4f1e9;color:#203e40;user-select:none;overscroll-behavior:none}
+canvas{position:fixed;inset:0;display:block;touch-action:none;width:100%;height:100%;cursor:grab}canvas:active{cursor:grabbing}
+button{color:inherit;background:none;border:none;cursor:pointer;font:inherit;padding:0;touch-action:manipulation}
+button:hover{color:#997646}button:focus-visible{outline:2px solid #b59866;outline-offset:3px}
+#brand,#mapBtn,nav,#stick,#close,#picker,#mode,#help,#levels{position:fixed}
+#brand,#mapBtn,nav,#levels,#stick,#mode{background:#fffcf5f2;box-shadow:0 2px 15px #1e332e14;backdrop-filter:blur(16px);border:1px solid #fffcf566}
+#brand{top:26px;left:28px;display:flex;align-items:center;gap:15px;padding:13px 20px;border-radius:4px;text-align:left}
+#brand svg{width:37px;height:37px;color:#987c50}
+small{display:block;font:10px/1.4 Arial,sans-serif;letter-spacing:2.6px;text-transform:uppercase}
+#brand b,#room{font:normal 23px/1.22 Georgia,serif;letter-spacing:-.7px}
+#brand b{font-size:21px}
+#mapBtn{right:28px;top:26px;padding:0 21px;height:52px;border-radius:28px;display:flex;align-items:center;gap:12px}
+svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.55;stroke-linecap:round;stroke-linejoin:round;vertical-align:middle}
+nav{display:flex;bottom:max(28px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);align-items:center;padding:8px;gap:6px;border-radius:50px}
+nav button,#close{display:grid;place-items:center;width:45px;height:45px;border-radius:50%}
+nav button:hover,#close:hover{background:#e8e4d7}
+#current{display:block;min-width:215px;width:auto;padding:0 10px;height:auto;border-radius:22px}
+#current:hover{background:none}#counter{font-size:9px;color:#856d48;letter-spacing:1.9px}
+#tour{background:#1b3b3e;color:white}#tour:hover{background:#385856}
+#stop,#tour.active #play{display:none}#tour.active #stop{display:block}
+#help{bottom:111px;left:50%;transform:translateX(-50%);white-space:nowrap;color:white;background:#1f363bd9;padding:10px 18px;font-size:12px;border-radius:30px;transition:opacity .4s;pointer-events:none}
+#stick{touch-action:none;left:30px;bottom:30px;width:103px;height:103px;border-radius:60px;background:#fffdf3ab;display:grid;place-items:center;cursor:move}
+#stick svg{position:absolute;height:84px;width:84px;stroke-width:.4}
+#thumb{background:#214045;width:38px;height:38px;border-radius:30px}
+#picker{right:0;top:0;background:#faf8f2;width:min(410px,100%);height:100%;z-index:7;display:flex;flex-direction:column;box-shadow:0 0 40px #1b323127;transition:transform .28s}
+#picker[hidden]{display:none}
+#close{top:18px;right:20px;position:absolute}
+header{padding:30px 28px 19px;border-bottom:1px solid #ded9ce}header h1{font:33px Georgia;margin:6px 0 20px;letter-spacing:-1px}
+#mode,#levels{padding:5px;border-radius:32px;display:flex;gap:3px}#mode{position:static;background:#eeeae0;box-shadow:none}
+#mode button,#levels button{padding:11px 15px;border-radius:27px;flex:auto;white-space:nowrap}
+.on{background:#1b3b3e;color:#fff}.on:hover{color:#faf1db}
+#rooms{overflow:auto;overscroll-behavior:contain;padding:0 28px 60px}
+#rooms button{display:flex;align-items:center;width:100%;text-align:left;padding:13px 2px;font-size:16px;border-bottom:1px solid #e8e3d8;gap:17px}
+#rooms small{color:#8e754a;margin:26px 0 8px}#rooms .chosen{color:#946d34;font-weight:600}
+#rooms i{font:13px Georgia;color:#927a56;width:22px}#rooms svg{margin-left:auto;width:15px}
+#levels{top:27px;left:50%;transform:translateX(-50%)}
+#pins{position:fixed;inset:0;pointer-events:none}
+#pins button{position:absolute;pointer-events:auto;background:#173d3f;color:#fff;width:27px;height:27px;border:1px solid #fff9;border-radius:50%;transform:translate(-50%,-50%);font-size:11px;box-shadow:0 1px 5px #0002}
+#pins button:hover,#pins button.chosen{z-index:2;background:#a27842}
+#loader{position:fixed;inset:0;display:grid;place-content:center;background:#f8f6f0;text-align:center;z-index:9}#loader b{font:clamp(34px,6vw,67px) Georgia;letter-spacing:-1.6px;margin:12px 0 25px}#load{font-size:13px}
+#levels[hidden],#stick[hidden],#pins[hidden],#loader[hidden],.clean .ui{display:none!important}
+@media(max-width:990px){#levels{top:96px}#stick{left:16px;bottom:115px;width:90px;height:90px}#stick svg{width:75px}#help{bottom:214px;font-size:11px;max-width:92vw;white-space:normal;text-align:center}}
+@media(max-width:600px){#brand{top:14px;left:14px;gap:9px;padding:10px 12px}#brand b{font-size:17px}small{font-size:8px}#brand svg{width:27px;height:27px}#mapBtn{top:14px;right:14px;height:47px;padding:0 14px;gap:6px;font-size:12px}#levels{top:78px;font-size:12px}#levels button{padding:9px 10px}nav{bottom:max(16px,env(safe-area-inset-bottom));padding:6px;gap:2px}nav button{width:39px;height:42px}#current{min-width:0;width:clamp(132px,49vw,215px);padding:0 3px}#room{font-size:18px}#counter{font-size:8px}#pins button{width:23px;height:23px;font-size:10px}}
+@media(max-height:500px){#brand{top:10px;left:12px;padding:6px 11px}#mapBtn{top:10px;right:12px}#levels{top:10px;font-size:11px}#stick{bottom:14px;left:13px}nav{bottom:10px}#help{display:none}header{padding:13px 28px}header h1{font-size:24px;margin:4px 0 10px}}
+button:disabled{opacity:.33;cursor:default}body.flying .ui{display:none!important}
+#skipFlight{position:fixed;bottom:max(24px,env(safe-area-inset-bottom));right:24px;padding:14px 23px;border-radius:28px;background:#fffcf5ee;color:#173d3f;box-shadow:0 2px 15px #1e332e14}
+#skipFlight:after{content:"  ↗";margin-left:8px;color:#987c50}
+#veil{position:fixed;inset:0;pointer-events:none;background:#f8f6f0;opacity:0;z-index:3}
+#skipFlight{z-index:4}
+#loader{background:#f8f6f0;color:#153f42;transition:opacity .57s;justify-items:center}
+#loader small{font-size:10px;letter-spacing:3.7px;color:#846939}
+#loader .seal{width:clamp(72px,8.5vw,110px);color:#ab8954;margin-bottom:26px;stroke-dasharray:520;animation:drawSeal 1.65s ease-out both}
+#loader b{font:normal clamp(37px,5vw,70px)/1.08 Georgia,serif;letter-spacing:-.043em;margin:12px 0 34px}
+.line{height:1px;width:min(224px,48vw);background:#dcd4c3;overflow:hidden}
+.line i{display:block;height:100%;background:#937442;transform:scaleX(0);transform-origin:left;transition:transform .47s ease}
+#load{font-size:10px;letter-spacing:1.75px;text-transform:uppercase;margin-top:18px;color:#486162;max-width:90vw}
+#loader.done{opacity:0;pointer-events:none}
+@keyframes drawSeal{from{stroke-dashoffset:520}to{stroke-dashoffset:0}}
+@media(prefers-reduced-motion:reduce){#loader,#loader .seal,.line i{animation:none;transition:none}}
+/* Keep the mast clear when the final garden view has no numbered pins. */
+body:has(#pins[hidden]) #levels{display:none}
+</style></head>
+<body>
+<svg style="position:absolute;width:0;height:0"><symbol id="arrow" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></symbol></svg>
+<canvas id="view"></canvas>
+<div id="pins" class="ui" hidden></div>
+<button id="brand" class="ui" aria-label="Entrance"><svg viewBox="0 0 40 40"><path d="M4 35V15L20 4l16 11v20M11 35V18l9-6 9 6v17M3 28q4-3 8 0t9 0 9 0 8 0M3 34q4-3 8 0t9 0 9 0 8 0"/></svg><span><small>Villa 01</small><b>Six Fisher Island</b></span></button>
+<button id="mapBtn" class="ui"><svg viewBox="0 0 24 24"><path d="M3 4h18v16H3zM11 4v6m0 4v6m0-8h5m3 0h2M3 10h4"/></svg><span>Floor plan</span></button>
+<div id="levels" class="ui" hidden><button>Villa</button><button>Wellness</button><button>Garden</button><button>Building</button></div>
+<div id="stick" class="ui" aria-label="Move"><svg viewBox="0 0 24 24"><path d="m11 2 1-1 1 1M2 11l-1 1 1 1m9 9 1 1 1-1m9-11 1 1-1 1"/></svg><div id="thumb"></div></div>
+<div id="help" class="ui">Drag to look around · Use the arrows to change rooms</div>
+<nav class="ui"><button id="prev" title="Previous"><svg style="transform:rotate(180deg)"><use href="#arrow"/></svg></button><button id="current"><small id="counter"></small><span id="room"></span></button><button id="next" title="Next"><svg><use href="#arrow"/></svg></button><button id="tour" title="Guided walk" aria-label="Guided walk"><svg id="play" viewBox="0 0 24 24"><path fill="currentColor" d="M8 5v14l11-7z"/></svg><svg id="stop" viewBox="0 0 24 24"><path stroke-width="4" d="M9 6v12m6-12v12"/></svg></button></nav>
+<section id="picker" class="ui" hidden><header><small>Six Fisher Island</small><h1>Explore Villa 01</h1><button id="close" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M5 5l14 14m0-14L5 19"/></svg></button><div id="mode"><button >Jump there</button><button class="on">Walk there</button></div></header><div id="rooms"></div></section>
+<button id="skipFlight" hidden>Enter villa</button><div id="veil"></div>
+<div id="loader" role="status" aria-live="polite">
+<svg class="seal" viewBox="0 0 124 102" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<path d="M22 76V39L62 11l40 28v37M37 74V46l25-17 25 17v28M50 74V52l12-8 12 8v22"/>
+<path d="M7 79q11-6 22 0t22 0 22 0 22 0 22 0M18 88q11-6 22 0t22 0 22 0 22 0"/></svg>
+<small>OMNYA LAB &nbsp; · &nbsp; VILLA 01</small>
+<b>Six Fisher Island</b>
+<div class="line"><i id="bar"></i></div>
+<div id="load">Miami &nbsp; · &nbsp; 3D preview</div>
+</div>
+<script>window.openedAt=performance.now();window.progressVilla=v=>{document.getElementById('bar').style.transform='scaleX('+v+')'};progressVilla(.12)</script>
+<script>
+(async function openVilla(){
+ const status=document.getElementById('load')
+ const fragment=location.hash.slice(1)
+ if(!/^v-[A-Za-z0-9_-]{22}$/.test(fragment)){
+   status.textContent='Please open the complete link shared with you.'
+   return
+ }
+ const root='/3d/six-fisher-island-villa-1/'
+ try{
+  const bits=Uint8Array.from(atob(fragment.slice(2).replace(/-/g,'+').replace(/_/g,'/')+'=='),c=>c.charCodeAt(0))
+  const key=await crypto.subtle.importKey('raw',bits,'AES-GCM',false,['decrypt'])
+  const r=await fetch(root+'residence.bin',{credentials:'omit'})
+  if(!r.ok)throw Error('Missing file')
+  const reader=r.body.getReader(),pieces=[]
+  let count=0
+  for(;;){
+   const {done,value}=await reader.read()
+   if(done)break
+   pieces.push(value);count+=value.byteLength
+   progressVilla(.12+.31*Math.min(1,count/9243836))
+  }
+  const bytes=new Uint8Array(await new Blob(pieces).arrayBuffer())
+  const data=await crypto.subtle.decrypt({name:'AES-GCM',iv:bytes.slice(0,12)},key,bytes.subarray(12))
+  progressVilla(.47)
+  const stream=new Blob([data]).stream().pipeThrough(new DecompressionStream('gzip'))
+  window.VILLA=await new Response(stream).json()
+  const script=document.createElement('script')
+  script.src=root+'explore.js'
+  script.onerror=()=>{status.textContent='Please reload to open the visit.'}
+  document.body.appendChild(script)
+ }catch(e){
+  status.textContent='Please open the full link in Safari or Chrome and try again.'
+ }
+})()
+</script>
+</body></html>
