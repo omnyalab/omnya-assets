@@ -38,6 +38,26 @@ COPIE = {
     'train': ('tn', 'TRAIN', SP + '06 Mer 13.00 TRIAL - treno tre strati/06 video con pills.mp4', '6dic', 'Dream of the Desert train', SP + '06 Mer 13.00 TRIAL - treno tre strati/06 gancio A normale.png'),
 }
 
+# 16/12 (Nico): solo per /afterlight l'accento blu diventa il viola-rosa del video (gli altri progetti restano blu).
+# Cambia solo i colori scritti nelle due pagine; card Skool e componenti condivisi restano come sono.
+ACCENTI = {
+    'afterlight': [('2f7bff', '8b3cf0'), ('176bff', '7a2be6'), ('4081f3', '9a4cf5'), ('0055eb', '6a1fd0'), ('97bdfe', 'd2a8ff'),
+                   ('cfe0ff', 'efdcff'), ('040914', '0c0614'), ('47,123,255', '139,60,240'), ('47, 123, 255', '139, 60, 240'),
+                   ('64,129,243', '154,76,245'), ('3d8bff', 'a052ff'), ('1f5bff', '7a2be6'), ('9fd8ff', 'e3b8ff'), ('5fb4ff', 'c77dff'),
+                   ('2071ff', '8b3cf0'), ('70a4ff', 'c58bff'), ('0a84ff', '9a4cf5'), ('2997ff', 'c58bff'), ('050914', '0d0614'),
+                   ('040c21', '12061f'), ('0a1021', '120a1c'), ('95,180,255', '199,125,255')],
+}
+
+# 16/12 (Nico, riga PA J1 T1): solo su queste pagine video, dopo 10 s esce la card della community Skool senza prezzo
+# (foglio che sale dal basso); «Join» apre in un pop-up il funnel community /palm/club da scorrere, con la X.
+POPUP = {'afterlight'}
+
+
+def accento(s, id_):
+    for a, b in ACCENTI.get(id_, []):
+        s = s.replace(a, b).replace(a.upper(), b)
+    return s
+
 
 def sub1(s, old, new, what):
     n = s.count(old)
@@ -84,6 +104,7 @@ def copia(id_, p, word, video, data, nome, gancio=None):
     for a in ('cover_book', 'hero_mobile', 'hero'):
         o = sub1(o, f'"/learn/mx_{a}.webp"', f'"/learn/{p}_{a}.webp"', f'mx_{a}')
     os.makedirs(os.path.join(R, f'src/pages/{id_}'), exist_ok=True)
+    o = accento(o, id_)
     open(os.path.join(R, f'src/pages/{id_}.astro'), 'w', encoding='utf-8').write(o)
 
     w = open(SRC_WATCH, encoding='utf-8').read()
@@ -103,6 +124,11 @@ def copia(id_, p, word, video, data, nome, gancio=None):
         left = sorted(set(re.findall(r'mx_[a-z_]+\.[a-z]+', w)))
         if left:
             sys.exit(f'FERMO: restano immagini della Mastery: {left}')
+    w = accento(w, id_)
+    if id_ in POPUP:
+        w = sub1(w, "import RiyadhFuture from '../../components/RiyadhFuture.astro';",
+                 "import RiyadhFuture from '../../components/RiyadhFuture.astro';\nimport SkoolPop from '../../components/club/SkoolPop.astro';", 'import RiyadhFuture')
+        w = sub1(w, '</body></html>', '<SkoolPop />\n</body></html>', 'la fine della pagina video')
     open(os.path.join(R, f'src/pages/{id_}/watch.astro'), 'w', encoding='utf-8').write(w)
     print(f'ok /{id_} e /{id_}/watch ({p}_*, Comment “{word}”, reel {os.path.basename(video)})')
 

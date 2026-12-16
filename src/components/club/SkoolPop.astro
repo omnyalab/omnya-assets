@@ -1,0 +1,98 @@
+---
+// 16/12 (Nico, riga PA J1 T1): sulla pagina video della guida, dopo ~10 s (anche mentre guarda il video) esce la card della community
+// THE 3D FUTURE su Skool, SENZA prezzo; «Join» apre in un pop-up il funnel community che abbiamo già (/palm/club), da scorrere,
+// con la X sopra. Di base: foglio sotto (a) dopo 10 s. Per le prove: ?pop=a|b|c &t=<secondi> &s2=1 (apre il secondo passo)
+// &shot=1 (subito). Esce una volta per sessione: chiuso non torna (sessionStorage). Lo mette scripts/mastery-copia.py (POPUP).
+import SkoolCard from './SkoolCard.astro';
+const POINTS = ['Step-by-step video courses', 'New courses every week', 'The files and Claude skills of our builds'];
+---
+<div class="spop" data-spop hidden>
+  <div class="spop__veil" data-spop-x></div>
+  <section class="spop__a" aria-label="THE 3D FUTURE on Skool">
+    <button class="spop__x" type="button" aria-label="Close" data-spop-x>✕</button>
+    <div class="spop__art" aria-hidden="true"><i class="spop__band"></i><i class="spop__lime"></i><img src="/learn/skool/nico.webp" alt=""></div>
+    <div class="spop__txt">
+      <div class="spop__brand"><img src="/learn/3df_knot.webp" alt="" width="22" height="22">THE <i>3D</i> FUTURE</div>
+      <h2>Join our community on <img class="spop__sk" src="/learn/skool-logo.svg" alt="Skool"></h2>
+      <ul>{POINTS.map((p) => <li>{p}</li>)}</ul>
+      <button class="spop__go" type="button" data-spop-join>Join on Skool →</button>
+    </div>
+  </section>
+  <section class="spop__b"><button class="spop__x" type="button" aria-label="Close" data-spop-x>✕</button><div class="spop__bin" data-spop-b><SkoolCard /></div></section>
+  <button class="spop__c" type="button" data-spop-join><img src="/learn/3df_knot.webp" alt="" width="26" height="26"><span><b>THE 3D FUTURE</b> Join our community on Skool</span><em>→</em></button>
+  <button class="spop__cx" type="button" aria-label="Close" data-spop-x>✕</button>
+  <section class="spop__2" aria-label="THE 3D FUTURE">
+    <header><span class="spop__grab"></span><button class="spop__x" type="button" aria-label="Close" data-spop-x2>✕</button></header>
+    <iframe title="THE 3D FUTURE" data-spop-if loading="lazy"></iframe>
+  </section>
+</div>
+<script is:inline>
+{
+  const q = new URLSearchParams(location.search), box = document.querySelector('[data-spop]');
+  const v = (q.get('pop') || 'a').toLowerCase(), t = +(q.get('t') || 10), shot = q.has('shot');
+  box.dataset.v = v;
+  const open = () => { box.hidden = false; requestAnimationFrame(() => box.classList.add('on')); };
+  const two = () => { const f = box.querySelector('[data-spop-if]'); if (!f.src) { f.addEventListener('load', () => { try { f.contentDocument.querySelectorAll('a[href]').forEach((x) => { if (!x.getAttribute('href').startsWith('#')) x.target = '_top' }) } catch (e) {} }); f.src = '/palm/club/index.html'; } box.classList.add('two'); box.hidden = false; requestAnimationFrame(() => box.classList.add('on')); };
+  const close = () => { box.classList.remove('on', 'two'); setTimeout(() => (box.hidden = true), 320); try { sessionStorage.setItem('spop', '1') } catch (e) {} };
+  box.addEventListener('click', (e) => {
+    if (e.target.closest('[data-spop-join]')) return two();
+    if (e.target.closest('[data-spop-x2]')) return close();
+    if (e.target.closest('[data-spop-x]')) return close();
+    if (v === 'b' && e.target.closest('.skc__btn')) { e.preventDefault(); two(); }
+  });
+  let seen = false; try { seen = !shot && sessionStorage.getItem('spop') === '1' } catch (e) {}
+  if (q.has('s2')) two(); else if (!seen) setTimeout(open, shot ? 0 : t * 1000);
+}
+</script>
+<style is:global>
+.spop{position:fixed;inset:0;z-index:300;pointer-events:none;font-family:Geist,Inter,-apple-system,system-ui,sans-serif;color:#14163a}
+.spop *{box-sizing:border-box}
+.spop>*{pointer-events:auto}
+.spop__veil{position:absolute;inset:0;background:rgba(4,9,20,.62);opacity:0;transition:opacity .3s}
+.spop__a,.spop__b,.spop__c,.spop__cx,.spop__2{display:none}
+.spop__x{position:absolute;top:10px;right:10px;z-index:3;width:44px;height:44px;border:0;border-radius:50%;background:rgba(20,22,58,.08);color:#14163a;font:700 17px Inter,sans-serif;cursor:pointer}
+/* A: foglio sotto, il video resta visibile sopra */
+.spop[data-v=a] .spop__veil{display:none}
+.spop[data-v=a]:not(.two) .spop__a{display:block}
+.spop__a{position:absolute;left:0;right:0;bottom:0;min-height:0;background:#fff;border-radius:24px 24px 0 0;box-shadow:0 -20px 60px -10px rgba(4,9,40,.55);overflow:hidden;transform:translateY(105%);transition:transform .45s cubic-bezier(.2,.8,.2,1);max-width:560px;margin:0 auto}
+.spop.on .spop__a{transform:none}
+/* 16/12 Nico: niente taglio dritto sul braccio, la banda e lui stanno dietro tutto il foglio e passano un po' sotto le scritte */
+.spop__art{position:absolute;inset:0;overflow:hidden;background:linear-gradient(106deg,#fff 0 57%,#d6ff1f 57% 59.5%,#3d6bff 59.5%,#1f47e6)}
+.spop__a .spop__x{background:#fff;box-shadow:0 6px 16px -4px rgba(4,9,40,.45)}
+.spop__art img{position:absolute;bottom:-2px;right:-1%;height:94%;width:auto;filter:drop-shadow(-6px 8px 16px rgba(20,30,80,.32))}
+.spop__txt{position:relative;z-index:2;width:64%;padding:18px 0 20px 20px}
+.spop__txt h2,.spop__txt ul,.spop__brand{text-shadow:0 0 14px #fff,0 0 4px #fff}
+.spop__brand{display:flex;align-items:center;gap:6px;font:900 13px/1 Inter,sans-serif;letter-spacing:-.02em}
+.spop__brand i{color:#3d6bff;font-style:normal}
+.spop__a h2{margin:12px 0 10px;font:900 27px/.98 Inter,sans-serif;letter-spacing:-.05em}
+.spop__sk{height:.86em;vertical-align:-.1em}
+.spop__a ul{list-style:none;margin:0 0 14px;padding:0}
+.spop__a li{position:relative;padding:0 0 0 24px;margin:0 0 6px;font:600 13.5px/1.3 Geist,Inter,sans-serif;color:#3a3f66}
+.spop__a li::before{content:"✓";position:absolute;left:0;top:0;width:17px;height:17px;border-radius:50%;background:#d6ff1f;display:grid;place-items:center;font:800 10px Inter,sans-serif;color:#14163a}
+.spop__go{width:100%;height:52px;border:0;border-radius:999px;background:#d6ff1f;color:#14163a;font:800 17px Geist,Inter,sans-serif;box-shadow:0 14px 28px -12px #b8e000;cursor:pointer}
+/* B: la card intera che c'è già in fondo alla pagina, in pop-up */
+.spop[data-v=b]:not(.two) .spop__b{display:block}
+.spop[data-v=b].on .spop__veil{opacity:1}
+.spop__b{position:absolute;left:50%;top:50%;width:min(94vw,560px);max-height:86vh;transform:translate(-50%,-46%) scale(.96);opacity:0;transition:.35s;border-radius:22px;overflow:hidden;background:#fff;box-shadow:0 30px 80px -10px rgba(0,0,0,.6)}
+.spop.on .spop__b{transform:translate(-50%,-50%);opacity:1}
+.spop__bin{max-height:86vh;overflow:auto;overscroll-behavior:contain}
+.spop__b .skc{width:100%!important;margin:0!important}
+.spop__b .spop__x{background:rgba(255,255,255,.85)}
+/* C: pillola piccola che non copre niente */
+.spop[data-v=c]:not(.two) .spop__c,.spop[data-v=c]:not(.two) .spop__cx{display:flex}
+.spop__c{position:absolute;left:12px;right:60px;bottom:14px;align-items:center;gap:10px;min-height:56px;padding:8px 16px 8px 10px;border:0;border-radius:999px;background:#fff;box-shadow:0 12px 34px -6px rgba(4,9,40,.55),0 0 0 2px #d6ff1f inset;text-align:left;font:600 13px/1.2 Geist,Inter,sans-serif;color:#14163a;transform:translateY(140%);transition:transform .45s cubic-bezier(.2,.8,.2,1);cursor:pointer}
+.spop__c span{flex:1}.spop__c b{display:block;font:900 12px Inter,sans-serif;letter-spacing:-.02em;color:#3d6bff}
+.spop__c em{font-style:normal;width:34px;height:34px;border-radius:50%;background:#d6ff1f;display:grid;place-items:center;font-weight:800}
+.spop__cx{position:absolute;right:12px;bottom:20px;width:44px;height:44px;border:0;border-radius:50%;background:#fff;box-shadow:0 8px 20px -6px rgba(4,9,40,.5);align-items:center;justify-content:center;font:700 15px Inter,sans-serif;transform:translateY(160%);transition:transform .45s cubic-bezier(.2,.8,.2,1)}
+.spop.on .spop__c,.spop.on .spop__cx{transform:none}
+/* passo 2: il funnel community di /palm/club da scorrere, con la X */
+.spop.two .spop__2{display:flex}
+.spop.two.on .spop__veil{display:block;opacity:1}
+.spop__2{position:absolute;left:0;right:0;bottom:0;top:5vh;flex-direction:column;max-width:620px;margin:0 auto;background:#040914;border-radius:22px 22px 0 0;overflow:hidden;box-shadow:0 -20px 60px rgba(0,0,0,.6);transform:translateY(100%);transition:transform .45s cubic-bezier(.2,.8,.2,1)}
+.spop.two.on .spop__2{transform:none}
+.spop__2 header{position:relative;height:30px;flex:none;background:#040914}
+.spop__grab{position:absolute;left:50%;top:9px;width:42px;height:5px;margin-left:-21px;border-radius:5px;background:#ffffff40}
+.spop__2 .spop__x{top:8px;right:10px;background:rgba(255,255,255,.14);color:#fff}
+.spop__2 iframe{flex:1;width:100%;border:0;background:#040914}
+@media(prefers-reduced-motion:reduce){.spop *{transition:none!important}}
+</style>
