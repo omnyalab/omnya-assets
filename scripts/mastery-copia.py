@@ -33,6 +33,8 @@ COPIE = {
     'floorplans': ('wh', 'TOWER', '/learn/watch/r_floorplans_11dic.mp4', '11dic', 'Burj Al Waha, choose your floor', None),
     # 14/12 Palm Villas (reel «Floor plans are dead» + trial «This combo is crazy»): parola PALM; «Our reel» = primi 10 s del reel N1 col gancio già dentro
     'palm': ('pv', 'PALM', '/learn/watch/r_palm_14dic.mp4', '14dic', 'Palm Villas, choose your villa', None),
+    # /afterlight (16/12): 32 Afterlight, concerto choose your seat, parola TICKET; reel = primi 10 s del film col gancio «The future of concert ticketing» finché non esce il reel vero
+    'afterlight': ('al', 'TICKET', '/learn/watch/r_afterlight_16dic.mp4', '16dic', 'Afterlight, choose your seat', None),
     'train': ('tn', 'TRAIN', SP + '06 Mer 13.00 TRIAL - treno tre strati/06 video con pills.mp4', '6dic', 'Dream of the Desert train', SP + '06 Mer 13.00 TRIAL - treno tre strati/06 gancio A normale.png'),
 }
 
