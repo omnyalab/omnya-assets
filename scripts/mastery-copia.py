@@ -35,6 +35,9 @@ COPIE = {
     'palm': ('pv', 'PALM', '/learn/watch/r_palm_14dic.mp4', '14dic', 'Palm Villas, choose your villa', None),
     # /afterlight (16/12): 32 Afterlight, concerto choose your seat, parola TICKET; reel = primi 10 s del film col gancio «The future of concert ticketing» finché non esce il reel vero
     'afterlight': ('al', 'TICKET', '/learn/watch/r_afterlight_1612ig.mp4', '1612ig', 'Afterlight, choose your seat', None),   # 16/12 sera: reel vero DhBKQGGNoT2
+    # /jet (17/12): 36 Private Jet, choose your jet, parola PLANE (/plane è il funnel vecchio dell'aereo); reel = clip Kling C3+C4 (decollo e fusoliera, 10 s, senza card) col gancio S4
+    # (loghi ChatGPT + Higgsfield + Kling) finché non esce il reel vero
+    'jet': ('jt', 'PLANE', '/Volumes/LaCie/In corso/Private Jet - Scegli il tuo jet (17-12)/Film/anteprima_reel_jet_10s.mp4', '1712', 'Private Jet, choose your jet', '/Volumes/LaCie/36 Private Jet Choose your jet/Jet 5 post PLANE/1 S4 REEL - GPT Higgsfield Kling 4.5/gancio.png'),
     'train': ('tn', 'TRAIN', SP + '06 Mer 13.00 TRIAL - treno tre strati/06 video con pills.mp4', '6dic', 'Dream of the Desert train', SP + '06 Mer 13.00 TRIAL - treno tre strati/06 gancio A normale.png'),
 }
 
@@ -50,11 +53,12 @@ ACCENTI = {
 
 # 16/12 (Nico, riga PA J1 T1): solo su queste pagine video, dopo 10 s esce la card della community Skool senza prezzo
 # (foglio che sale dal basso); «Join» apre in un pop-up il funnel community /palm/club da scorrere, con la X.
-POPUP = {'afterlight', 'palm', 'floorplans'}   # 16/12 sera Nico: anche su Palm e sul Burj Al Waha (TOWER) che va tanto
+POPUP = {'afterlight', 'palm', 'floorplans', 'jet'}   # 17/12 Nico: anche /jet («usa il nuovo funnel quello col popup»)
+#   # 16/12 sera Nico: anche su Palm e sul Burj Al Waha (TOWER) che va tanto
 
 # 16/12 sera (Nico: «la copertina nei DM è schiacciata»): anteprima del link LARGA 1200x630 come dichiara Base.astro, nome nuovo così
 # Instagram non riusa quella quadrata già vista.
-OG = {'afterlight': '/og/afterlight-v2.jpg', 'palm': '/og/palm-v2.jpg'}   # palm: la larga del 14/12 (cover/progetti-6dic/palm/og_palm_largo.jpg) al posto della quadrata
+OG = {'afterlight': '/og/afterlight-v2.jpg', 'palm': '/og/palm-v2.jpg', 'jet': '/og/jet-v2.jpg'}   # palm: la larga del 14/12 (cover/progetti-6dic/palm/og_palm_largo.jpg) al posto della quadrata
 
 
 def accento(s, id_):
