@@ -66,6 +66,10 @@ const P = {
   // «3D AI Mastery + The 3D Builder skill» (prod_Vk7LHoUbMVK8Dv, https://buy.stripe.com/14A14m70FfYIcSaaix8so1l). The page
   // offers it in the purple pop-up when the buyer taps Pay on the Full, and swaps the open session to this price (UPGRADE below)
   'full-mastery-skill': { items: ['price_1Uid6jATIF7pxfqfHdedcjQI'], back: 'full-mastery' },
+  // 17/12 (Nico, /jet): «The Full 3D Plane Guide» €5.99 (prod_VpMNQngH2H2Evn, https://buy.stripe.com/8x26oG2Kp27SbO662h8so1x) and
+  // «The Full 3D Plane Guide + The 3D Builder skill» €9.99 (prod_VpMOS2ejDtOnON, https://buy.stripe.com/dRm28q5WB5k47xQgGV8so1y), same thanks page as the Mastery
+  'full-jet': { items: ['price_1UnhenATIF7pxfqfQLSaJELb'], back: 'full-mastery' },
+  'full-jet-skill': { items: ['price_1Unhg3ATIF7pxfqfVilyMh5i'], back: 'full-mastery' },
   // 3/12 (Nico, Z59): on the Mastery page «Get everything» is €59, the «Everything we teach» price of 9/11, back on sale
   // (its old link 5kQcN4bgVbIs6tMeyN8so0C was off, the new one is https://buy.stripe.com/cNidR8et75k419sduJ8so1m)
   'everything-59': { items: ['price_1UZlPGATIF7pxfqf9vf0kJhG'], back: 'everything' },
@@ -87,7 +91,7 @@ const P = {
 // 3/12 (Nico): the only swaps an open session may make, and only from the page that opened it: the Full Mastery (€5.99)
 // becomes the Full + the 3D Builder skill (€9.99) when the buyer says yes in the pop-up after tapping Pay. Stripe changes
 // the amount of the same session, so the card they already typed stays where it is (actions.runServerUpdate on the page)
-const UPGRADE = { 'full-mastery-skill': 'full-mastery' };
+const UPGRADE = { 'full-mastery-skill': 'full-mastery', 'full-jet-skill': 'full-jet' };
 
 async function upgrade(body) {
   const to = String(body.p || ''), from = UPGRADE[to];

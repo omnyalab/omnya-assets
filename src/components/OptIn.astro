@@ -53,11 +53,12 @@ interface Props {
   inline?: boolean; // 10/11 (Nico, /fable): the card sits in the page, under something else, instead of covering it: the
   // page scrolls, the card is not a dialog and never moves or shrinks to fit the screen (styles/optin.css, .oi--inline)
   noMail?: boolean; // 16/11: this funnel sends no email (the PDF is on the next page): the button says Ready, not Sent
+  mailAs?: string; // 17/12 (Nico, /jet): subject|file of the free guide in the «sent» mail (AllSetOffer), when it is not the funnel's usual one
   kick?: string; // 23/11 (Nico, 3D AI Mastery): the blue line over the title (default 'Where do we send it?')
   pill?: string; // 23/11 (Nico, 3D AI Mastery): a glass pill over the book that slowly floats, '|' breaks the line
   // ('You saw it in the reel,|now build your own 👇'); the funnel's own CSS makes room for it (.oi--pill)
 }
-const { last = 'Method', stamp = 'Free', btn = 'Send me the blueprint →', stampAfter = false, inMsg = 'Your free blueprint is on the next page', slug, free, word, small, cover, hero, heroMobile, book, noClose, theme, fade, after, landing, inline, noMail, allset, watch, proof = '371 people asked for a blueprint in 4 days', kick = 'Where do we send it?', pill } = Astro.props;
+const { last = 'Method', stamp = 'Free', btn = 'Send me the blueprint →', stampAfter = false, inMsg = 'Your free blueprint is on the next page', slug, free, word, small, cover, hero, heroMobile, book, noClose, theme, fade, after, landing, inline, noMail, allset, watch, proof = '371 people asked for a blueprint in 4 days', kick = 'Where do we send it?', pill, mailAs } = Astro.props;
 const next = after || `/${slug}/sent`;
 ---
 
@@ -87,7 +88,7 @@ const next = after || `/${slug}/sent`;
      with `allset` (Towers, 11/11) "You're all set" and the Full offer instead -->
 {allset ? (
 <div class="oil oil--as" hidden data-oil data-as>
-  <AllSetOffer next={next} hero={heroMobile} mail={!!watch} cover={cover} kind={slug === 'the-build-blueprint' ? 'build' : slug === 'the-tower-blueprint' ? 'tower' : slug === 'the-stadium-blueprint' ? 'stadium' : slug === 'the-miami-blueprint' ? 'miami' : slug === 'the-riyadh-blueprint' ? 'riyadh' : (slug === 'the-plane-blueprint' || slug === 'the-plane-skill') ? 'plane' : slug === 'the-3d-ai-mastery' ? 'mastery' : slug === 'the-dubai-villa-blueprint' ? 'villa' : slug === 'the-rome-blueprint' ? 'rome' : slug === 'the-burj-al-waha-blueprint' ? 'waha' : 'towers'} />
+  <AllSetOffer next={next} hero={heroMobile} mail={!!watch} cover={cover} mailAs={mailAs} kind={slug === 'the-build-blueprint' ? 'build' : slug === 'the-tower-blueprint' ? 'tower' : slug === 'the-stadium-blueprint' ? 'stadium' : slug === 'the-miami-blueprint' ? 'miami' : slug === 'the-riyadh-blueprint' ? 'riyadh' : (slug === 'the-plane-blueprint' || slug === 'the-plane-skill') ? 'plane' : slug === 'the-3d-ai-mastery' ? 'mastery' : slug === 'the-dubai-villa-blueprint' ? 'villa' : slug === 'the-rome-blueprint' ? 'rome' : slug === 'the-burj-al-waha-blueprint' ? 'waha' : 'towers'} />
 </div>
 ) : (
 <div class="oil" hidden data-oil>

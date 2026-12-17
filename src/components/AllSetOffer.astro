@@ -23,10 +23,11 @@ interface Props {
   kind?: 'towers' | 'build' | 'tower' | 'stadium' | 'miami' | 'riyadh' | 'plane' | 'mastery' | 'villa' | 'rome' | 'waha';
   cover?: string; // the opt-in's free cover: a Mastery copy shows its own books (6/12)
   mail?: boolean; // 13/11 (Nico, S5): the glass Apple Mail compose that writes itself and sends, then the watch page
+  mailAs?: string; // 17/12 (Nico, /jet): 'subject|file.pdf' of that mail when a Mastery copy gives its own free guide (The Plane Method)
 }
-const { hero, kind = 'towers', mail = false, cover = '' } = Astro.props;
+const { hero, kind = 'towers', mail = false, cover = '', mailAs = '' } = Astro.props;
 const MAILS = { waha: ['FREE Burj Al Waha Blueprint', 'omnya-lab-burj-al-waha-blueprint.pdf'], rome: ['FREE Rome Blueprint', 'omnya-lab-rome-blueprint.pdf'], villa: ['FREE Dubai Villa Blueprint', 'omnya-lab-dubai-villa-blueprint.pdf'], mastery: ['FREE 3D AI Mastery Blueprint', 'omnya-lab-3d-ai-mastery-free-guide.pdf'], plane: ['FREE Plane Blueprint', 'omnya-lab-plane-blueprint.pdf'], riyadh: ['FREE Riyadh Blueprint', 'omnya-lab-riyadh-blueprint.pdf'], miami: ['FREE Miami Blueprint', 'omnya-lab-miami-blueprint.pdf'], stadium: ['FREE Stadium Blueprint', 'omnya-lab-stadium-blueprint.pdf'], towers: ['FREE Towers Blueprint', 'omnya-lab-towers-blueprint.pdf'], build: ['FREE Build Blueprint', 'omnya-lab-build-blueprint.pdf'], tower: ['FREE Tower Blueprint', 'omnya-lab-tower-blueprint.pdf'] };
-const [subj, pdfName] = MAILS[kind];
+const [subj, pdfName] = mailAs ? mailAs.split('|') : MAILS[kind];
 const isBuild = kind === 'build';
 const K = {
   towers: { book: '/learn/tt_book_tight.webp', alt: 'The Full Towers Blueprint', free: '/learn/tt_cover_book.webp', full: '/go/full-towers', scene: '/go/full-towers-scene' },

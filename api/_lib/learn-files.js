@@ -57,6 +57,8 @@ const FULL_RIYADH = pdf('How to build a Riyadh mega tower you drive from your ph
 const FULL_PLANE = pdf('How to build a plane where you pick your own seat', 'full-plane-blueprint.pdf');
 // 22/11: 3D AI Mastery, how to build any 3D with Claude (3D AI Mastery reels, word STADIUM)
 const FULL_MASTERY = pdf('3D AI Mastery, how to build any 3D with Claude', '3d-ai-mastery.pdf');
+// 17/12: the 3D Plane Guide, how to build the Private Jet with Claude (/jet, Private Jet reels, word PLANE)
+const FULL_JET = pdf('3D Plane Guide, how to build the jet with Claude', '3d-plane-guide.pdf');
 // 25/11: how to build a villa people choose like on Google Maps (Dubai Villa reels, word HOME)
 const FULL_VILLA = pdf('How to build a villa you pick on the map', 'full-dubai-villa-blueprint.pdf');
 // 25/11: how to build ancient Rome in one shot (Rome reels, word ROME)
@@ -145,7 +147,7 @@ const BUILDER_3D = {
   note: `is a skill for Claude: ${ON_CLAUDE_AI}, or unzip it into ~/.claude/skills for Claude Code, then ask "build me a 3D of…" (a tower, a villa, a resort, a stadium, anything). The README inside has every step.`,
 };
 
-const EVERY = [WHITE_TO_REAL, REEL, BEFORE_IT_EXISTS, PROMPTS, CHECKLIST, FULL_TOWER, FULL_3D, FULL_CITY, FULL_BUILD, FULL_TOWERS, FULL_STADIUM, FULL_MIAMI, FULL_RIYADH, FULL_PLANE, FULL_MASTERY, FULL_VILLA, FULL_ROME, FULL_WAHA, SCENE, SKILL, MIAMI_SKILL, HOUSE_SKILL, RIYADH_KIT, PLANE_KIT, PLANE_SKILL, TOWER_SKILL, VILLA_SKILL, ROME_SKILL, TOWER_SKILL, BUILDER_3D];  // 3/12: the Tower Builder skill in every pack (the €59 counter-offer gets what the €69 Christmas pack gets)
+const EVERY = [WHITE_TO_REAL, REEL, BEFORE_IT_EXISTS, PROMPTS, CHECKLIST, FULL_TOWER, FULL_3D, FULL_CITY, FULL_BUILD, FULL_TOWERS, FULL_STADIUM, FULL_MIAMI, FULL_RIYADH, FULL_PLANE, FULL_MASTERY, FULL_JET, FULL_VILLA, FULL_ROME, FULL_WAHA, SCENE, SKILL, MIAMI_SKILL, HOUSE_SKILL, RIYADH_KIT, PLANE_KIT, PLANE_SKILL, TOWER_SKILL, VILLA_SKILL, ROME_SKILL, TOWER_SKILL, BUILDER_3D];  // 3/12: the Tower Builder skill in every pack (the €59 counter-offer gets what the €69 Christmas pack gets)
 
 /** 25/11: what the members of THE 3D FUTURE find inside (/the-3d-future/inside): the course skill, the six builds of the
     Vault with their files (the same order and photos as the club page, src/components/club/data.ts DROPS) and every Full guide */
@@ -185,7 +187,7 @@ export const allFiles = () => EVERY.flatMap((f) => [{ name: f.name, file: f.file
 // Builder skill, which is only here (Nico: «la skill sta solo nel 59»)
 // 25/11: the Rome joined the pack (the Black Friday card says "Rome too"): its Full guide
 // 29/11: the Burj Al Waha joined the pack (the Black Friday card says "Burj Al Waha too"): its Full guide
-const PACK = [FULL_TOWER, FULL_3D, FULL_BUILD, FULL_TOWERS, FULL_STADIUM, FULL_MIAMI, FULL_CITY, FULL_PLANE, FULL_VILLA, FULL_ROME, FULL_WAHA, FULL_MASTERY, FULL_RIYADH, WHITE_TO_REAL, REEL, BEFORE_IT_EXISTS, PROMPTS, CHECKLIST, SKILL, MIAMI_SKILL, HOUSE_SKILL, PLANE_SKILL, PLANE_KIT, VILLA_SKILL, ROME_SKILL, TOWER_SKILL, BUILDER_3D];  // 3/12: the Tower Builder skill in every pack (the €59 counter-offer gets what the €69 Christmas pack gets); 3/12 the 3D Builder skill too
+const PACK = [FULL_TOWER, FULL_3D, FULL_BUILD, FULL_TOWERS, FULL_STADIUM, FULL_MIAMI, FULL_CITY, FULL_PLANE, FULL_VILLA, FULL_ROME, FULL_WAHA, FULL_MASTERY, FULL_JET, FULL_RIYADH, WHITE_TO_REAL, REEL, BEFORE_IT_EXISTS, PROMPTS, CHECKLIST, SKILL, MIAMI_SKILL, HOUSE_SKILL, PLANE_SKILL, PLANE_KIT, VILLA_SKILL, ROME_SKILL, TOWER_SKILL, BUILDER_3D];  // 3/12: the Tower Builder skill in every pack (the €59 counter-offer gets what the €69 Christmas pack gets); 3/12 the 3D Builder skill too
 // 3/12 (Nico, F1): the 3D AI Mastery course and the Riyadh guide were missing from the pack, while the Mastery page sells it as «the course + 3 playbooks»
 /** True for every Stripe product that is the pack, whatever its price: "Everything we teach" (€59),
     "Everything we teach · upgrade" (€53 after a Full guide) and "Everything we teach · thank you price" (€29, sent by hand). */
@@ -196,7 +198,7 @@ export const isPack = (name) => /everything we teach/i.test(String(name || ''));
     alone is not a guide. */
 export const oneFullGuide = (files) => {
   const pdfs = files.filter((f) => !f.kind);
-  return pdfs.length === 1 && [FULL_TOWER, FULL_3D, FULL_CITY, FULL_BUILD, FULL_TOWERS, FULL_STADIUM, FULL_MIAMI, FULL_RIYADH, FULL_PLANE, FULL_MASTERY, FULL_VILLA, FULL_ROME, FULL_WAHA].some((g) => g.file === pdfs[0].en);
+  return pdfs.length === 1 && [FULL_TOWER, FULL_3D, FULL_CITY, FULL_BUILD, FULL_TOWERS, FULL_STADIUM, FULL_MIAMI, FULL_RIYADH, FULL_PLANE, FULL_MASTERY, FULL_JET, FULL_VILLA, FULL_ROME, FULL_WAHA].some((g) => g.file === pdfs[0].en);
 };
 
 /** One Stripe product name → the files it should deliver. Checked in order, first match wins. */
@@ -228,6 +230,10 @@ const RULES = [
   // and the three playbooks, BEFORE the plain course rule (which would match it too). Not Everything: that pack stays as it is.
   [/the 3 playbooks \+ 3D AI Mastery/i, [FULL_MASTERY, WHITE_TO_REAL, REEL, BEFORE_IT_EXISTS]],
   // 3/12: "3D AI Mastery + The 3D Builder skill" (€9.99, the pop-up) BEFORE the plain course rule, which would match it too
+  // 17/12 (Nico, /jet): "The Full 3D Plane Guide + The 3D Builder skill" (€9.99, the pop-up) and "The Full 3D Plane Guide" (€5.99),
+  // first created on Stripe as "The Full Plane Method…", so both names deliver; BEFORE the Mastery skill rule, which would match the first one too
+  [/full (?:3d plane guide|plane method).*3d builder skill/i, [FULL_JET, BUILDER_3D]],
+  [/full (?:3d plane guide|plane method)/i, [FULL_JET]],
   [/3d builder skill/i, [FULL_MASTERY, BUILDER_3D]],
   // 22/11: "3D AI Mastery" (€5.99 / €9.99), exact Stripe name
   [/3D\s+AI\s+Mastery/i, [FULL_MASTERY]],

@@ -37,7 +37,8 @@ COPIE = {
     'afterlight': ('al', 'TICKET', '/learn/watch/r_afterlight_1612ig.mp4', '1612ig', 'Afterlight, choose your seat', None),   # 16/12 sera: reel vero DhBKQGGNoT2
     # /jet (17/12): 36 Private Jet, choose your jet, parola PLANE (/plane è il funnel vecchio dell'aereo); reel = clip Kling C3+C4 (decollo e fusoliera, 10 s, senza card) col gancio S4
     # (loghi ChatGPT + Higgsfield + Kling) finché non esce il reel vero
-    'jet': ('jt', 'PLANE', '/Volumes/LaCie/In corso/Private Jet - Scegli il tuo jet (17-12)/Film/anteprima_reel_jet_10s.mp4', '1712', 'Private Jet, choose your jet', '/Volumes/LaCie/36 Private Jet Choose your jet/Jet 5 post PLANE/1 S4 REEL - GPT Higgsfield Kling 4.5/gancio.png'),
+    # 17/12 sera (Nico): /jet vende la sua guida, la 3D Plane Guide (gratis + Full 5,99 + skill 4 €): libri jp_* e i testi di TESTI['jet'] qui sotto
+    'jet': ('jp', 'PLANE', '/Volumes/LaCie/In corso/Private Jet - Scegli il tuo jet (17-12)/Film/anteprima_reel_jet_10s.mp4', '1712', 'Private Jet, choose your jet', '/Volumes/LaCie/36 Private Jet Choose your jet/Jet 5 post PLANE/1 S4 REEL - GPT Higgsfield Kling 4.5/gancio.png'),
     'train': ('tn', 'TRAIN', SP + '06 Mer 13.00 TRIAL - treno tre strati/06 video con pills.mp4', '6dic', 'Dream of the Desert train', SP + '06 Mer 13.00 TRIAL - treno tre strati/06 gancio A normale.png'),
 }
 
@@ -58,7 +59,65 @@ POPUP = {'afterlight', 'palm', 'floorplans', 'jet'}   # 17/12 Nico: anche /jet (
 
 # 16/12 sera (Nico: «la copertina nei DM è schiacciata»): anteprima del link LARGA 1200x630 come dichiara Base.astro, nome nuovo così
 # Instagram non riusa quella quadrata già vista.
-OG = {'afterlight': '/og/afterlight-v2.jpg', 'palm': '/og/palm-v2.jpg', 'jet': '/og/jet-v3.jpg'}   # palm: la larga del 14/12 (cover/progetti-6dic/palm/og_palm_largo.jpg) al posto della quadrata
+OG = {'afterlight': '/og/afterlight-v2.jpg', 'palm': '/og/palm-v2.jpg', 'jet': '/og/jet-v4.jpg'}   # 17/12 sera: jet-v4 = il libro 3D Plane Guide   # palm: la larga del 14/12 (cover/progetti-6dic/palm/og_palm_largo.jpg) al posto della quadrata
+
+# 17/12 sera (Nico: «facciamo la guida per il jet plane, ormai tutti i follower hanno la 3D AI Mastery… steal our plane method…
+# fai quella gratis solita e quella per full guide a 5,99 più 4 euro di skill, la skill è sempre la solita»): SOLO su /jet la guida
+# venduta e regalata è la 3D Plane Guide (nome scelto da Nico). Cambiano: «Steal our 3D Plane Guide», il PDF gratis (free-jet), i nomi e le righe della guida,
+# i due prodotti Stripe (full-jet 5,99 e full-jet-skill 9,99, pop-up della skill +4 € come la Mastery). VSL, pop-up Skool, grazie e
+# Get everything restano quelli della Mastery. Ogni riga deve trovare il suo testo una volta sola, o lo script si FERMA.
+JET_RIGHE = ('<li>Build the three jets with Claude Code in real metres, from the makers\' brochures</li>'
+             '<li>The Global 7500 cabin in Blender: four rooms, baked light, ready for the web</li>'
+             '<li>Every photo from the 3D with Seedream 5.5, our exact prompts</li>'
+             '<li>Four rooms in 360 you turn around in, and how we hide the seams</li>'
+             '<li>Every clip from photo to photo with Kling 4.0, and what each one cost</li>'
+             '<li>The page that never waits, and the checklist before you post</li>')
+MX_RIGHE = ('<li>Build any 3D with Claude, step by step, even if you\'ve never opened a 3D program</li><li>Your subject in real measures: a building, an interior, a product, a vehicle or a whole place</li>'
+            '<li>Turn it into a choice people stop for: pick a seat, a floor, a room or a colour</li><li>Make every 3D frame a real photo and every move a seamless clip</li>'
+            '<li>Record your page as a reel at 24 fps, frame by frame</li><li>Every prompt, every check, and what each photo and clip really costs</li>')
+TESTI = {
+    'jet': {
+        'opt': [
+            ('title="How to build any 3D with Claude, step by step"', 'title="How to build the jet with Claude, step by step"'),
+            ('description="Steal our 3D method: the free 3D AI Mastery guide, and the full course that shows you how to build any interactive 3D with Claude, step by step."',
+             'description="Steal our 3D Plane Guide: the free guide that shows you how we built the private jet you choose and fly inside, with Claude, step by step."'),
+            ('ogAlt="3D AI Mastery, the free guide: how to build any 3D with Claude, step by step"', 'ogAlt="The 3D Plane Guide, the free guide: how to build the jet with Claude, step by step"'),
+            ('free="free-mastery"', 'free="free-jet" mailAs="FREE 3D Plane Guide|omnya-lab-3d-plane-guide-free.pdf"'),
+            ('word="3D"', 'word="3D Plane" stamp="" last="Guide"'),
+        ],
+        'watch': [
+            ('content="3D AI Mastery, the free guide: how to build any 3D with Claude, step by step"', 'content="The 3D Plane Guide, the free guide: how to build the jet with Claude, step by step"'),
+            ('/learn/free/omnya-lab-3d-ai-mastery-free-guide.pdf', '/learn/free/omnya-lab-3d-plane-guide-free.pdf'),
+            ('<span>The 3D AI Mastery Guide · PDF</span>', '<span>The 3D Plane Guide · PDF</span>'),
+            ('>Get the full course<i class="dot"></i>', '>Get the Full guide<i class="dot"></i>'),
+            ('<h2 style="text-align:center">GET THE FULL COURSE NOW</h2>', '<h2 style="text-align:center">GET THE FULL GUIDE NOW</h2>'),
+            ('<p class="csub">Then the course goes up to €9.99</p>', '<p class="csub">Then the guide goes up to €9.99</p>'),
+            ('<span><em>3</em>Full course</span>', '<span><em>3</em>Full guide</span>'),
+            ('by <b class="hb2">following the full course</b>', 'by <b class="hb2">following the Full guide</b>'),
+            ('<div class="t">3D AI Mastery, <i class="hb2">the full course</i></div>', '<div class="t">3D Plane Guide, <i class="hb2">the Full version</i></div>'),
+            (MX_RIGHE, JET_RIGHE),
+            ('alt="3D AI Mastery"', 'alt="3D Plane Guide"'),
+            ('<b>3D AI Mastery</b><small>The full course, step by step</small>', '<b>3D Plane Guide</b><small>The Full guide, step by step</small>'),
+            ('· the course arrives here</span>', '· the guide arrives here</span>'),
+            ('Pay €5.99 · Get the course', 'Pay €5.99 · Get the guide'),
+            ("['€9.99', '-66%', 'the course'] : ['€5.99', '-80%', 'the course']", "['€9.99', '-66%', 'the guide'] : ['€5.99', '-80%', 'the guide']"),
+            ("'Write your email so we can send you the course'", "'Write your email so we can send you the guide'"),
+            ("const LINK = {'full': 'https://buy.stripe.com/4gM5kCckZ3bW7xQ8ap8so1a', 'fs': 'https://buy.stripe.com/14A14m70FfYIcSaaix8so1l',",
+             "const LINK = {'full': 'https://buy.stripe.com/8x26oG2Kp27SbO662h8so1x', 'fs': 'https://buy.stripe.com/dRm28q5WB5k47xQgGV8so1y',"),
+            ("PID = {'full': 'full-mastery', 'fs': 'full-mastery-skill',", "PID = {'full': 'full-jet', 'fs': 'full-jet-skill',"),
+            ("body: JSON.stringify({ update: csNow, p: 'full-mastery-skill' })", "body: JSON.stringify({ update: csNow, p: 'full-jet-skill' })"),
+        ],
+    },
+}
+
+
+def testi(s, id_, k):
+    for a, b in TESTI.get(id_, {}).get(k, []):
+        n = s.count(a)
+        if n == 0:
+            sys.exit(f'FERMO: non trovo nella Mastery il testo da cambiare per /{id_} ({a[:80]!r}): qualcuno l\'ha cambiata, guardala prima di copiare')
+        s = s.replace(a, b)
+    return s
 
 
 def accento(s, id_):
@@ -113,6 +172,7 @@ def copia(id_, p, word, video, data, nome, gancio=None):
         o = sub1(o, f'"/learn/mx_{a}.webp"', f'"/learn/{p}_{a}.webp"', f'mx_{a}')
     os.makedirs(os.path.join(R, f'src/pages/{id_}'), exist_ok=True)
     o = accento(o, id_)
+    o = testi(o, id_, 'opt')
     open(os.path.join(R, f'src/pages/{id_}.astro'), 'w', encoding='utf-8').write(o)
 
     w = open(SRC_WATCH, encoding='utf-8').read()
@@ -133,6 +193,7 @@ def copia(id_, p, word, video, data, nome, gancio=None):
         if left:
             sys.exit(f'FERMO: restano immagini della Mastery: {left}')
     w = accento(w, id_)
+    w = testi(w, id_, 'watch')
     if id_ in POPUP:
         w = sub1(w, "import RiyadhFuture from '../../components/RiyadhFuture.astro';",
                  "import RiyadhFuture from '../../components/RiyadhFuture.astro';\nimport SkoolPop from '../../components/club/SkoolPop.astro';", 'import RiyadhFuture')
