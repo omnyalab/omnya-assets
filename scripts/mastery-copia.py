@@ -58,7 +58,7 @@ POPUP = {'afterlight', 'palm', 'floorplans', 'jet'}   # 17/12 Nico: anche /jet (
 
 # 16/12 sera (Nico: «la copertina nei DM è schiacciata»): anteprima del link LARGA 1200x630 come dichiara Base.astro, nome nuovo così
 # Instagram non riusa quella quadrata già vista.
-OG = {'afterlight': '/og/afterlight-v2.jpg', 'palm': '/og/palm-v2.jpg', 'jet': '/og/jet-v2.jpg'}   # palm: la larga del 14/12 (cover/progetti-6dic/palm/og_palm_largo.jpg) al posto della quadrata
+OG = {'afterlight': '/og/afterlight-v2.jpg', 'palm': '/og/palm-v2.jpg', 'jet': '/og/jet-v3.jpg'}   # palm: la larga del 14/12 (cover/progetti-6dic/palm/og_palm_largo.jpg) al posto della quadrata
 
 
 def accento(s, id_):
