@@ -39,6 +39,9 @@ COPIE = {
     # (loghi ChatGPT + Higgsfield + Kling) finché non esce il reel vero
     # 17/12 sera (Nico): /jet vende la sua guida, la 3D Plane Guide (gratis + Full 5,99 + skill 4 €): libri jp_* e i testi di TESTI['jet'] qui sotto
     'jet': ('jp', 'PLANE', '/Volumes/LaCie/In corso/Private Jet - Scegli il tuo jet (17-12)/Film/anteprima_reel_jet_10s.mp4', '1712', 'Private Jet, choose your jet', '/Volumes/LaCie/36 Private Jet Choose your jet/Jet 5 post PLANE/1 S4 REEL - GPT Higgsfield Kling 4.5/gancio.png'),
+    # /sky (18/12): Burj Al Waha, il video nuovo che scende dalle nuvole, parola SKY (trial → questa guida col pop-up community;
+    # reel normali → /sky/club). Copertine wh_ del Burj Al Waha; reel = primi 10 s del 9:16 col gancio B1 finché non esce il reel vero
+    'sky': ('wh', 'SKY', '/Volumes/LaCie/29 Burj Al Waha v2 · reel come Alta Selva/Video nuovo · nuvole e retro/Social/Burj Al Waha · dalle nuvole · 9x16 senza gancio (60 fps).mp4', '1812', 'Burj Al Waha, from the clouds', '/Volumes/LaCie/29 Burj Al Waha v2 · reel come Alta Selva/Video nuovo · nuvole e retro/Social/6 post SKY/3 Trial · Real estate agents learn this before 2027 🤓/gancio · Real estate agents learn this before 2027 🤓.png'),
     'train': ('tn', 'TRAIN', SP + '06 Mer 13.00 TRIAL - treno tre strati/06 video con pills.mp4', '6dic', 'Dream of the Desert train', SP + '06 Mer 13.00 TRIAL - treno tre strati/06 gancio A normale.png'),
 }
 
@@ -54,7 +57,7 @@ ACCENTI = {
 
 # 16/12 (Nico, riga PA J1 T1): solo su queste pagine video, dopo 10 s esce la card della community Skool senza prezzo
 # (foglio che sale dal basso); «Join» apre in un pop-up il funnel community /palm/club da scorrere, con la X.
-POPUP = {'afterlight', 'palm', 'floorplans', 'jet'}   # 17/12 Nico: anche /jet («usa il nuovo funnel quello col popup»)
+POPUP = {'afterlight', 'palm', 'floorplans', 'jet', 'sky'}   # 17/12 Nico: anche /jet («usa il nuovo funnel quello col popup»)
 #   # 16/12 sera Nico: anche su Palm e sul Burj Al Waha (TOWER) che va tanto
 
 # 16/12 sera (Nico: «la copertina nei DM è schiacciata»): anteprima del link LARGA 1200x630 come dichiara Base.astro, nome nuovo così
