@@ -28,7 +28,7 @@ p{margin:0;max-width:29em;line-height:1.55}
   const bits=Uint8Array.from(atob(fragment.slice(2).replace(/-/g,'+').replace(/_/g,'/')+'=='),c=>c.charCodeAt(0))
   const key=await crypto.subtle.importKey('raw',bits,'AES-GCM',false,['decrypt'])
   const base=location.pathname.replace(/(?:index\.html)?$/,'').replace(/\/?$/,'/')
-  const response=await fetch(base+'residence.bin?v=454d1be176d40bf9e1',{credentials:'omit',cache:'no-store'})
+  const response=await fetch(base+'residence.bin?v=b907d47e63a214e63f',{credentials:'omit',cache:'no-store'})
   if(!response.ok)throw Error('Missing data')
   const reader=response.body.getReader(),pieces=[]
   let count=0
@@ -36,7 +36,7 @@ p{margin:0;max-width:29em;line-height:1.55}
    const {done,value}=await reader.read()
    if(done)break
    pieces.push(value);count+=value.byteLength
-   meter.value=6+34*Math.min(1,count/15701179)
+   meter.value=6+34*Math.min(1,count/34194381)
   }
   const bytes=new Uint8Array(await new Blob(pieces).arrayBuffer())
   const compressed=await crypto.subtle.decrypt({name:'AES-GCM',iv:bytes.slice(0,12)},key,bytes.subarray(12))
