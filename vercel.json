@@ -328,6 +328,11 @@
       "permanent": true
     },
     {
+      "source": "/3d",
+      "destination": "/steal-our-tower",
+      "permanent": false
+    },
+    {
       "source": "/mastery",
       "destination": "/the-3d-ai-mastery",
       "permanent": true
