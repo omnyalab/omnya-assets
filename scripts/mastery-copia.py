@@ -79,6 +79,13 @@ JET_RIGHE = ('<li>Build the three jets with Claude Code in real metres, from the
              '<li>Four rooms in 360 you turn around in, and how we hide the seams</li>'
              '<li>Every clip from photo to photo with Kling 4.0, and what each one cost</li>'
              '<li>The page that never waits, and the checklist before you post</li>')
+# 21/12: the rows of the Full Steal Our Tower Method, from its 8 chapters
+TOWER_RIGHE = ('<li>Choose a real plot on the map, between the real towers around it</li>'
+               '<li>Bring the real place into 3D with Claude, then build the tower and its base</li>'
+               '<li>Test every view for free before you spend a single credit</li>'
+               '<li>The mother photo with Seedream 5.5, and every other photo from it</li>'
+               '<li>The clips from start to end with Kling, above the fog and around the tower</li>'
+               '<li>The graphics on top, and every prompt we used</li>')
 MX_RIGHE = ('<li>Build any 3D with Claude, step by step, even if you\'ve never opened a 3D program</li><li>Your subject in real measures: a building, an interior, a product, a vehicle or a whole place</li>'
             '<li>Turn it into a choice people stop for: pick a seat, a floor, a room or a colour</li><li>Make every 3D frame a real photo and every move a seamless clip</li>'
             '<li>Record your page as a reel at 24 fps, frame by frame</li><li>Every prompt, every check, and what each photo and clip really costs</li>')
@@ -96,6 +103,24 @@ TESTI = {
             ('content="3D AI Mastery, the free guide: how to build any 3D with Claude, step by step"', 'content="Steal Our Tower Method, the free guide: how to build the tower with Claude, step by step"'),
             ('/learn/free/omnya-lab-3d-ai-mastery-free-guide.pdf', '/learn/free/omnya-lab-steal-our-tower-method-free.pdf'),
             ('<span>The 3D AI Mastery Guide · PDF</span>', '<span>Steal Our Tower Method · PDF</span>'),
+            ('>Get the full course<i class="dot"></i>', '>Get the Full guide<i class="dot"></i>'),
+            ('<h2 style="text-align:center">GET THE FULL COURSE NOW</h2>', '<h2 style="text-align:center">GET THE FULL GUIDE NOW</h2>'),
+            ('<p class="csub">Then the course goes up to €9.99</p>', '<p class="csub">Then the guide goes up to €9.99</p>'),
+            ('<span><em>3</em>Full course</span>', '<span><em>3</em>Full guide</span>'),
+            ('by <b class="hb2">following the full course</b>', 'by <b class="hb2">following the Full guide</b>'),
+            ('<div class="t">3D AI Mastery, <i class="hb2">the full course</i></div>', '<div class="t">Steal Our Tower Method, <i class="hb2">the Full version</i></div>'),
+            (MX_RIGHE, TOWER_RIGHE),
+            ('alt="3D AI Mastery"', 'alt="Steal Our Tower Method"'),
+            ('<b>3D AI Mastery</b><small>The full course, step by step</small>', '<b>Steal Our Tower Method</b><small>The Full guide, step by step</small>'),
+            ('· the course arrives here</span>', '· the guide arrives here</span>'),
+            ('Pay €5.99 · Get the course', 'Pay €5.99 · Get the guide'),
+            ("['€9.99', '-66%', 'the course'] : ['€5.99', '-80%', 'the course']", "['€9.99', '-66%', 'the guide'] : ['€5.99', '-80%', 'the guide']"),
+            ("'Write your email so we can send you the course'", "'Write your email so we can send you the guide'"),
+            # 21/12: Stripe made by the coordinator after Nico's go: full-tower 5,99 and full-tower-skill 9,99 (pop-up +4 € like the Mastery)
+            ("const LINK = {'full': 'https://buy.stripe.com/4gM5kCckZ3bW7xQ8ap8so1a', 'fs': 'https://buy.stripe.com/14A14m70FfYIcSaaix8so1l',",
+             "const LINK = {'full': 'https://buy.stripe.com/5kQeVc4Sx4g0g4m4Yd8so1z', 'fs': 'https://buy.stripe.com/9B65kCdp33bW2dw2Q58so1A',"),
+            ("PID = {'full': 'full-mastery', 'fs': 'full-mastery-skill',", "PID = {'full': 'full-tower', 'fs': 'full-tower-skill',"),
+            ("body: JSON.stringify({ update: csNow, p: 'full-mastery-skill' })", "body: JSON.stringify({ update: csNow, p: 'full-tower-skill' })"),
         ],
     },
     'jet': {
