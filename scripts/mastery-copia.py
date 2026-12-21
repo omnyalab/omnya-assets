@@ -45,7 +45,7 @@ COPIE = {
     # /steal-our-tower (21/12, Nico): guida nuova «Steal Our Tower Method» (torre L2 Dubai, foto madre centrale all'alba), parola TOWER, pop-up community come /jet.
     # Reel = 10 s della foto eroe finché non esce il reel vero. Solo il PDF gratis è nuovo (free-tower-method); Full e Stripe restano quelli della Mastery
     # finché Nico non dice di fare i prodotti della guida.
-    'steal-our-tower': ('st', 'TOWER', '/Volumes/LaCie/In corso/Lusso architettura (20-12)/funnel-steal-our-tower/anteprima_reel_tower_10s.mp4', '2112', 'Steal Our Tower Method', None),
+    'steal-our-tower': ('st', '3D', '/Volumes/LaCie/In corso/Lusso architettura (20-12)/funnel-steal-our-tower/anteprima_reel_tower_10s.mp4', '2112', 'Steal Our Tower Method', None),
     'train': ('tn', 'TRAIN', SP + '06 Mer 13.00 TRIAL - treno tre strati/06 video con pills.mp4', '6dic', 'Dream of the Desert train', SP + '06 Mer 13.00 TRIAL - treno tre strati/06 gancio A normale.png'),
 }
 
