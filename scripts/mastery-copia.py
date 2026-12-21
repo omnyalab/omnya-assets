@@ -42,6 +42,10 @@ COPIE = {
     # /sky (18/12): Burj Al Waha, il video nuovo che scende dalle nuvole, parola SKY (trial → questa guida col pop-up community;
     # reel normali → /sky/club). Copertine wh_ del Burj Al Waha; reel = primi 10 s del 9:16 col gancio B1 finché non esce il reel vero
     'sky': ('wh', 'SKY', '/Volumes/LaCie/29 Burj Al Waha v2 · reel come Alta Selva/Video nuovo · nuvole e retro/Social/Burj Al Waha · dalle nuvole · 9x16 senza gancio (60 fps).mp4', '1812', 'Burj Al Waha, from the clouds', '/Volumes/LaCie/29 Burj Al Waha v2 · reel come Alta Selva/Video nuovo · nuvole e retro/Social/6 post SKY/3 Trial · Real estate agents learn this before 2027 🤓/gancio · Real estate agents learn this before 2027 🤓.png'),
+    # /steal-our-tower (21/12, Nico): guida nuova «Steal Our Tower Method» (torre L2 Dubai, foto madre centrale all'alba), parola TOWER, pop-up community come /jet.
+    # Reel = 10 s della foto eroe finché non esce il reel vero. Solo il PDF gratis è nuovo (free-tower-method); Full e Stripe restano quelli della Mastery
+    # finché Nico non dice di fare i prodotti della guida.
+    'steal-our-tower': ('st', 'TOWER', '/Volumes/LaCie/In corso/Lusso architettura (20-12)/funnel-steal-our-tower/anteprima_reel_tower_10s.mp4', '2112', 'Steal Our Tower Method', None),
     'train': ('tn', 'TRAIN', SP + '06 Mer 13.00 TRIAL - treno tre strati/06 video con pills.mp4', '6dic', 'Dream of the Desert train', SP + '06 Mer 13.00 TRIAL - treno tre strati/06 gancio A normale.png'),
 }
 
@@ -57,12 +61,12 @@ ACCENTI = {
 
 # 16/12 (Nico, riga PA J1 T1): solo su queste pagine video, dopo 10 s esce la card della community Skool senza prezzo
 # (foglio che sale dal basso); «Join» apre in un pop-up il funnel community /palm/club da scorrere, con la X.
-POPUP = {'afterlight', 'palm', 'floorplans', 'jet', 'sky'}   # 17/12 Nico: anche /jet («usa il nuovo funnel quello col popup»)
+POPUP = {'afterlight', 'palm', 'floorplans', 'jet', 'sky', 'steal-our-tower'}   # 17/12 Nico: anche /jet («usa il nuovo funnel quello col popup»)
 #   # 16/12 sera Nico: anche su Palm e sul Burj Al Waha (TOWER) che va tanto
 
 # 16/12 sera (Nico: «la copertina nei DM è schiacciata»): anteprima del link LARGA 1200x630 come dichiara Base.astro, nome nuovo così
 # Instagram non riusa quella quadrata già vista.
-OG = {'afterlight': '/og/afterlight-v2.jpg', 'palm': '/og/palm-v2.jpg', 'jet': '/og/jet-v4.jpg'}   # 17/12 sera: jet-v4 = il libro 3D Plane Guide   # palm: la larga del 14/12 (cover/progetti-6dic/palm/og_palm_largo.jpg) al posto della quadrata
+OG = {'afterlight': '/og/afterlight-v2.jpg', 'palm': '/og/palm-v2.jpg', 'jet': '/og/jet-v4.jpg', 'steal-our-tower': '/og/steal-our-tower.jpg'}   # 17/12 sera: jet-v4 = il libro 3D Plane Guide   # palm: la larga del 14/12 (cover/progetti-6dic/palm/og_palm_largo.jpg) al posto della quadrata
 
 # 17/12 sera (Nico: «facciamo la guida per il jet plane, ormai tutti i follower hanno la 3D AI Mastery… steal our plane method…
 # fai quella gratis solita e quella per full guide a 5,99 più 4 euro di skill, la skill è sempre la solita»): SOLO su /jet la guida
@@ -79,6 +83,21 @@ MX_RIGHE = ('<li>Build any 3D with Claude, step by step, even if you\'ve never o
             '<li>Turn it into a choice people stop for: pick a seat, a floor, a room or a colour</li><li>Make every 3D frame a real photo and every move a seamless clip</li>'
             '<li>Record your page as a reel at 24 fps, frame by frame</li><li>Every prompt, every check, and what each photo and clip really costs</li>')
 TESTI = {
+    'steal-our-tower': {
+        'opt': [
+            ('title="How to build any 3D with Claude, step by step"', 'title="How to build the tower with Claude, step by step"'),
+            ('description="Steal our 3D method: the free 3D AI Mastery guide, and the full course that shows you how to build any interactive 3D with Claude, step by step."',
+             'description="Steal Our Tower Method: the free guide that shows you how we built the tower on the Dubai coast, with Claude, step by step."'),
+            ('ogAlt="3D AI Mastery, the free guide: how to build any 3D with Claude, step by step"', 'ogAlt="Steal Our Tower Method, the free guide: how to build the tower with Claude, step by step"'),
+            ('free="free-mastery"', 'free="free-tower-method" mailAs="FREE Steal Our Tower Method|omnya-lab-steal-our-tower-method-free.pdf"'),
+            ('word="3D"', 'word="Tower" stamp="" last="Method"'),
+        ],
+        'watch': [
+            ('content="3D AI Mastery, the free guide: how to build any 3D with Claude, step by step"', 'content="Steal Our Tower Method, the free guide: how to build the tower with Claude, step by step"'),
+            ('/learn/free/omnya-lab-3d-ai-mastery-free-guide.pdf', '/learn/free/omnya-lab-steal-our-tower-method-free.pdf'),
+            ('<span>The 3D AI Mastery Guide · PDF</span>', '<span>Steal Our Tower Method · PDF</span>'),
+        ],
+    },
     'jet': {
         'opt': [
             ('title="How to build any 3D with Claude, step by step"', 'title="How to build the jet with Claude, step by step"'),
