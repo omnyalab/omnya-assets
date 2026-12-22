@@ -108,3 +108,13 @@ Instant DM (app.instantdm.com, Chrome di Nico), copiata dall'ultima automazione 
 Follow @omnyalab so you catch the next one 🙌🏻
 - ritardo: 10 sec
 - non_follower: Follow @omnyalab and check your DMs 🌴 (even in Requests or General) or tap the link in our bio
+
+## Reel e storie Kyoto con Opus 5.6, parola OPUS (dal 22/12) <!-- funnel:opus -->
+
+Instant DM (app.instantdm.com, Chrome di Nico), modello «OPUS · How to use Opus 5.6» in Library. Pagina: https://www.omnyalab.com/opus (guida gratis), poi /opus/guide (PDF, confronto, Skool). Pagine statiche in public/opus, senza Stripe: l'upsell è solo la community su Skool.
+
+- trigger: All comments, ritardo 10 sec, follow richiesto
+- benvenuto: Hey 🙌🏻 your free Opus 5.6 guide is ready, tap below and I'll send it right away!
+- bottone: Send me the guide
+- messaggio: Here's your free guide, how to use Opus 5.6 to build 3D 🍁 https://www.omnyalab.com/opus?reel=opus-GGMM (giorno e mese del post)
+Follow @omnyalab so you catch the next one 🙌🏻
