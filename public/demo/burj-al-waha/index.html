@@ -61,7 +61,7 @@ body.giro180{cursor:grab;touch-action:pan-y}body.giro180.trascina{cursor:grabbin
 <script type="importmap">{ "imports": { "three": "/demo/burj-al-waha/vendor/three.module.js" } }</script>
 </head>
 <body>
-<div class="veil" id="veil"><img src="/demo/burj-al-waha/assets/reale/torre-golf-b/2k/1.jpg" alt="" aria-hidden="true">
+<div class="veil" id="veil"><img src="/demo/burj-al-waha/assets/reale/torre-golf-b/2k/velo.webp" alt="" aria-hidden="true">
   <div><span id="vt">Burj Al Waha</span><small><span id="vl">Loading the tower</span> <b id="pct">0</b>%</small>
     <div class="err"><button type="button" onclick="location.reload()" id="vr">Reload the page</button></div></div></div>
 <div class="tip" id="tip"></div>
@@ -99,6 +99,23 @@ window.__PHONE = matchMedia('(pointer: coarse)').matches || Math.min(screen.widt
 })();
 </script>
 <script type="module">
+// 22/12: this demo only runs on omnyalab.com; a copy elsewhere shows whose work it is.
+if (!(() => {
+  const hash = s => { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; };
+  const home = () => {
+    const n = location.hostname.toLowerCase().split('.').slice(-2).join('.');
+    if (location.protocol === 'https:' && hash(n) === 1223572525) return true;
+    try { const m = /omnya-dev=([\w-]+)/.exec(location.hash); if (m) localStorage.setItem('omnya-dev', m[1]); return hash(localStorage.getItem('omnya-dev') || '') === 1200301718; } catch (e) { return false; }
+  };
+  if (!home()) {
+    const d = document.createElement('div');
+    d.style.cssText = 'position:fixed;inset:0;z-index:2147483647;background:#000;color:#fff;display:grid;place-items:center;text-align:center;padding:24px;font:400 17px/1.5 -apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif';
+    d.innerHTML = '<div><p style="font-size:clamp(28px,5vw,56px);font-weight:600;letter-spacing:-.02em;line-height:1.1;margin:0 0 16px">This 3D belongs to Omnya Lab</p><p style="margin:0 0 28px;opacity:.75">You are looking at an unauthorised copy.</p><a style="display:inline-block;background:#fff;color:#000;padding:14px 26px;border-radius:999px;text-decoration:none;font-weight:600" href="https://www.omnyalab.com/demo/burj-al-waha/">See the original</a></div>';
+    document.body.replaceChildren(d);
+    return false;
+  }
+  return true;
+})()) throw new Error('Omnya Lab');
 const S = (await import('/demo/burj-al-waha/soggetti/torre-golf-b.js')).default;
 // the clips and the photo of this page, wherever the page is (English or /it/)
 S.reale = { ...S.reale, cartella: '/demo/burj-al-waha/assets/reale/torre-golf-b/' };
@@ -148,7 +165,6 @@ try { await avvia(S); } catch (e) { console.error(e); document.getElementById('v
 })();
 </script>
 <script defer src="/demo/cta.js"></script>
-<script defer src="/demo/mark.js"></script>
 <script defer src="/demo/fullscreen.js"></script>
 </body>
 </html>

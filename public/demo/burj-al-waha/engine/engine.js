@@ -19,6 +19,20 @@ const ease = t => { t = clamp(t); return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(
 const easeDolce = t => { t = clamp(t); return t * t * t * (t * (t * 6 - 15) + 10); };   // partenza e arrivo più lenti (smootherstep)
 
 export async function avvia(S) {
+// 22/12: this demo only runs on omnyalab.com; a copy elsewhere shows whose work it is.
+  const hash = s => { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; };
+  const home = () => {
+    const n = location.hostname.toLowerCase().split('.').slice(-2).join('.');
+    if (location.protocol === 'https:' && hash(n) === 1223572525) return true;
+    try { const m = /omnya-dev=([\w-]+)/.exec(location.hash); if (m) localStorage.setItem('omnya-dev', m[1]); return hash(localStorage.getItem('omnya-dev') || '') === 1200301718; } catch (e) { return false; }
+  };
+  if (!home()) {
+    const d = document.createElement('div');
+    d.style.cssText = 'position:fixed;inset:0;z-index:2147483647;background:#000;color:#fff;display:grid;place-items:center;text-align:center;padding:24px;font:400 17px/1.5 -apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif';
+    d.innerHTML = '<div><p style="font-size:clamp(28px,5vw,56px);font-weight:600;letter-spacing:-.02em;line-height:1.1;margin:0 0 16px">This 3D belongs to Omnya Lab</p><p style="margin:0 0 28px;opacity:.75">You are looking at an unauthorised copy.</p><a style="display:inline-block;background:#fff;color:#000;padding:14px 26px;border-radius:999px;text-decoration:none;font-weight:600" href="https://www.omnyalab.com/demo/burj-al-waha/">See the original</a></div>';
+    document.body.replaceChildren(d);
+    return;
+  }
   // ---------------- render 16:9 che copre lo schermo (anche il 21:9 di Nico: taglia sopra e sotto) ----------------
   const qual = +Q.get('q') || Math.min(2, Math.max(1, (screen.width * devicePixelRatio) / W)), RW = +Q.get('w') || Math.round(W * qual), RH = +Q.get('h') || Math.round(H * qual);
   const renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: 'high-performance', preserveDrawingBuffer: true });
