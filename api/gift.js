@@ -15,7 +15,7 @@ import { PDFDocument, StandardFonts, rgb } from 'pdf-lib';
 import Stripe from 'stripe';
 import { kv as redis } from './_lib/store.js';
 import { CONSENT_TEXTS, OFF_KEY, unsubUrl } from './_lib/newsletter.js';
-import { sendFreeMail } from './_lib/mail.js';
+import { sendFreeMail, sendResend, hasResend } from './_lib/mail.js';
 import { host } from './_lib/config.js';
 
 // out of 100. Written on the page too (#reg): if a number changes here, it changes there.
@@ -79,6 +79,18 @@ const seen = (t) => ({ k: t.k, change: t.c, tk: t.id + '.' + mac('c|' + t.id), .
 
 const esc = (x) => String(x).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
 // tables and inline styles only: Gmail, Outlook and the iPhone show it the same. The Skool card at the end is the one of every free guide mail (Nico, 11/12).
+// info@ first; if Microsoft says no, Resend, up to RESEND_MAX a day so the mails of who paid always have room.
+// If both say no the page itself hands over the link
+const RESEND_MAX = 1200;
+async function post(m) {
+  try { return await sendFreeMail(m); }
+  catch (e) {
+    if (!hasResend()) throw e;
+    const day = P + 'rs:' + new Date().toISOString().slice(0, 10), n = await redis('INCR', day); if (n === 1) await redis('EXPIRE', day, 2 * DAY);
+    if (n > RESEND_MAX) throw e;
+    const { fromName, ...r } = m; return sendResend(r);
+  }
+}
 export function mail(t) {
   const g = `Full ${NAMES[t.k]} Guide`, n = t.name.split(/\s+/)[0], S = 'https://www.omnyalab.com', url = S + link(t.id), a = esc(url);
   const F = "font-family:'Arial Black',Impact,-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif", B = "font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif";
@@ -157,7 +169,7 @@ export async function POST(request) {
     const nl = b.nl === true, C = CONSENT_TEXTS.v3, reel = ((request.headers.get('cookie') || '').match(/(?:^|;\s*)omnya_ig=([A-Za-z0-9_-]{1,60})/) || [])[1] || '';
     if (first || moved) await redis('LPUSH', 'omnya:optin', JSON.stringify({ at: Date.now(), name, email, free: 'gift26-' + t.k, page: 'wheel', k: '', consent: { at: new Date().toISOString(), version: 'v3', text: nl ? C.text : 'No spam, unsubscribe in one click. Privacy Policy (link under the button)', page: 'wheel', newsletter: nl }, ...(reel ? { reel } : {}) }));
     if (nl) await redis('SREM', OFF_KEY, email);
-    try { await sendFreeMail(mail(t)); return json({ ...seen(t), left: MAILS - t.m }); }
+    try { await post(mail(t)); return json({ ...seen(t), left: MAILS - t.m }); }
     catch (e) { console.error('[gift] mail', e); return json({ ...seen(t), file: link(t.id) }); }
   }
   return json({ error: 'bad request' }, 400);
