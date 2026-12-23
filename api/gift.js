@@ -4,7 +4,7 @@
 //   POST {a:'claim', name, email, nl, company}  one guide per mailbox, for ever. The signed link goes ONLY by email, so a made-up address gets
 //                      nothing. If our mail does not leave, the link comes back to the page: nobody who won stays without the guide.
 //                      Before the first open the same visitor can ask again (or fix a typo in the address), MAILS times in all.
-//   POST {a:'buy', k}  opens the Stripe page at the Christmas price: one Full at 3.99, or everything ('tutto') at 39. Only here, only until ENDS:
+//   POST {a:'buy', k}  opens the Stripe page at the Christmas price: one Full at 3.99, everything ('tutto') at 39, or the Wheel Builder skill alone at 49. Only here, only until ENDS:
 //                      the prices are made on the spot on the products that already exist, so the webhook delivers as always and nothing is left on.
 //   GET  ?t=&e=&s=     the PDF, stamped on every page with the name and the email of who won it. A few opens, a few days, then it closes.
 // The PDFs are in private/learn/en/ (never in public/), bundled only with this function (vercel.json, includeFiles).
@@ -27,6 +27,7 @@ const stripe = process.env.STRIPE_SECRET_KEY ? new Stripe(process.env.STRIPE_SEC
 const SHOP = {
   casa: ['prod_Vb49zlp3x5BqB4', 399], aereo: ['prod_VeVeI4G7W68ojp', 399], roma: ['prod_VhBKK4qnv5zKyC', 399], riyadh: ['prod_Ve3aldbdVukeNB', 399],
   miami: ['prod_Vdm0H9ykCVnpbg', 399], torri: ['prod_VbBPzgehHDqpAh', 399], stadio: ['prod_VdO4h1RXKJKsew', 399], waha: ['prod_VictZGFXGFtU6W', 399], tutto: ['prod_Vid0s45ZyRgFb2', 3900],
+  skill: ['The Wheel Builder skill', 4900],   // no product on Stripe yet: made on the spot with this name, which learn-files.js delivers
 };
 const ENDS = Date.parse('2026-12-31T23:59:59+01:00');
 // open since 23/12 at 15:00 (Nico: «mettila già online»); the tests before that hour carry a token whose sha256 is here (the token is not in the repo)
@@ -129,7 +130,7 @@ export async function POST(request) {
     try {
       const ses = await stripe.checkout.sessions.create({
         mode: 'payment', adaptive_pricing: { enabled: true },
-        line_items: [{ price_data: { currency: 'eur', product: p[0], unit_amount: p[1] }, quantity: 1 }],
+        line_items: [{ price_data: { currency: 'eur', ...(p[0].startsWith('prod_') ? { product: p[0] } : { product_data: { name: p[0] } }), unit_amount: p[1] }, quantity: 1 }],
         success_url: `${SITE}/wheel/thanks/?session_id={CHECKOUT_SESSION_ID}`, cancel_url: `${SITE}/wheel`,
         ...(reel ? { client_reference_id: `ig_${reel}` } : {}), metadata: { from: 'wheel', ...(reel ? { reel } : {}) },
       });
