@@ -79,17 +79,18 @@ const seen = (t) => ({ k: t.k, change: t.c, tk: t.id + '.' + mac('c|' + t.id), .
 
 const esc = (x) => String(x).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
 // tables and inline styles only: Gmail, Outlook and the iPhone show it the same. The Skool card at the end is the one of every free guide mail (Nico, 11/12).
-// info@ first; if Microsoft says no, Resend, up to RESEND_MAX a day so the mails of who paid always have room.
+// Resend first (about a second), up to RESEND_MAX a day so the mails of who paid always have room; then info@ on Microsoft 365.
 // If both say no the page itself hands over the link
 const RESEND_MAX = 1200;
 async function post(m) {
-  try { return await sendFreeMail(m); }
-  catch (e) {
-    if (!hasResend()) throw e;
+  if (hasResend()) {
     const day = P + 'rs:' + new Date().toISOString().slice(0, 10), n = await redis('INCR', day); if (n === 1) await redis('EXPIRE', day, 2 * DAY);
-    if (n > RESEND_MAX) throw e;
-    const { fromName, ...r } = m; return sendResend(r);
+    if (n <= RESEND_MAX) {
+      const { fromName, ...r } = m;
+      try { return await sendResend(r); } catch (e) { console.error('[gift] resend', e.message); }
+    }
   }
+  return sendFreeMail(m);
 }
 export function mail(t) {
   const g = `Full ${NAMES[t.k]} Guide`, n = t.name.split(/\s+/)[0], S = 'https://www.omnyalab.com', url = S + link(t.id), a = esc(url);
