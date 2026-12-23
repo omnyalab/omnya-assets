@@ -11,7 +11,8 @@
 // own clean name: the «Download» buttons of the club's gifts and Vault; without it a PDF opens in the browser as before.
 // 3/12 (Nico): the expired page has a form: the email you paid with → api/resend.js sends the files again, only to that inbox.
 import { createReadStream } from 'node:fs';
-import { stat } from 'node:fs/promises';
+import { open, stat } from 'node:fs/promises';
+import { createDecipheriv } from 'node:crypto';
 import { Readable } from 'node:stream';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -41,13 +42,28 @@ export async function GET(request) {
   const real = diskName(file);
   let path = '';
   for (const root of ROOTS) if (!path && (await stat(join(root, real)).catch(() => null))) path = join(root, real);
+  // 23/12: a file that must not be readable in the repository is kept as <name>.enc (AES-256-GCM: 12 bytes iv, 16 bytes tag,
+  // then the data) and opened here with LEARN_BOX_KEY, which lives only on Vercel
+  let body = null;
+  if (!path && /^[0-9a-f]{64}$/.test(process.env.LEARN_BOX_KEY || '')) {
+    let box = '';
+    for (const root of ROOTS) if (!box && (await stat(join(root, `${real}.enc`)).catch(() => null))) box = join(root, `${real}.enc`);
+    if (box) {
+      const h = await open(box), head = Buffer.alloc(28);
+      await h.read(head, 0, 28, 0); await h.close();
+      const d = createDecipheriv('aes-256-gcm', Buffer.from(process.env.LEARN_BOX_KEY, 'hex'), head.subarray(0, 12)).setAuthTag(head.subarray(12));
+      const src = createReadStream(box, { start: 28 });
+      src.on('error', (e) => d.destroy(e));
+      body = src.pipe(d); path = box;
+    }
+  }
   if (!path) {
     console.error('[file] missing in the bundle', file);
     return closed(404);
   }
   const zip = file.endsWith('.zip');
   const dl = zip || q.get('dl') === '1';
-  return new Response(Readable.toWeb(createReadStream(path)), {
+  return new Response(Readable.toWeb(body || createReadStream(path)), {
     headers: {
       'Content-Type': zip ? 'application/zip' : 'application/pdf',
       'Content-Disposition': `${dl ? 'attachment' : 'inline'}; filename="${real.split('/').pop()}"`,

@@ -70,6 +70,9 @@ const P = {
   // «The Full 3D Plane Guide + The 3D Builder skill» €9.99 (prod_VpMOS2ejDtOnON, https://buy.stripe.com/dRm28q5WB5k47xQgGV8so1y), same thanks page as the Mastery
   'full-jet': { items: ['price_1UnhenATIF7pxfqfQLSaJELb'], back: 'full-mastery' },
   'full-jet-skill': { items: ['price_1Unhg3ATIF7pxfqfVilyMh5i'], back: 'full-mastery' },
+  // 23/12 (Nico, /alpina): «The Full Train Guide» €5.99. No product in the Stripe dashboard: the price is written here (price_data, like the wheel in
+  // api/gift.js) and learn-files.js delivers by this name; it has its own thanks page
+  'full-train': { items: [{ currency: 'eur', unit_amount: 599, product_data: { name: 'The Full Train Guide' } }], url: '/alpina/thanks/' },
   // 21/12 (Nico, /steal-our-tower): «The Full Steal Our Tower Method» €5.99 (prod_Vqr8h4zwYrgtiD, https://buy.stripe.com/5kQeVc4Sx4g0g4m4Yd8so1z) and
   // «The Full Steal Our Tower Method + The 3D Builder skill» €9.99 (prod_Vqr9W618Z1LQdK, https://buy.stripe.com/9B65kCdp33bW2dw2Q58so1A), same thanks page as the Mastery
   'full-tower': { items: ['price_1Up9QTATIF7pxfqfGGNiA2QL'], back: 'full-mastery' },
@@ -141,8 +144,8 @@ export async function POST(request) {
       // currency (Stripe's Adaptive Pricing, the 2-4% exchange fee is paid by the buyer, nothing by us). The watch pages
       // show Stripe's currency selector (adaptivePricing.allowed in initCheckoutElementsSdk)
       adaptive_pricing: { enabled: true },
-      line_items: p.items.map((price) => ({ price, quantity: 1 })),
-      return_url: `${SITE}/learn/thanks/${p.back}?session_id={CHECKOUT_SESSION_ID}${from ? `&from=${encodeURIComponent(from)}` : ''}`,
+      line_items: p.items.map((x) => (typeof x === 'string' ? { price: x, quantity: 1 } : { price_data: x, quantity: 1 })),
+      return_url: `${SITE}${p.url || `/learn/thanks/${p.back}`}?session_id={CHECKOUT_SESSION_ID}${from ? `&from=${encodeURIComponent(from)}` : ''}`,
       // 13/11 (Nico): the cardholder's name. 26/11 (Nico: «metti tutto, più c'è roba più comprano»): no more card only,
       // every method switched on in Stripe (card, Apple Pay, Google Pay, Klarna, Satispay, Amazon Pay…), Stripe shows
       // the ones that fit each buyer

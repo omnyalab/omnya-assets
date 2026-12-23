@@ -28,6 +28,8 @@ const FREE = {
   'free-tower-method': { name: 'Steal Our Tower Method', file: '/learn/free/omnya-lab-steal-our-tower-method-free.pdf' },
   // 22/12 (Nico, /opus, word OPUS): the free guide on Claude Opus 5.6, How to use Opus 5.6 to build any 3D
   'free-opus': { name: 'How to use Opus 5.6', file: '/learn/free/omnya-lab-how-to-use-opus-5-6-free.pdf' },
+  // 23/12 (Nico, /alpina, Alpina train reels, word TRAIN): the free short guide, How to build this train in interactive 3D
+  'free-train': { name: 'How to build this train in 3D', file: '/learn/free/omnya-lab-how-to-build-this-train-free.pdf' },
   'free-villa': { name: 'The Dubai Villa Blueprint', file: '/learn/free/omnya-lab-dubai-villa-blueprint.pdf' },
   'free-rome': { name: 'The Rome Blueprint', file: '/learn/free/omnya-lab-rome-blueprint.pdf' },
   'free-waha': { name: 'The Burj Al Waha Blueprint', file: '/learn/free/omnya-lab-burj-al-waha-blueprint.pdf' },
@@ -70,7 +72,7 @@ function mailHtml(name, f) {
 // 18/11 (Nico, board M1): the Build free PDF too, it is downloaded from the watch page
 // 20/11 (Nico: «they already have the PDF from the page, the email should be a follow-up»): Tower, Floors, Fable, Towers,
 // 3D and City too. The guide is step 1 of their watch page; the follow-up series (api/drip.js) writes from the day after.
-const NO_MAIL = new Set(['advent', 'free-stadium', 'free-miami', 'free-riyadh', 'free-build', 'free-plane', 'free-mastery', 'free-jet', 'free-tower-method', 'free-opus', 'free-villa', 'free-rome', 'free-waha', 'waitlist-3d-future',
+const NO_MAIL = new Set(['advent', 'free-stadium', 'free-miami', 'free-riyadh', 'free-build', 'free-plane', 'free-mastery', 'free-jet', 'free-tower-method', 'free-opus', 'free-train', 'free-villa', 'free-rome', 'free-waha', 'waitlist-3d-future',
   'free-tower', 'free-towers', 'free-3d', 'free-city']);
 
 export async function POST(request) {
