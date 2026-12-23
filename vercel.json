@@ -650,6 +650,10 @@
     "api/file.js": {
       "includeFiles": "private/learn/**"
     },
+    "api/gift.js": {
+      "maxDuration": 60,
+      "includeFiles": "private/{gift/skool,learn/en/full-{build,plane,rome,riyadh,miami,towers,stadium,burj-al-waha}-blueprint}.pdf"
+    },
     "api/club.js": {
       "maxDuration": 60,
       "includeFiles": "private/cert/**"
