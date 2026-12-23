@@ -29,8 +29,8 @@ const SHOP = {
   miami: ['prod_Vdm0H9ykCVnpbg', 399], torri: ['prod_VbBPzgehHDqpAh', 399], stadio: ['prod_VdO4h1RXKJKsew', 399], waha: ['prod_VictZGFXGFtU6W', 399], tutto: ['prod_Vid0s45ZyRgFb2', 3900],
 };
 const ENDS = Date.parse('2026-12-31T23:59:59+01:00');
-// nobody can spin before the reel is out; the tests before that hour carry a token whose sha256 is here (the token is not in the repo)
-const OPENS_AT = Date.parse('2026-12-25T00:00:00+01:00'), TEST = '9d91b97f24046c702329c5e58c01755a4d8f15f64148067e2a8c2352f7820846';
+// open since 23/12 at 15:00 (Nico: «mettila già online»); the tests before that hour carry a token whose sha256 is here (the token is not in the repo)
+const OPENS_AT = Date.parse('2026-12-23T15:00:00+01:00'), TEST = '9d91b97f24046c702329c5e58c01755a4d8f15f64148067e2a8c2352f7820846';
 const testing = (b) => typeof b.test === 'string' && b.test.length > 20 && createHash('sha256').update(b.test).digest('hex') === TEST;
 const DAY = 86_400, KEEP = 30 * DAY, LINK = 7 * DAY, OPENS = 8, MAILS = 3;
 // a day, for one address AND one kind of phone together: on mobile networks thousands of people share the same address, so the address alone would shut out real followers

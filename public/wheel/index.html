@@ -379,6 +379,11 @@ body:not(.video)[data-s=A][data-v=T]:not([data-tag]) #scena{-webkit-mask:linear-
 }
 @media(min-width:600px){footer{background:none}[data-v=P] .ombra{-webkit-mask:linear-gradient(#000 72%,transparent);mask:linear-gradient(#000 72%,transparent)}}
 @media(min-width:1500px){[data-s=A][data-v=P] #blo{width:max-content;max-width:none}}
+
+
+[data-s=A][data-v=T] .ombra{background:none}footer{background:none}
+@media(max-width:599px){body:not(.video)[data-s=A][data-v=T]:not([data-tag]) #scena{-webkit-mask:linear-gradient(transparent 3%,#000 20%,#000 82%,rgba(0,0,0,.35) 91%,transparent 98%);mask:linear-gradient(transparent 3%,#000 20%,#000 82%,rgba(0,0,0,.35) 91%,transparent 98%)}}
+body:not(.video)[data-s=A] .eroe{overflow:visible}footer{position:relative;z-index:1}
 .video{overflow:hidden;background:#6d0a0c}.video :is(#cielo,#raggi,#omb,.of,#pack,footer,header,#testa,#fai2,#mus,#velo,.ombra,#fondo,#mano,#presa,#vola){display:none!important}.video .eroe{height:100vh!important;max-height:none!important;min-height:0!important}.video #palco{background:#6d0a0c}[data-v=T].video #palco{height:100vh;width:56.25vh;left:50%;right:auto;transform:translateX(-50%)}[data-v=T].video #scena{inset:0;width:auto;transform:none;height:auto;aspect-ratio:auto;-webkit-mask:none;mask:none}.video #incl{transform:none!important}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}#neve,#mano{display:none}}
 </style>
