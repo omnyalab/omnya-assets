@@ -35,7 +35,7 @@ const OPENS_AT = Date.parse('2026-12-23T15:00:00+01:00'), TEST = '9d91b97f24046c
 const testing = (b) => typeof b.test === 'string' && b.test.length > 20 && createHash('sha256').update(b.test).digest('hex') === TEST;
 const DAY = 86_400, KEEP = 30 * DAY, LINK = 7 * DAY, OPENS = 8, MAILS = 3;
 // a day, for one address AND one kind of phone together: on mobile networks thousands of people share the same address, so the address alone would shut out real followers
-const SPINS = 12, CLAIMS = 5;
+const SPINS = 5000, CLAIMS = 2000;   // 24/12 (Nico: «anche di più di 200»): were 12 and 5, but thousands open a reel from the same mobile network. One guide per mailbox is the real lock
 const THROWAWAY = /(^|\.)(mailinator|guerrillamail|guerrillamailblock|sharklasers|grr|10minutemail|10minutesmail|temp-mail|tempmail|tempmailo|tempr|yopmail|trashmail|getnada|nada|maildrop|dispostable|throwawaymail|mintemail|mohmal|fakeinbox|emailondeck|moakt|mail-temp|minuteinbox|tmpmail|spamgourmet|burnermail|inboxkitten|mailnesia|mytemp|discard|33mail|1secmail|dropmail|emailfake|linshiyouxiang)\.[a-z.]{2,10}$/i;
 const P = 'omnya:gift26:';
 const ORIGINS = new Set(['https://www.omnyalab.com', 'https://omnyalab.com', ...(process.env.GIFT_ORIGIN ? [process.env.GIFT_ORIGIN] : [])]);
@@ -80,13 +80,14 @@ const seen = (t) => ({ k: t.k, change: t.c, tk: t.id + '.' + mac('c|' + t.id), .
 
 const esc = (x) => String(x).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
 // tables and inline styles only: Gmail, Outlook and the iPhone show it the same. The Skool card at the end is the one of every free guide mail (Nico, 11/12).
-// Resend first (about a second), up to RESEND_MAX a day so the mails of who paid always have room; then info@ on Microsoft 365.
+// Resend first (about a second), up to RESEND_MAX a day and RESEND_ALL in all, so the mails of who paid always have room in the plan (50,000 a month); then info@ on Microsoft 365.
 // If both say no the page itself hands over the link
-const RESEND_MAX = 1200;
+const RESEND_MAX = 6000, RESEND_ALL = 25_000;
 async function post(m) {
   if (hasResend()) {
     const day = P + 'rs:' + new Date().toISOString().slice(0, 10), n = await redis('INCR', day); if (n === 1) await redis('EXPIRE', day, 2 * DAY);
-    if (n <= RESEND_MAX) {
+    const all = n <= RESEND_MAX ? await redis('INCR', P + 'rs:all') : 0; if (all === 1) await redis('EXPIRE', P + 'rs:all', KEEP);
+    if (n <= RESEND_MAX && all <= RESEND_ALL) {
       const { fromName, ...r } = m;
       try { return await sendResend(r); } catch (e) { console.error('[gift] resend', e.message); }
     }
