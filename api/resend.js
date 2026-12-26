@@ -38,23 +38,45 @@ async function count(key) {
   return n;
 }
 
-// every paid order of this email (as typed and in small letters: Stripe matches the email exactly)
+// 26/12 (Nico, Anton's order): Stripe matches the email letter by letter, so who paid as "Anna@…" and typed "anna@…" here got
+// the "Check your inbox" page and no email. This keeps, in Redis, the few emails written with capitals at the checkout
+// ({ small letters: [as on Stripe] }): the whole of Stripe is read once, then only the payments since the last look (two days over).
+const SPELLINGS = 'resend:spellings';
+const small = (e) => e.toLowerCase();
+async function spellings(email) {
+  let had = { until: 0, map: {} };
+  try { had = JSON.parse(await kv('GET', SPELLINGS)) || had; } catch {}
+  const now = Math.floor(Date.now() / 1000);
+  const map = had.map || {};
+  const query = { status: 'complete', limit: 100, ...(had.until ? { created: { gte: had.until - 2 * DAY } } : {}) };
+  for await (const s of stripe.checkout.sessions.list(query)) {
+    const e = s.customer_details?.email || '';
+    if (e && e !== small(e) && !(map[small(e)] || []).includes(e)) map[small(e)] = [...(map[small(e)] || []), e];
+  }
+  await kv('SET', SPELLINGS, JSON.stringify({ until: now, map })).catch((e) => console.error('[resend] spellings', e.message));
+  return Object.hasOwn(map, small(email)) ? map[small(email)] : [];
+}
+
+// every paid order of this email, capitals or not; "to" is the address as it is on Stripe: the files go there
 async function paidProducts(email) {
   const seen = new Set();
   const names = [];
   let name = '';
-  for (const e of [...new Set([email, email.toLowerCase()])]) {
+  let to = '';
+  const others = await spellings(email).catch((e) => (console.error('[resend] spellings', e.message), []));
+  for (const e of [...new Set([email, small(email), ...others])]) {
     const list = await stripe.checkout.sessions.list({ customer_details: { email: e }, status: 'complete', limit: 100 });
     for (const s of list.data) {
       if (seen.has(s.id) || s.payment_status !== 'paid' || s.mode !== 'payment') continue;
       if (s.metadata?.club || s.metadata?.auction || s.metadata?.buy) continue; // not a guide
       seen.add(s.id);
+      to = to || fixEmail(s.customer_details?.email || e);
       name = name || (s.customer_details?.name || '').split(' ')[0];
       const items = await stripe.checkout.sessions.listLineItems(s.id, { expand: ['data.price.product'] });
       names.push(...items.data.map((it) => it.price?.product?.name || it.description || '').filter(Boolean));
     }
   }
-  return { names, name };
+  return { names, name, to: to || email };
 }
 
 export async function POST(request) {
@@ -76,7 +98,7 @@ export async function POST(request) {
   }
 
   try {
-    const { names, name } = await paidProducts(email);
+    const { names, name, to } = await paidProducts(email);
     const files = [];
     const have = new Set();
     for (const f of filesForProduct(names)) if (!have.has(f.name)) { have.add(f.name); files.push(f); }
@@ -84,7 +106,7 @@ export async function POST(request) {
       console.log('[resend] no paid guide for this email');
       return SENT();
     }
-    await sendMail({ to: email, replyTo: host.email, subject: subjectFor(files), html: filesEmail(name || 'there', files), text: [`Hi ${name || 'there'},`, '', 'Here are your files again, with new links:', '', ...files.map((f) => `${f.name}: https://www.omnyalab.com${f.href}`), '', 'Omnya Lab · Client Care'].join('\n') });
+    await sendMail({ to, replyTo: host.email, subject: subjectFor(files), html: filesEmail(name || 'there', files), text: [`Hi ${name || 'there'},`, '', 'Here are your files again, with new links:', '', ...files.map((f) => `${f.name}: https://www.omnyalab.com${f.href}`), '', 'Omnya Lab · Client Care'].join('\n') });
     console.log('[resend] sent', files.length, 'files');
   } catch (e) {
     console.error('[resend]', e.message);

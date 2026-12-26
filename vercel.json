@@ -647,6 +647,9 @@
     "api/drip.js": {
       "maxDuration": 60
     },
+    "api/resend.js": {
+      "maxDuration": 120
+    },
     "api/file.js": {
       "includeFiles": "private/learn/**"
     },
