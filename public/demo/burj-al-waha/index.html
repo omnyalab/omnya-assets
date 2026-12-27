@@ -137,17 +137,20 @@ try { await avvia(S); } catch (e) { console.error(e); document.getElementById('v
   const say = s => { tip.textContent = s; tip.classList.add('on'); clearTimeout(tipT); tipT = setTimeout(() => tip.classList.remove('on'), 2200); };
   const fire = (type, x, y) => window.dispatchEvent(new MouseEvent(type, { clientX: x, clientY: y, bubbles: true }));
   // the browser's own mouse events after a touch would click at once: they are stopped, ours go through
-  ['mousemove', 'mousedown', 'mouseup', 'click'].forEach(t => window.addEventListener(t, e => { if (e.isTrusted && performance.now() - lastTouch < 900) e.stopImmediatePropagation(); }, true));
+  // 27/12: the offer card (cta.js) has its own buttons: its click goes through, or the × never closes it on a phone, and a tap on it is not a tap on the tower
+  const onCard = e => !!(e.target && e.target.closest && e.target.closest('.oc'));
+  ['mousemove', 'mousedown', 'mouseup', 'click'].forEach(t => window.addEventListener(t, e => { if (t === 'click' && onCard(e)) return; if (e.isTrusted && performance.now() - lastTouch < 900) e.stopImmediatePropagation(); }, true));
   // 9/12: in the rooms (engine 29/11) the finger turns the 180° view: down = press, moving = drag, up = release.
   // The engine clicks on release when the finger did not travel, so a tap on the pill still goes on.
   let room = false;
   const inRoom = () => { const M = window.__motore; return !!(M && M.st && M.st.casa && M.reale && M.reale() && M.reale().trascina); };
   addEventListener('pointerdown', e => { if (e.pointerType !== 'touch') return; lastTouch = performance.now(); sx = e.clientX; sy = e.clientY; st0 = lastTouch;
-    room = inRoom(); if (room) { last = null; fire('mousemove', sx, sy); fire('mousedown', sx, sy); } }, true);
+    room = !onCard(e) && inRoom(); if (room) { last = null; fire('mousemove', sx, sy); fire('mousedown', sx, sy); } }, true);
   addEventListener('pointermove', e => { if (e.pointerType !== 'touch' || !room) return; lastTouch = performance.now(); fire('mousemove', e.clientX, e.clientY); }, true);
   addEventListener('pointercancel', e => { if (e.pointerType !== 'touch' || !room) return; room = false; fire('mouseup', sx + 1e4, sy); }, true);   // the browser took the gesture: the drag ends, no click
   addEventListener('pointerup', e => {
     if (e.pointerType !== 'touch') return; lastTouch = performance.now();
+    if (!room && onCard(e)) return;
     const tap = Math.hypot(e.clientX - sx, e.clientY - sy) <= 14 && lastTouch - st0 <= 700;
     if (room) { room = false; fire('mouseup', tap ? sx : e.clientX, tap ? sy : e.clientY); return; }   // a tap clicks where the finger went down
     if (!tap) return;   // a swipe (bars of the browser), not a tap
