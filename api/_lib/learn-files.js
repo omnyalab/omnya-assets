@@ -63,6 +63,8 @@ const FULL_JET = pdf('3D Plane Guide, how to build the jet with Claude', '3d-pla
 const FULL_TOWER_METHOD = pdf('Steal Our Tower Method, how to build the tower with Claude', 'steal-our-tower-method.pdf');
 // 23/12: the Full Train Guide, how to build the Alpina train with ChatGPT, Higgsfield and Claude (/alpina, word TRAIN)
 const FULL_TRAIN = pdf('How to build this train in interactive 3D, the full guide', 'full-train-guide.pdf');
+// 27/12: Opus 5.6 Mastery, the four builds we made with Claude Opus 5.6 (/opus, word OPUS); on disk only as .enc, made by scripts/cifra-opus.mjs
+const FULL_OPUS = pdf('Opus 5.6 Mastery, the full guide', 'opus-5-6-mastery.pdf');
 // 25/11: how to build a villa people choose like on Google Maps (Dubai Villa reels, word HOME)
 const FULL_VILLA = pdf('How to build a villa you pick on the map', 'full-dubai-villa-blueprint.pdf');
 // 25/11: how to build ancient Rome in one shot (Rome reels, word ROME)
@@ -158,7 +160,7 @@ const WHEEL_SKILL = {
   note: `is a skill for Claude: ${ON_CLAUDE_AI}, or unzip it into ~/.claude/skills for Claude Code, then ask "build me a prize wheel for my shop". The README inside has every step.`,
 };
 
-const EVERY = [WHEEL_SKILL, WHITE_TO_REAL, REEL, BEFORE_IT_EXISTS, PROMPTS, CHECKLIST, FULL_TOWER, FULL_3D, FULL_CITY, FULL_BUILD, FULL_TOWERS, FULL_STADIUM, FULL_MIAMI, FULL_RIYADH, FULL_PLANE, FULL_MASTERY, FULL_JET, FULL_TOWER_METHOD, FULL_VILLA, FULL_ROME, FULL_WAHA, FULL_TRAIN, SCENE, SKILL, MIAMI_SKILL, HOUSE_SKILL, RIYADH_KIT, PLANE_KIT, PLANE_SKILL, TOWER_SKILL, VILLA_SKILL, ROME_SKILL, TOWER_SKILL, BUILDER_3D];  // 3/12: the Tower Builder skill in every pack (the €59 counter-offer gets what the €69 Christmas pack gets)
+const EVERY = [WHEEL_SKILL, WHITE_TO_REAL, REEL, BEFORE_IT_EXISTS, PROMPTS, CHECKLIST, FULL_TOWER, FULL_3D, FULL_CITY, FULL_BUILD, FULL_TOWERS, FULL_STADIUM, FULL_MIAMI, FULL_RIYADH, FULL_PLANE, FULL_MASTERY, FULL_JET, FULL_TOWER_METHOD, FULL_VILLA, FULL_ROME, FULL_WAHA, FULL_TRAIN, FULL_OPUS, SCENE, SKILL, MIAMI_SKILL, HOUSE_SKILL, RIYADH_KIT, PLANE_KIT, PLANE_SKILL, TOWER_SKILL, VILLA_SKILL, ROME_SKILL, TOWER_SKILL, BUILDER_3D];  // 3/12: the Tower Builder skill in every pack (the €59 counter-offer gets what the €69 Christmas pack gets)
 
 /** 25/11: what the members of THE 3D FUTURE find inside (/the-3d-future/inside): the course skill, the six builds of the
     Vault with their files (the same order and photos as the club page, src/components/club/data.ts DROPS) and every Full guide */
@@ -198,7 +200,8 @@ export const allFiles = () => EVERY.flatMap((f) => [{ name: f.name, file: f.file
 // Builder skill, which is only here (Nico: «la skill sta solo nel 59»)
 // 25/11: the Rome joined the pack (the Black Friday card says "Rome too"): its Full guide
 // 29/11: the Burj Al Waha joined the pack (the Black Friday card says "Burj Al Waha too"): its Full guide
-const PACK = [FULL_TOWER, FULL_3D, FULL_BUILD, FULL_TOWERS, FULL_STADIUM, FULL_MIAMI, FULL_CITY, FULL_PLANE, FULL_VILLA, FULL_ROME, FULL_WAHA, FULL_MASTERY, FULL_JET, FULL_TOWER_METHOD, FULL_RIYADH, WHITE_TO_REAL, REEL, BEFORE_IT_EXISTS, PROMPTS, CHECKLIST, SKILL, MIAMI_SKILL, HOUSE_SKILL, PLANE_SKILL, PLANE_KIT, VILLA_SKILL, ROME_SKILL, TOWER_SKILL, BUILDER_3D, WHEEL_SKILL];  // 3/12: the Tower Builder skill in every pack (the €59 counter-offer gets what the €69 Christmas pack gets); 3/12 the 3D Builder skill too
+// 27/12 (Nico): Opus 5.6 Mastery joined the pack, it is the book in front on the €69 pop-up of /opus/guide
+const PACK = [FULL_OPUS, FULL_TOWER, FULL_3D, FULL_BUILD, FULL_TOWERS, FULL_STADIUM, FULL_MIAMI, FULL_CITY, FULL_PLANE, FULL_VILLA, FULL_ROME, FULL_WAHA, FULL_MASTERY, FULL_JET, FULL_TOWER_METHOD, FULL_RIYADH, WHITE_TO_REAL, REEL, BEFORE_IT_EXISTS, PROMPTS, CHECKLIST, SKILL, MIAMI_SKILL, HOUSE_SKILL, PLANE_SKILL, PLANE_KIT, VILLA_SKILL, ROME_SKILL, TOWER_SKILL, BUILDER_3D, WHEEL_SKILL];  // 3/12: the Tower Builder skill in every pack (the €59 counter-offer gets what the €69 Christmas pack gets); 3/12 the 3D Builder skill too
 // 3/12 (Nico, F1): the 3D AI Mastery course and the Riyadh guide were missing from the pack, while the Mastery page sells it as «the course + 3 playbooks»
 /** True for every Stripe product that is the pack, whatever its price: "Everything we teach" (€59),
     "Everything we teach · upgrade" (€53 after a Full guide) and "Everything we teach · thank you price" (€29, sent by hand). */
@@ -209,11 +212,13 @@ export const isPack = (name) => /everything we teach/i.test(String(name || ''));
     alone is not a guide. */
 export const oneFullGuide = (files) => {
   const pdfs = files.filter((f) => !f.kind);
-  return pdfs.length === 1 && [FULL_TOWER, FULL_3D, FULL_CITY, FULL_BUILD, FULL_TOWERS, FULL_STADIUM, FULL_MIAMI, FULL_RIYADH, FULL_PLANE, FULL_MASTERY, FULL_JET, FULL_TOWER_METHOD, FULL_VILLA, FULL_ROME, FULL_WAHA, FULL_TRAIN].some((g) => g.file === pdfs[0].en);
+  return pdfs.length === 1 && [FULL_TOWER, FULL_3D, FULL_CITY, FULL_BUILD, FULL_TOWERS, FULL_STADIUM, FULL_MIAMI, FULL_RIYADH, FULL_PLANE, FULL_MASTERY, FULL_JET, FULL_TOWER_METHOD, FULL_VILLA, FULL_ROME, FULL_WAHA, FULL_TRAIN, FULL_OPUS].some((g) => g.file === pdfs[0].en);
 };
 
 /** One Stripe product name → the files it should deliver. Checked in order, first match wins. */
 const RULES = [
+  // 27/12: "The Full Opus 5.6 Mastery" (€5.99, /opus), exact Stripe name, before every generic rule
+  [/^the full opus 5\.6 mastery$/i, [FULL_OPUS]],
   // 23/12: "The Full Train Guide" (€5.99, /alpina)
   [/full train guide/i, [FULL_TRAIN]],
   // 23/12: "The Wheel Builder skill" (€49, the skill only)
