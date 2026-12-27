@@ -46,12 +46,21 @@ COPIE = {
     # Reel = 10 s della foto eroe finché non esce il reel vero. Solo il PDF gratis è nuovo (free-tower-method); Full e Stripe restano quelli della Mastery
     # finché Nico non dice di fare i prodotti della guida.
     'steal-our-tower': ('st', '3D', '/Volumes/LaCie/In corso/Lusso architettura (20-12)/funnel-steal-our-tower/anteprima_reel_tower_10s.mp4', '2112', 'Steal Our Tower Method', None),
+    # /opus (27/12, Nico): only the video page (/opus/watch), the opt-in stays the static /opus. Word OPUS, orange, its own Full (Opus 5.6 Mastery 5,99),
+    # no +4 € skill pop-up: «Everything we teach» at 69 € and then Skool, the windows of /opus/guide (public/opus/a/offerte.js and paga.js)
+    'opus': ('om', 'OPUS', '/learn/watch/r_opus_2712.mp4', '2712', 'Engadina chalet, choose your chalet', None),
     'train': ('tn', 'TRAIN', SP + '06 Mer 13.00 TRIAL - treno tre strati/06 video con pills.mp4', '6dic', 'Dream of the Desert train', SP + '06 Mer 13.00 TRIAL - treno tre strati/06 gancio A normale.png'),
 }
 
 # 16/12 (Nico): solo per /afterlight l'accento blu diventa il viola-rosa del video (gli altri progetti restano blu).
 # Cambia solo i colori scritti nelle due pagine; card Skool e componenti condivisi restano come sono.
+SOLO_VIDEO = {'opus'}
 ACCENTI = {
+    'opus': [('2f7bff', 'e0703f'), ('176bff', 'cf5a2a'), ('4081f3', 'ee8a5c'), ('0055eb', 'b0441b'), ('97bdfe', 'ffc7ad'), ('cfe0ff', 'ffe3d5'), ('040914', '0f0a08'),
+             ('47,123,255', '224,112,63'), ('47, 123, 255', '224, 112, 63'), ('64,129,243', '238,138,92'), ('3d8bff', 'f59a70'), ('1f5bff', 'cf5a2a'), ('9fd8ff', 'ffd9c4'),
+             ('5fb4ff', 'f8ab85'), ('2071ff', 'e0703f'), ('70a4ff', 'f8ab85'), ('0a84ff', 'ee8a5c'), ('2997ff', 'f59a70'), ('050914', '100a08'), ('040c21', '1a0d07'),
+             ('0a1021', '1a100b'), ('95,180,255', '248,171,133'), ('273048', '4a3024'),
+             ('242b40', '3a261c'), ('c9d2e3', 'e6d6cd'), ('0a0d16', '140c08'), ('e6ebf5', 'f5ebe6'), ('080b13', '120a07'), ('0b1226', '1d1009'), ('eef2fa', 'faf3ef'), ('cfd8e6', 'e6d8cf'), ('090d1a', '160d09'), ('0c1733', '2a150b'), ('0c142c', '24130b'), ('eff5ff', 'fff4ee'), ('0b1530', '28140b'), ('090d17', '150c08'), ('beceeb', 'ebcfbe'), ('071d57', '5a2814'), ('08122c', '2a130a'), ('0b101d', '140b08'), ('dfe6f1', 'f1e6df'), ('172d67', '6b3018'), ('353c50', '50392d'), ('c3d8ff', 'ffd6c3'), ('9bbffd', 'fdbf9b'), ('71a5ff', 'ffa571'), ('070d1d', '1a0d07'), ('0a1022', '1c0f09'), ('d5dbe7', 'e7dbd5')],
     'afterlight': [('2f7bff', '8b3cf0'), ('176bff', '7a2be6'), ('4081f3', '9a4cf5'), ('0055eb', '6a1fd0'), ('97bdfe', 'd2a8ff'),
                    ('cfe0ff', 'efdcff'), ('040914', '0c0614'), ('47,123,255', '139,60,240'), ('47, 123, 255', '139, 60, 240'),
                    ('64,129,243', '154,76,245'), ('3d8bff', 'a052ff'), ('1f5bff', '7a2be6'), ('9fd8ff', 'e3b8ff'), ('5fb4ff', 'c77dff'),
@@ -89,6 +98,12 @@ TOWER_RIGHE = ('<li>Choose a real plot on the map, between the real towers aroun
 MX_RIGHE = ('<li>Build any 3D with Claude, step by step, even if you\'ve never opened a 3D program</li><li>Your subject in real measures: a building, an interior, a product, a vehicle or a whole place</li>'
             '<li>Turn it into a choice people stop for: pick a seat, a floor, a room or a colour</li><li>Make every 3D frame a real photo and every move a seamless clip</li>'
             '<li>Record your page as a reel at 24 fps, frame by frame</li><li>Every prompt, every check, and what each photo and clip really costs</li>')
+OPUS_RIGHE = ('<li>A house from real measures, its light and one camera flight, all in Blender with Claude</li>'
+              '<li>The same tour at three levels: simple 3D, detailed 3D and real footage</li>'
+              '<li>A page that runs live, where people pick the plot and then the villa</li>'
+              '<li>From a 3D frame to a photo, and from two photos to a clip</li>'
+              '<li>How to talk to Opus 5.6, and how to cut the tour into a reel</li>'
+              '<li>The prompts, what each project cost and the mistakes we made</li>')
 TESTI = {
     'steal-our-tower': {
         'opt': [
@@ -121,6 +136,33 @@ TESTI = {
              "const LINK = {'full': 'https://buy.stripe.com/5kQeVc4Sx4g0g4m4Yd8so1z', 'fs': 'https://buy.stripe.com/9B65kCdp33bW2dw2Q58so1A',"),
             ("PID = {'full': 'full-mastery', 'fs': 'full-mastery-skill',", "PID = {'full': 'full-tower', 'fs': 'full-tower-skill',"),
             ("body: JSON.stringify({ update: csNow, p: 'full-mastery-skill' })", "body: JSON.stringify({ update: csNow, p: 'full-tower-skill' })"),
+        ],
+    },
+    'opus': {
+        'opt': [],
+        'watch': [
+            ('content="3D AI Mastery, the free guide: how to build any 3D with Claude, step by step"', 'content="How to use Opus 5.6 to build 3D, the free guide"'),
+            ('/learn/free/omnya-lab-3d-ai-mastery-free-guide.pdf', '/learn/free/omnya-lab-how-to-use-opus-5-6-free.pdf'),
+            ('<span>The 3D AI Mastery Guide · PDF</span>', '<span>How to use Opus 5.6 · PDF</span>'),
+            ('>Get the full course<i class="dot"></i>', '>Get the Full guide<i class="dot"></i>'),
+            ('<h2 style="text-align:center">GET THE FULL COURSE NOW</h2>', '<h2 style="text-align:center">GET THE FULL GUIDE NOW</h2>'),
+            ('<span><em>3</em>Full course</span>', '<span><em>3</em>Full guide</span>'),
+            ('by <b class="hb2">following the full course</b>', 'by <b class="hb2">following the Full guide</b>'),
+            ('<div class="t">3D AI Mastery, <i class="hb2">the full course</i></div>', '<div class="t">Opus 5.6 <i class="hb2">Mastery</i></div>'),
+            (MX_RIGHE, OPUS_RIGHE),
+            ('alt="3D AI Mastery"', 'alt="Opus 5.6 Mastery"'),
+            ('<b>3D AI Mastery</b><small>The full course, step by step</small>', '<b>Opus 5.6 Mastery</b><small>The Full guide, four real builds</small>'),
+            ('· the course arrives here</span>', '· the guide arrives here</span>'),
+            ('Pay €5.99 · Get the course', 'Pay €5.99 · Get the guide'),
+            ("['€9.99', '-66%', 'the course'] : ['€5.99', '-80%', 'the course']", "['€9.99', '-66%', 'the guide'] : ['€5.99', '-80%', 'the guide']"),
+            ("'Write your email so we can send you the course'", "'Write your email so we can send you the guide'"),
+            ("const LINK = {'full': 'https://buy.stripe.com/4gM5kCckZ3bW7xQ8ap8so1a',", "const LINK = {'full': 'https://buy.stripe.com/5kQ7sK84J9Ak19s0HX8so1E',"),
+            ("PID = {'full': 'full-mastery', 'fs': 'full-mastery-skill',", "PID = {'full': 'full-opus', 'fs': 'full-opus',"),
+            # the guide is new and was never sold at €29: no struck price
+            ('<div class="pr"><s>€29</s><b>€5.99</b> · you save €23</div>', '<div class="pr"><b>€5.99</b></div>'),
+            ('<strong>€5.99</strong><s>€29</s></span><span class="off">-80%</span>', '<strong>€5.99</strong></span>'),
+            # no skill pop-up here: the offers are the two windows below
+            ("  let asked = false\n", "  let asked = true // /opus: no +4 € skill, see FINESTRE\n"),
         ],
     },
     'jet': {
@@ -202,7 +244,8 @@ def reel(id_, video, data, gancio=None):
 
 
 def copia(id_, p, word, video, data, nome, gancio=None):
-    for f in (f'public/learn/{p}_cover_book.webp', f'public/learn/{p}_free_book_tight.webp', f'public/learn/{p}_book_tight.webp',
+    solo = id_ in SOLO_VIDEO
+    for f in (f'public/learn/{p}_free_book_tight.webp', f'public/learn/{p}_book_tight.webp', f'public/learn/{p}_flat.webp') if solo else (f'public/learn/{p}_cover_book.webp', f'public/learn/{p}_free_book_tight.webp', f'public/learn/{p}_book_tight.webp',
               f'public/learn/{p}_flat.webp', f'public/learn/{p}_hero.webp', f'public/learn/{p}_hero_mobile.webp', f'public/og/{id_}.jpg'):
         if not os.path.exists(os.path.join(R, f)):
             sys.exit(f'FERMO: manca {f} (fai.py e sito.py nella cartella delle copertine)')
@@ -220,7 +263,7 @@ def copia(id_, p, word, video, data, nome, gancio=None):
     os.makedirs(os.path.join(R, f'src/pages/{id_}'), exist_ok=True)
     o = accento(o, id_)
     o = testi(o, id_, 'opt')
-    open(os.path.join(R, f'src/pages/{id_}.astro'), 'w', encoding='utf-8').write(o)
+    if not solo: open(os.path.join(R, f'src/pages/{id_}.astro'), 'w', encoding='utf-8').write(o)
 
     w = open(SRC_WATCH, encoding='utf-8').read()
     w = sub1(w, '---\n// the-3d-ai-mastery/watch', f'---\n// /{id_}/watch: copy of the Mastery watch page for the {nome} reel (scripts/mastery-copia.py): only the books, «Our reel»\n'
@@ -245,6 +288,12 @@ def copia(id_, p, word, video, data, nome, gancio=None):
         w = sub1(w, "import RiyadhFuture from '../../components/RiyadhFuture.astro';",
                  "import RiyadhFuture from '../../components/RiyadhFuture.astro';\nimport SkoolPop from '../../components/club/SkoolPop.astro';", 'import RiyadhFuture')
         w = sub1(w, '</body></html>', '<SkoolPop />\n</body></html>', 'la fine della pagina video')
+    if id_ == 'opus':  # the windows of /opus/guide: 69 €, payment, Skool
+        g = open(os.path.join(R, 'public/opus/guide/index.html'), encoding='utf-8').read()
+        st = re.search(r'<style>/\* finestre: offerta, pagamento, Skool \*/.*?</style>', g, re.S).group(0).replace('<style>', '<style is:inline>', 1)
+        dl = ''.join(re.findall(r'<dialog.*?</dialog>', g, re.S))
+        w = sub1(w, '</head>', st + '\n<style is:inline>.stk{display:none!important}.pane .t .hb2{padding-right:.12em}</style>\n</head>', 'la fine della testa')
+        w = sub1(w, '</body></html>', dl + '\n<script is:inline src="/opus/a/paga.js"></script><script is:inline src="/opus/a/offerte.js"></script>\n</body></html>', 'la fine della pagina video')
     open(os.path.join(R, f'src/pages/{id_}/watch.astro'), 'w', encoding='utf-8').write(w)
     print(f'ok /{id_} e /{id_}/watch ({p}_*, Comment “{word}”, reel {os.path.basename(video)})')
 
