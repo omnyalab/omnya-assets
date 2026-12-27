@@ -314,6 +314,7 @@ def copia(id_, p, word, video, data, nome, gancio=None):
         g = open(os.path.join(R, 'public/opus/guide/index.html'), encoding='utf-8').read()
         st = re.search(r'<style>/\* finestre: offerta, pagamento, Skool \*/.*?</style>', g, re.S).group(0).replace('<style>', '<style is:inline>', 1)
         dl = ''.join(re.findall(r'<dialog.*?</dialog>', g, re.S))
+        w = w.replace('/learn/om_free_book_tight.webp', '/learn/om2_free_book_tight.webp').replace('/og/mastery.jpg', '/og/opus-chalet.jpg')  # 27/12: the free book with the chalet
         w = sub1(w, '</head>', st + '\n<style is:inline>' + CAPODANNO + '</style>\n</head>', 'la fine della testa')
         # la card grande prima, le due piccole sotto
         big = re.search(r'<label class="opt bfc" data-o="bf">.*?</label>', w, re.S).group(0)
