@@ -106,7 +106,7 @@ OPUS_RIGHE = ('<li>A house from real measures, its light and one camera flight, 
               '<li>From a 3D frame to a photo, and from two photos to a clip</li>'
               '<li>How to talk to Opus 5.6, and how to cut the tour into a reel</li>'
               '<li>The prompts, what each project cost and the mistakes we made</li>')
-CAPODANNO = (".stk{display:none!important}.pane .t .hb2{padding-right:.12em}"
+CAPODANNO = (".stk{display:none!important}html body .pane .pacp{display:block!important;width:100%!important;max-width:400px!important;height:auto!important;margin:14px auto 18px!important;border-radius:0;box-shadow:none!important;transform:none!important}.pane .t{text-wrap:balance}.right .opt.opt-fu b{font-size:15px;line-height:1.22;text-wrap:balance}.pane .t .hb2{padding-right:.12em}"
              "html body .opt.opt.bfc{padding-top:20px;background:radial-gradient(90% 60% at 50% 42%,#5a35108c,#0000 70%),radial-gradient(130% 90% at 50% 0%,#27204d 0%,#100d26 48%,#07060f 100%)!important;border-color:#f6d58a!important;box-shadow:0 0 0 6px #f6d58a22,0 30px 70px -26px #000,0 0 60px -14px #f6b45a88!important}"
              "html body .opt.opt.bfc.on{box-shadow:0 0 0 6px #f6d58a66,0 30px 70px -20px #000,0 0 80px -8px #f6b45acc!important}"
              "html body .opt.bfc>.fuochi{position:absolute!important;inset:0;width:100%;height:100%;z-index:1!important;pointer-events:none}"
@@ -158,10 +158,10 @@ TESTI = {
             ('<h2 style="text-align:center">GET THE FULL COURSE NOW</h2>', '<h2 style="text-align:center">GET THE FULL GUIDE NOW</h2>'),
             ('<span><em>3</em>Full course</span>', '<span><em>3</em>Full guide</span>'),
             ('by <b class="hb2">following the full course</b>', 'by <b class="hb2">following the Full guide</b>'),
-            ('<div class="t">3D AI Mastery, <i class="hb2">the full course</i></div>', '<div class="t">Opus 5.6 <i class="hb2">Mastery</i></div>'),
+            ('<div class="t">3D AI Mastery, <i class="hb2">the full course</i></div>', '<div class="t">Build any interactive 3D <i class="hb2">with Opus 5.6</i></div>'),
             (MX_RIGHE, OPUS_RIGHE),
             ('alt="3D AI Mastery"', 'alt="Opus 5.6 Mastery"'),
-            ('<b>3D AI Mastery</b><small>The full course, step by step</small>', '<b>Opus 5.6 Mastery</b><small>The Full guide, four real builds</small>'),
+            ('<b>3D AI Mastery</b><small>The full course, step by step</small>', '<b>Build any interactive 3D with Opus 5.6</b><small>The Full guide, step by step on four real projects</small>'),
             ('· the course arrives here</span>', '· the guide arrives here</span>'),
             ('Pay €5.99 · Get the course', 'Pay €5.99 · Get the guide'),
             ("['€9.99', '-66%', 'the course'] : ['€5.99', '-80%', 'the course']", "['€9.99', '-66%', 'the guide'] : ['€5.99', '-80%', 'the guide']"),
@@ -316,6 +316,9 @@ def copia(id_, p, word, video, data, nome, gancio=None):
         dl = ''.join(re.findall(r'<dialog.*?</dialog>', g, re.S))
         w = w.replace('/learn/om_free_book_tight.webp', '/learn/om2_free_book_tight.webp').replace('/og/mastery.jpg', '/og/opus-chalet.jpg')  # 27/12: the free book with the chalet
         w = sub1(w, '</head>', st + '\n<style is:inline>' + CAPODANNO + '</style>\n</head>', 'la fine della testa')
+        # i libri del pacco nel riquadro di sinistra: una immagine sola (Nico 27/12: «si bugga tutto»)
+        w, n = re.subn(r'(<div class="pane p-all" data-p="all">.*?)<div class="hero2 fan">.*?(<ul><li>All 16 Full guides)', r'\1<img class="pacp" src="/opus/a/pacco.webp" alt="" width="1000" height="542">\2', w, count=1, flags=re.S)
+        if not n: sys.exit('FERMO: non trovo i libri del pacco')
         # la card grande prima, le due piccole sotto
         big = re.search(r'<label class="opt bfc" data-o="bf">.*?</label>', w, re.S).group(0)
         kit = re.search(r'<label class="opt opt-sk" data-o="skill">.*?</label>', w, re.S).group(0)
