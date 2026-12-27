@@ -128,6 +128,8 @@
     var KEY = 'omnya-demo-pilot';
     var seen = false;
     try { seen = sessionStorage.getItem(KEY) === '1'; } catch (e) {}
+    // 27/12 (Nico): ?presentation is the link for partners who show the demo to their own client: no offer card, no price
+    if (/[?&]presentation\b/.test(location.search)) return;
     if (seen) return;
     setTimeout(function () {
       try { sessionStorage.setItem(KEY, '1'); } catch (e) {}
