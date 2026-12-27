@@ -105,7 +105,7 @@ OPUS_RIGHE = ('<li>A house from real measures, its light and one camera flight, 
               '<li>How to talk to Opus 5.6, and how to cut the tour into a reel</li>'
               '<li>The prompts, what each project cost and the mistakes we made</li>')
 SKILL_CARD = ('<label class="opt opt-sk" data-o="fs"><span class="ck">✓</span><span class="duo"><img class="a" src="/learn/om_book_tight.webp" alt=""><img class="b" src="/learn/skillpop/v_aether.jpg" alt=""></span>'
-              '<span><b>Mastery + Claude skill</b><small>Only <span class="sk">€4 more</span>, with the 3D Builder skill Claude builds it for you</small></span><span class="pp"><strong>€9.99</strong></span></label>')
+              '<span><b>Mastery + Claude skill</b><small>Only <em style="all:unset;font-weight:800;color:#fff">€4 more</em>, with the 3D Builder skill Claude builds it for you</small></span><span class="pp"><strong>€9.99</strong></span></label>')
 CAPODANNO = (".stk{display:none!important}html body .right .opt-sk{display:grid!important}.pane .t .hb2{padding-right:.12em}"
              "html body .opt.opt.bfc{padding-top:20px;background:radial-gradient(90% 60% at 50% 42%,#5a35108c,#0000 70%),radial-gradient(130% 90% at 50% 0%,#27204d 0%,#100d26 48%,#07060f 100%)!important;border-color:#f6d58a!important;box-shadow:0 0 0 6px #f6d58a22,0 30px 70px -26px #000,0 0 60px -14px #f6b45a88!important}"
              "html body .opt.opt.bfc.on{box-shadow:0 0 0 6px #f6d58a66,0 30px 70px -20px #000,0 0 80px -8px #f6b45acc!important}"
