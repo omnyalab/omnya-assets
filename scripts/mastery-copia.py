@@ -104,6 +104,16 @@ OPUS_RIGHE = ('<li>A house from real measures, its light and one camera flight, 
               '<li>From a 3D frame to a photo, and from two photos to a clip</li>'
               '<li>How to talk to Opus 5.6, and how to cut the tour into a reel</li>'
               '<li>The prompts, what each project cost and the mistakes we made</li>')
+SKILL_CARD = ('<label class="opt opt-sk" data-o="fs"><span class="ck">✓</span><span class="duo"><img class="a" src="/learn/om_book_tight.webp" alt=""><img class="b" src="/learn/skillpop/v_aether.jpg" alt=""></span>'
+              '<span><b>Mastery + Claude skill</b><small>Only <span class="sk">€4 more</span>, with the 3D Builder skill Claude builds it for you</small></span><span class="pp"><strong>€9.99</strong></span></label>')
+CAPODANNO = (".stk{display:none!important}html body .right .opt-sk{display:grid!important}.pane .t .hb2{padding-right:.12em}"
+             "html body .opt.opt.bfc{padding-top:20px;background:radial-gradient(90% 60% at 50% 42%,#5a35108c,#0000 70%),radial-gradient(130% 90% at 50% 0%,#27204d 0%,#100d26 48%,#07060f 100%)!important;border-color:#f6d58a!important;box-shadow:0 0 0 6px #f6d58a22,0 30px 70px -26px #000,0 0 60px -14px #f6b45a88!important}"
+             "html body .opt.opt.bfc.on{box-shadow:0 0 0 6px #f6d58a66,0 30px 70px -20px #000,0 0 80px -8px #f6b45acc!important}"
+             "html body .opt.bfc>.fuochi{position:absolute!important;inset:0;width:100%;height:100%;z-index:1!important;pointer-events:none}"
+             "html body .opt.bfc .rib{margin-top:4px!important;color:#241503!important;box-shadow:0 0 30px #f6d58a88}html body .opt.bfc .rib i{background:#e0703f;box-shadow:0 0 0 3px #e0703f44}"
+             "html body .opt.bfc .inc{color:#f4e6c6!important}html body .opt.bfc .pz s{color:#b8ab95!important}html body .opt.bfc .pz span,.opt.bfc .go{color:#241503!important}html body .opt.bfc .go{margin-bottom:6px}"
+             ".oppure{display:flex;align-items:center;gap:12px;margin:20px 2px 18px;font:700 13px Poppins;color:#ffd9c4}.oppure:before,.oppure:after{content:'';flex:1;height:1px;background:#ffc7ad4d}"
+             "html:not(.bf) .oppure{display:none}.right .opt.opt-sk,.right .opt.opt-fu{margin-bottom:14px}.right .opt.opt-sk .duo{width:62px}")
 TESTI = {
     'steal-our-tower': {
         'opt': [
@@ -157,10 +167,22 @@ TESTI = {
             ("['€9.99', '-66%', 'the course'] : ['€5.99', '-80%', 'the course']", "['€9.99', '-66%', 'the guide'] : ['€5.99', '-80%', 'the guide']"),
             ("'Write your email so we can send you the course'", "'Write your email so we can send you the guide'"),
             ("const LINK = {'full': 'https://buy.stripe.com/4gM5kCckZ3bW7xQ8ap8so1a',", "const LINK = {'full': 'https://buy.stripe.com/5kQ7sK84J9Ak19s0HX8so1E',"),
-            ("PID = {'full': 'full-mastery', 'fs': 'full-mastery-skill',", "PID = {'full': 'full-opus', 'fs': 'full-opus',"),
+            ("PID = {'full': 'full-mastery', 'fs': 'full-mastery-skill',", "PID = {'full': 'full-opus', 'fs': 'full-opus-skill',"),
+            ("'fs': 'https://buy.stripe.com/14A14m70FfYIcSaaix8so1l', 'all'", "'fs': 'https://buy.stripe.com/aFabJ03Ot27S19s76l8so1F', 'all'"),
+            ("'all': 'christmas-pack', 'bf': 'christmas-pack'}", "'all': 'everything', 'bf': 'everything'}"),
             # the guide is new and was never sold at €29: no struck price
             ('<div class="pr"><s>€29</s><b>€5.99</b> · you save €23</div>', '<div class="pr"><b>€5.99</b></div>'),
             ('<strong>€5.99</strong><s>€29</s></span><span class="off">-80%</span>', '<strong>€5.99</strong></span>'),
+            # 27/12 sera (Nico: «offerta di Capodanno come quella di Natale, coi fuochi, e sotto due card piccole come nei primi funnel»): the big card on top,
+            # then the Full and the Full + skill. No end date is written: from 7 January the card goes away by itself
+            ('<div class="pane p-all" data-p="all"><div class="t">The course <i class="hb2">+ 3 playbooks</i></div><div class="pr"><s>€244</s><b>€69</b> · Black Friday</div>',
+             '<div class="pane p-all" data-p="all"><div class="t">Everything <i class="hb2">we teach</i></div><div class="pr"><b>€69</b></div>'),
+            ('<ul><li>3D AI Mastery, the full course</li>', '<ul><li>All 16 Full guides, Opus 5.6 Mastery included</li><li>9 builder skills for Claude</li>'),
+            ("'2026-12-25T23:59:59+01:00'), bfCard", "'2027-01-06T23:59:59+01:00'), bfCard"),
+            ('<span class="snow"></span><span class="fall"></span><span class="rib"><i></i>CHRISTMAS OFFER</span>', '<canvas class="fuochi" aria-hidden="true"></canvas><span class="rib"><i></i>NEW YEAR OFFER</span>'),
+            ('<span class="inc">Every Full guide, this course, the 3 playbooks and all 8 Builder skills</span><span class="pz"><s>€260</s><b>€69</b><span>-73%</span></span>',
+             '<span class="inc">All 16 Full guides, Opus 5.6 Mastery included, the 3 playbooks and 9 skills for Claude</span><span class="pz"><s>€351</s><b>€69</b><span>-80%</span></span>'),
+            ('<span class="end">Christmas offer · ends 25 December at 23:59</span>', ''),
             # no skill pop-up here: the offers are the two windows below
             ("  let asked = false\n", "  let asked = true // /opus: no +4 € skill, see FINESTRE\n"),
         ],
@@ -292,8 +314,13 @@ def copia(id_, p, word, video, data, nome, gancio=None):
         g = open(os.path.join(R, 'public/opus/guide/index.html'), encoding='utf-8').read()
         st = re.search(r'<style>/\* finestre: offerta, pagamento, Skool \*/.*?</style>', g, re.S).group(0).replace('<style>', '<style is:inline>', 1)
         dl = ''.join(re.findall(r'<dialog.*?</dialog>', g, re.S))
-        w = sub1(w, '</head>', st + '\n<style is:inline>.stk{display:none!important}.pane .t .hb2{padding-right:.12em}</style>\n</head>', 'la fine della testa')
-        w = sub1(w, '</body></html>', dl + '\n<script is:inline src="/opus/a/paga.js"></script><script is:inline src="/opus/a/offerte.js"></script>\n</body></html>', 'la fine della pagina video')
+        w = sub1(w, '</head>', st + '\n<style is:inline>' + CAPODANNO + '</style>\n</head>', 'la fine della testa')
+        # la card grande prima, le due piccole sotto
+        big = re.search(r'<label class="opt bfc" data-o="bf">.*?</label>', w, re.S).group(0)
+        kit = re.search(r'<label class="opt opt-sk" data-o="skill">.*?</label>', w, re.S).group(0)
+        fu = re.search(r'<label class="opt opt-fu on" data-o="full">.*?</label>', w, re.S).group(0)
+        w = w.replace(big, '').replace(kit, '').replace(fu, big + '<p class="oppure">or take only the guide</p>' + fu + SKILL_CARD)
+        w = sub1(w, '</body></html>', dl + '\n<script is:inline src="/opus/a/paga.js"></script><script is:inline src="/opus/a/offerte.js"></script><script is:inline src="/opus/a/fuochi.js"></script>\n</body></html>', 'la fine della pagina video')
     open(os.path.join(R, f'src/pages/{id_}/watch.astro'), 'w', encoding='utf-8').write(w)
     print(f'ok /{id_} e /{id_}/watch ({p}_*, Comment “{word}”, reel {os.path.basename(video)})')
 

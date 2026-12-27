@@ -219,6 +219,7 @@ export const oneFullGuide = (files) => {
 const RULES = [
   // 27/12: "The Full Opus 5.6 Mastery" (€5.99, /opus), exact Stripe name, before every generic rule
   [/^the full opus 5\.6 mastery$/i, [FULL_OPUS]],
+  [/full opus 5\.6 mastery.*3d builder skill/i, [FULL_OPUS, BUILDER_3D]],
   // 23/12: "The Full Train Guide" (€5.99, /alpina)
   [/full train guide/i, [FULL_TRAIN]],
   // 23/12: "The Wheel Builder skill" (€49, the skill only)

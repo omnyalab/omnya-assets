@@ -75,6 +75,8 @@ const P = {
   'full-train': { items: [{ currency: 'eur', unit_amount: 599, product_data: { name: 'The Full Train Guide' } }], url: '/alpina/thanks/' },
   // 27/12 (Nico, /opus): «The Full Opus 5.6 Mastery» €5.99, made like the train above: the price is written here, learn-files.js delivers by this exact name
   'full-opus': { items: ['price_1UrKezATIF7pxfqfO9078SY6'], url: '/opus/thanks/' }, // prod_Vt6sBicWAEy0WW, https://buy.stripe.com/5kQ7sK84J9Ak19s0HX8so1E · 5,99
+  // 27/12 (Nico): the second small card of /opus, the Mastery with the 3D Builder skill, €9.99
+  'full-opus-skill': { items: ['price_1UrKt7ATIF7pxfqfLORc3cot'], url: '/opus/thanks/' }, // https://buy.stripe.com/aFabJ03Ot27S19s76l8so1F · 9,99
   // 21/12 (Nico, /steal-our-tower): «The Full Steal Our Tower Method» €5.99 (prod_Vqr8h4zwYrgtiD, https://buy.stripe.com/5kQeVc4Sx4g0g4m4Yd8so1z) and
   // «The Full Steal Our Tower Method + The 3D Builder skill» €9.99 (prod_Vqr9W618Z1LQdK, https://buy.stripe.com/9B65kCdp33bW2dw2Q58so1A), same thanks page as the Mastery
   'full-tower': { items: ['price_1Up9QTATIF7pxfqfGGNiA2QL'], back: 'full-mastery' },
