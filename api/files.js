@@ -44,7 +44,7 @@ export async function GET(request) {
     if (session.created * 1000 < Date.now() - DAYS * DAY * 1000) return json({ error: 'too old' }, 410);
     // the Omnya City products are houses, not PDFs (the webhook handles them before the files too)
     const names = (session.line_items?.data || []).map((it) => it.price?.product?.name || it.description || '').filter((n) => n && !/^omnya city/i.test(n));
-    const files = filesForProduct(names, { ttl: PAGE_TTL, lang: q.get('lang') === 'it' ? 'it' : 'en' });
+    const files = filesForProduct(names, { ttl: PAGE_TTL, lang: q.get('lang') === 'it' ? 'it' : 'en', edition: session.metadata?.edition });
     // pack: this payment already holds "Everything we teach" (any of its prices), so the page does not offer the upgrade
     // kind: 'zip' only on the Towers scene file (10/11), so the page can say what it is; the PDFs are as before
     // email (11/11): the address the copy went to (the same one the webhook writes to), so the page can show it and a

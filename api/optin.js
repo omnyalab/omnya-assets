@@ -30,7 +30,7 @@ const FREE = {
   'free-opus': { name: 'How to use Opus 5.6', file: '/learn/free/omnya-lab-how-to-use-opus-5-6-free.pdf' },
   // 23/12 (Nico, /alpina, Alpina train reels, word TRAIN): the free short guide, How to build this train in interactive 3D
   'free-train': { name: 'How to build this train in 3D', file: '/learn/free/omnya-lab-how-to-build-this-train-free.pdf' },
-  'free-nayra': { name: 'How to build this villa in 3D', file: '/learn/free/omnya-lab-how-to-build-this-villa-free.pdf' },
+  'free-nayra': { name: 'How to use Opus 5.6', file: '/learn/free/omnya-lab-how-to-use-opus-5-6-villa-free.pdf' },
   'free-villa': { name: 'The Dubai Villa Blueprint', file: '/learn/free/omnya-lab-dubai-villa-blueprint.pdf' },
   'free-rome': { name: 'The Rome Blueprint', file: '/learn/free/omnya-lab-rome-blueprint.pdf' },
   'free-waha': { name: 'The Burj Al Waha Blueprint', file: '/learn/free/omnya-lab-burj-al-waha-blueprint.pdf' },

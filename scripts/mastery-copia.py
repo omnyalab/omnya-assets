@@ -14,7 +14,7 @@ Uso:  scripts/mastery-copia.py <id> --prefix xx --word PAROLA --reel <video.mp4>
 Immagini (public/learn/<prefix>_cover_book, _free_book_tight, _book_tight, _flat, _hero, _hero_mobile .webp e public/og/<id>.jpg):
   ~/Desktop/Studio Assets/06 Documents/Blueprint/Omnya 3D AI Mastery/cover/progetti-6dic (fai.py, sito.py).
 """
-import argparse, os, re, subprocess, sys
+import argparse, colorsys, os, re, subprocess, sys
 
 R = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC_OPT = os.path.join(R, 'src/pages/the-3d-ai-mastery.astro')
@@ -49,12 +49,15 @@ COPIE = {
     # /opus (27/12, Nico): only the video page (/opus/watch), the opt-in stays the static /opus. Word OPUS, orange, its own Full (Opus 5.6 Mastery 5,99),
     # «Everything we teach» at 69 € and then Skool, the windows of /opus/guide (public/opus/a/offerte.js and paga.js)
     'opus': ('om', 'OPUS', '/learn/watch/r_opus_2712.mp4', '2712', 'Engadina chalet, choose your chalet', None),
+    # /nayra (28/12, Nico: «copia quello dello chalet ma coi colori, le copertine e le foto della villa»): the same as /opus with the Dubai Hills villa,
+    # lagoon and gold, word VILLA; same Stripe prices of /opus, the PDF with the villa cover (edition 'villa' in api/embed-checkout.js)
+    'nayra': ('nv', 'VILLA', '/learn/watch/r_nayra_2812.mp4', '2812', 'Nayra Lagoons, choose your villa', None),
     'train': ('tn', 'TRAIN', SP + '06 Mer 13.00 TRIAL - treno tre strati/06 video con pills.mp4', '6dic', 'Dream of the Desert train', SP + '06 Mer 13.00 TRIAL - treno tre strati/06 gancio A normale.png'),
 }
 
 # 16/12 (Nico): solo per /afterlight l'accento blu diventa il viola-rosa del video (gli altri progetti restano blu).
 # Cambia solo i colori scritti nelle due pagine; card Skool e componenti condivisi restano come sono.
-SOLO_VIDEO = {'opus'}
+SOLO_VIDEO = {'opus', 'nayra'}
 ACCENTI = {
     'opus': [('2f7bff', 'e0703f'), ('176bff', 'cf5a2a'), ('4081f3', 'ee8a5c'), ('0055eb', 'b0441b'), ('97bdfe', 'ffc7ad'), ('cfe0ff', 'ffe3d5'), ('040914', '0f0a08'),
              ('47,123,255', '224,112,63'), ('47, 123, 255', '224, 112, 63'), ('64,129,243', '238,138,92'), ('3d8bff', 'f59a70'), ('1f5bff', 'cf5a2a'), ('9fd8ff', 'ffd9c4'),
@@ -100,6 +103,12 @@ TOWER_RIGHE = ('<li>Choose a real plot on the map, between the real towers aroun
 MX_RIGHE = ('<li>Build any 3D with Claude, step by step, even if you\'ve never opened a 3D program</li><li>Your subject in real measures: a building, an interior, a product, a vehicle or a whole place</li>'
             '<li>Turn it into a choice people stop for: pick a seat, a floor, a room or a colour</li><li>Make every 3D frame a real photo and every move a seamless clip</li>'
             '<li>Record your page as a reel at 24 fps, frame by frame</li><li>Every prompt, every check, and what each photo and clip really costs</li>')
+NAYRA_RIGHE = ('<li>The page of the reel: pick a plot, then the villa, then walk into the rooms</li>'
+               '<li>A house from real measures, its light and one camera flight, all in Blender with Claude</li>'
+               '<li>The same tour at three levels: simple 3D, detailed 3D and real footage</li>'
+               '<li>From a 3D frame to a photo, and from two photos to a clip</li>'
+               '<li>How to talk to Opus 5.6, and how to cut the tour into a reel</li>'
+               '<li>The prompts, what each project cost and the mistakes we made</li>')
 OPUS_RIGHE = ('<li>A house from real measures, its light and one camera flight, all in Blender with Claude</li>'
               '<li>The same tour at three levels: simple 3D, detailed 3D and real footage</li>'
               '<li>A page that runs live, where people pick the plot and then the villa</li>'
@@ -221,6 +230,76 @@ TESTI = {
     },
 }
 
+TESTI['nayra'] = {'opt': [], 'watch': [(a, b.replace(OPUS_RIGHE, NAYRA_RIGHE).replace('omnya-lab-how-to-use-opus-5-6-free.pdf', 'omnya-lab-how-to-use-opus-5-6-villa-free.pdf')
+                                        .replace("'full-opus'", "'full-nayra'").replace("'full-opus-skill'", "'full-nayra-skill'")) for a, b in TESTI['opus']['watch']]}
+ACCENTI['nayra'] = ACCENTI['opus']  # then laguna() turns orange and near-black into lagoon and gold
+
+
+def _lag(x, testo):
+    f = ''.join(c * 2 for c in x) if len(x) in (3, 4) else x
+    r_, g_, b_ = (int(f[i:i + 2], 16) / 255 for i in (0, 2, 4))
+    h, l, s = colorsys.rgb_to_hls(r_, g_, b_)
+    h *= 360
+    if l < .17:  # near-black: lagoon (Nico 26/12: «troppo scuro il nero sotto»), or dark teal when it is the colour of a text
+        h2, s2, l2 = (190, .80, .145) if testo else (188, .74, .235 + l * .35)
+    elif s < .15 or not (4 <= h <= 34):
+        return None
+    elif l < .42:
+        h2, s2, l2 = 188, .66, .31
+    elif l < .80:
+        h2, s2, l2 = 41, .82, max(l, .68)
+    else:
+        h2, s2, l2 = 43, .85, l
+    return '%02x%02x%02x' % tuple(round(v * 255) for v in colorsys.hls_to_rgb(h2 / 360, l2, s2)) + f[6:]
+
+
+def laguna(s):
+    def hexa(m):
+        testo = bool(re.search(r'(?:^|[;{"\s])(?:color|fill):[^;}]*$', s[max(0, m.start() - 40):m.start()]))
+        q = _lag(m[1], testo)
+        return '#' + q if q else m[0]
+    s = re.sub(r'(?<!&)#([0-9a-fA-F]{8}|[0-9a-fA-F]{6}|[0-9a-fA-F]{3,4})(?![0-9a-zA-Z_-])', hexa, s)
+    return re.sub(r'rgba?\((\d+), ?(\d+), ?(\d+)', lambda m: (lambda q: m[0] if not q else m[0].split('(')[0] + '(%d,%d,%d' % tuple(int(q[i:i + 2], 16) for i in (0, 2, 4)))(_lag('%02x%02x%02x' % tuple(map(int, m.groups())), False)), s)
+
+
+# lagoon and gold: what the colour change alone does not settle (dark words on gold, the villa behind the page)
+NAYRA_CSS = """html{background:#126a79!important}body{background:none!important}html::before{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(#0f5f6d9e,#126a79c9 38%,#126a79ed 100%),url(/nayra/a/hero_m.webp) 50% 40%/cover}@media(min-width:900px){html::before{background:linear-gradient(#0f5f6d94,#126a79bd 42%,#126a79eb 100%),url(/nayra/a/hero.webp) 50% 40%/cover}}
+html body a.cbtn.cbtn.cbtn,html body a.cbtn.cbtn *,html body a.getnow.getnow.getnow,html body .getnow *,html body button.pay.pay,.steps .ok em,.steps .now em,.opt .ck{color:#073842!important;text-shadow:none!important}html body a.cbtn.cbtn.cbtn,html body a.getnow.getnow.getnow,html body button.pay.pay{background:linear-gradient(#f8dc9c,#e0ad4d)!important}
+.steps>span,.fgt span,.fgh,.tap,.lab small.cl,.lab.cl small,.pwr,.pwr a,.foot p,.pane .sub,.opt.opt-fu small{color:#e3f3f4!important}.lab small:not(.cl small){color:#ffe2a6!important}.right input::placeholder{color:#d5eaecc0!important}
+.pr b,.foot p a{color:#ffe0a0!important}html body .opt.bfc .pz s{color:#f3e6c8!important;text-decoration-color:#ff8a7a!important}.fgd,.fgd *{text-shadow:0 1px 3px #0a5a2a!important}
+/* 28/12 (Nico: «falla un po' più verde, sennò si vede troppo sotto»): the free guide card is a full green, the villa behind does not show */
+html body a.fg.fg{background:linear-gradient(165deg,#1c8a4c,#0f6a3a)!important;border-color:#5fe08f!important;box-shadow:0 20px 44px -20px #063d22cc!important}html body a.fg.fg::before{background:radial-gradient(80% 120% at 0% 0%,#48d67d59,transparent 62%)!important}html body .fg .fgt small{color:#c9ffdc!important}html body .fg .fgd.fgd{background:linear-gradient(#fff,#e6fbee)!important;box-shadow:0 10px 24px -12px #04331c!important}html body .fg .fgd.fgd,html body .fg .fgd.fgd *{color:#0b5a30!important;text-shadow:none!important}
+/* 28/12: the New Year countdown under the ribbon of Get everything */
+.ny{display:block;margin:10px auto 6px;max-width:300px;text-align:center}html body .opt.bfc .ny small{display:block;font:700 13px Inter!important;color:#fff3d0!important;opacity:1!important}.ny .bx{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-top:7px}.ny .bx span{display:grid;justify-items:center;padding:8px 2px 7px;border-radius:12px;background:#0b4b57e0;box-shadow:inset 0 0 0 1px #f7dfa38c}.ny .bx b{font:900 24px/1 Poppins!important;color:#fff!important;font-variant-numeric:tabular-nums}.ny .bx i{margin-top:4px;font:600 11px Inter;font-style:normal;color:#ffe9b8}.ny[hidden]{display:none!important}"""
+
+# 28/12 (Nico): on /nayra/watch «Get everything» is €59 until midnight of 31 December (Rome), with the countdown under the NEW YEAR OFFER
+# ribbon. At 00:00 of 1 January the page goes back by itself to €69 (no ribbon, no countdown) and api/embed-checkout.js closes the €59 too
+CAPO = '2027-01-01T00:00:00+01:00'
+
+
+def capodanno(w):
+    w = sub1(w, 'NEW YEAR OFFER</span>', 'NEW YEAR OFFER</span><span class="ny" data-ny><small>€59 until midnight on December 31</small><span class="bx"><span><b data-nd>0</b><i>days</i></span><span><b data-nh>00</b><i>hours</i></span><span><b data-nm>00</b><i>min</i></span><span><b data-ns>00</b><i>sec</i></span></span></span>', 'il nastro New Year offer')
+    w = sub1(w, '<div class="pr"><b>€69</b></div>', '<div class="pr"><b data-ev>€59</b></div>', 'il prezzo del pacco a sinistra')
+    w = sub1(w, '<s>€351</s><b>€69</b><span>-80%</span>', '<s>€351</s><b data-ev>€59</b><span data-evp>-83%</span>', 'il prezzo della card grande')
+    w = sub1(w, 'data-bfgo>Get everything · €69</span>', 'data-bfgo><span>Get everything · <span data-ev>€59</span></span></span>', 'il tasto della card grande')
+    w = sub1(w, "all: ['€69', '-73%', 'everything'], bf: ['€69', '-73%', 'everything']", "all: ['€59', '-83%', 'everything'], bf: ['€59', '-83%', 'everything']", 'i prezzi nello script')
+    x69 = 'https://buy.stripe.com/28EaEWdp38wg8BU3U98so1k'; x59 = 'https://buy.stripe.com/cNidR8et75k419sduJ8so1m'
+    w = sub1(w, f"'all': '{x69}', 'bf': '{x69}'", f"'all': '{x59}', 'bf': '{x59}'", 'i link di riserva')
+    w = sub1(w, "'all': 'everything', 'bf': 'everything'}", "'all': 'everything-nayra', 'bf': 'everything-nayra'}", 'i prodotti')
+    fine = '''// 28/12 (Nico): the New Year price, €59 until midnight of 31 December in Rome, then €69 again
+{ const NY = Date.parse('%s'), $ = s => document.querySelector(s), box = $('[data-ny]'), p2 = n => String(n).padStart(2, '0'); let t = 0
+  const over = () => { clearInterval(t); box.hidden = true; const r = $('.opt.bfc .rib'); if (r) r.hidden = true, r.style.display = 'none'
+    document.querySelectorAll('[data-ev]').forEach(e => { e.textContent = '€69' }); $('[data-evp]').textContent = '-80%%'
+    for (const k of ['all', 'bf']) { P[k][0] = '€69'; LINK[k] = '%s'; PID[k] = 'everything' }
+    if (cur === 'bf' || cur === 'all') { $('[data-pr]').textContent = '€69'; $('[data-gnp]').textContent = '€69'; payBtn.innerHTML = 'Pay €69<small>Get everything</small>'; if (mounted0) mount() } }
+  const go = () => { const ms = NY - Date.now(); if (ms <= 0) return over(); const s = Math.floor(ms / 1e3)
+    $('[data-nd]').textContent = Math.floor(s / 86400); $('[data-nh]').textContent = p2(Math.floor(s / 3600) %% 24); $('[data-nm]').textContent = p2(Math.floor(s / 60) %% 60); $('[data-ns]').textContent = p2(s %% 60) }
+  t = setInterval(go, 1000); go() }
+
+''' % (CAPO, x69)
+    return sub1(w, "// 16/11 (Nico): a tap on a card takes you straight to the payment", fine + "// 16/11 (Nico): a tap on a card takes you straight to the payment", 'la fine dello script')
+
+
 
 def testi(s, id_, k):
     for a, b in TESTI.get(id_, {}).get(k, []):
@@ -310,7 +389,7 @@ def copia(id_, p, word, video, data, nome, gancio=None):
         w = sub1(w, "import RiyadhFuture from '../../components/RiyadhFuture.astro';",
                  "import RiyadhFuture from '../../components/RiyadhFuture.astro';\nimport SkoolPop from '../../components/club/SkoolPop.astro';", 'import RiyadhFuture')
         w = sub1(w, '</body></html>', '<SkoolPop />\n</body></html>', 'la fine della pagina video')
-    if id_ == 'opus':  # the windows of /opus/guide: 69 €, payment, Skool
+    if id_ in ('opus', 'nayra'):  # the windows of /opus/guide: 69 €, payment, Skool
         g = open(os.path.join(R, 'public/opus/guide/index.html'), encoding='utf-8').read()
         st = re.search(r'<style>/\* finestre: offerta, pagamento, Skool \*/.*?</style>', g, re.S).group(0).replace('<style>', '<style is:inline>', 1)
         dl = ''.join(re.findall(r'<dialog.*?</dialog>', g, re.S))
@@ -325,6 +404,11 @@ def copia(id_, p, word, video, data, nome, gancio=None):
         fu = re.search(r'<label class="opt opt-fu on" data-o="full">.*?</label>', w, re.S).group(0)
         w = w.replace(big, '').replace(kit, '').replace(fu, big + '<p class="oppure">or take only the guide</p>' + fu)
         w = sub1(w, '</body></html>', dl + '\n<script is:inline src="/opus/a/paga.js"></script><script is:inline src="/opus/a/offerte.js"></script><script is:inline src="/opus/a/fuochi.js"></script>\n</body></html>', 'la fine della pagina video')
+    if id_ == 'nayra':
+        for a, b in (('/learn/om2_free_book_tight.webp', '/learn/nv_free_book_tight.webp'), ('/og/opus-chalet.jpg', '/og/nayra-opus.jpg')):
+            w = w.replace(a, b)
+        w = re.sub(r'/opus/a/(mastery|pacco)\.webp', r'/nayra/a/\1.webp', w).replace('/opus/a/paga.js', '/nayra/a/paga.js')
+        w = capodanno(laguna(w)).replace('</head>', '<style is:inline>' + NAYRA_CSS + '</style>\n</head>', 1)
     open(os.path.join(R, f'src/pages/{id_}/watch.astro'), 'w', encoding='utf-8').write(w)
     print(f'ok /{id_} e /{id_}/watch ({p}_*, Comment “{word}”, reel {os.path.basename(video)})')
 

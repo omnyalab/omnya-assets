@@ -215,7 +215,7 @@ export async function POST(request) {
   try {
     const items = await stripe.checkout.sessions.listLineItems(session.id, { expand: ['data.price.product'] });
     const productNames = items.data.map((it) => it.price?.product?.name || it.description || '').filter(Boolean);
-    const files = filesForProduct(productNames);
+    const files = filesForProduct(productNames, { edition: session.metadata?.edition });
 
     if (!files.length) {
       // a lesson (Session/Build) or a product this mapping doesn't know yet: flag Nico, don't guess

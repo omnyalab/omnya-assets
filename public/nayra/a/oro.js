@@ -6,3 +6,5 @@ window.Neve=function(c,o){o=o||{};var x=c.getContext('2d'),W,H,D,v=0,t0=0,P=[],f
  function f(t){var d=Math.min(.04,(t-t0)/1000);t0=t;x.setTransform(D,0,0,D,0,0);x.clearRect(0,0,W,H);v*=Math.pow(.35,d);
   P.forEach(function(p,i){p[0]=(p[0]+(Math.sin(t/1700+p[3])*.010+v*.0011)*p[2]*d+1)%1;p[1]=(p[1]+(-.020*p[2]-Math.abs(v)*.0005)*d+1)%1;var r=(p[2]>1.45?4.6:2.6)*p[2]*(W<700?.8:1);x.globalAlpha=p[2]>1.45?.34:.8;x.drawImage(S[i%3?1:0],p[0]*(W+40)-20-r,p[1]*(H+40)-20-r,r*2,r*2)});
   if(!fermo)requestAnimationFrame(f)}requestAnimationFrame(f);return{raffica:function(k){v=k||900}}};
+
+window.Foglie=window.Neve;
