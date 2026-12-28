@@ -155,7 +155,8 @@
         var s = getComputedStyle(e), b = e.getBoundingClientRect();
         if (s.display !== 'none' && s.visibility !== 'hidden' && +s.opacity > .1 && b.width && b.height) r.push(b);
       });
-      if (slug === 'aether') { // its floor panel is drawn inside a 16:9 picture
+      var m = window.__motore;
+      if (slug === 'aether' && !(m && m.st && m.st.liv > 1)) { // its floor panel is drawn inside a 16:9 picture, and only outside the tower
         var w = Math.min(innerWidth, innerHeight * 16 / 9), h = w * 9 / 16, x = (innerWidth - w) / 2, y = (innerHeight - h) / 2;
         r.push({ left: x + w * .756, right: x + w * .95, top: y + h * .247, bottom: y + h * .75 });
       }
@@ -203,6 +204,7 @@
       if (box.getAnimations) box.getAnimations().forEach(function (x) { x.cancel(); });
       box.style.transition = 'none';
       box.classList.toggle('open', step >= 0);
+      if (step >= 0) box.classList.remove('wait');
       // some demos hide this host while a floor or a window is open: an open card is always seen
       ['display:block', 'opacity:1', 'visibility:visible', 'transition:none'].forEach(function (x) { x = x.split(':'); if (step >= 0) host.style.setProperty(x[0], x[1], 'important'); else host.style.removeProperty(x[0]); });
       if (step < 0) { box.removeAttribute('role'); box.removeAttribute('aria-label'); } else { box.setAttribute('role', 'dialog'); box.setAttribute('aria-label', T.ask); }
@@ -249,7 +251,20 @@
     paint(0);
     addEventListener('resize', place);
     setInterval(function () { if (!document.hidden) place(); }, 400); // the panels of the demo come and go
-    setTimeout(function () { place(); box.classList.remove('wait'); if (!calm() && box.animate) box.animate([{ transform: 'translateY(-90px)' }, { transform: 'none' }], { duration: 600, easing: EASE }); }, 1200);
+    // the question comes in when the demo is ready, not over its loading number (after 45 seconds it comes in anyway)
+    var born = Date.now();
+    function loading() {
+      var e = document.getElementById('pct');
+      if (!e || !e.getClientRects().length || getComputedStyle(e).visibility === 'hidden') return false;
+      for (; e && e.nodeType === 1; e = e.parentElement) if (+getComputedStyle(e).opacity < .1) return false;
+      return true;
+    }
+    (function show() {
+      if (Date.now() - born < 1200 || (loading() && Date.now() - born < 45000)) return setTimeout(show, 250);
+      if (!box.classList.contains('wait')) return;
+      place(); box.classList.remove('wait');
+      if (step < 0 && !calm() && box.animate) box.animate([{ transform: 'translateY(-90px)' }, { transform: 'none' }], { duration: 600, easing: EASE });
+    })();
   }
   if (document.body) start();
   else document.addEventListener('DOMContentLoaded', start);
