@@ -1,162 +1,247 @@
-/* /demo/cta.js (10/11, Nico): the demos collect contacts.
-   1. A discreet fixed label, "Get this for your project", that opens WhatsApp with the message already written.
-   2. After 10 seconds on Burj Al Waha or 20 seconds elsewhere, once per visit, a small card with the pilot offer (your building, one floor
-      clickable, in 7 days, €490, fully credited if you go ahead within 30 days) and its own WhatsApp button; it closes
-      with the ×, and then the label is back.
-   One file for every demo (the English pages load it, the Italian ones are made from them by scripts/make-demo-it.py
-   and read the words from the page language). No cookies and nothing sent anywhere: sessionStorage only remembers
-   that the card was already shown in this visit. */
+/* /demo/cta.js (28/12, Nico): one small question in the top right corner of every demo, "Interested in a 3D like this?".
+   Nothing opens by itself. A tap opens the card: four taps (who you are, what the project is, a question about that
+   project, when), each one written from the answers before it, then €300 taken off the final price and a WhatsApp
+   message already written from the answers. Who wants to learn goes to the club instead.
+   - One file for every demo, English and Italian (it reads the page language).
+   - ?presentation is the link for partners who show a demo to their own client: no card and no price, only the old label.
+   - The card finds its own place: it measures the panels of the demo (WATCH) and stays beside them.
+   - It lives in a shadow root on <div class="oc">, so the styles of the demos never touch it. The pages know that class:
+     some let its clicks through, some hide it while a floor or a room is open on a phone.
+   - No cookies, nothing stored, nothing sent anywhere. Board and history: "Card demo 300 (28-12)". */
 (function () {
   if (window.__omnyaDemoCta) return;
   window.__omnyaDemoCta = true;
   var it = (document.documentElement.lang || '').slice(0, 2) === 'it';
-  var WA = 'https://wa.me/393792220465?text=';
-  var S = it
-    ? {
-        label: 'Lo voglio per il mio progetto',
-        msg: '',
-        kick: 'Offerta lancio',
-        title: 'Lo vuoi per il tuo progetto?',
-        price: '490 €',
-        note: 'per partire da un piano o da una stanza, e li scaliamo dal prezzo se vai avanti',
-        noteShort: 'per partire da un piano',
-        btn: 'Scrivici su WhatsApp',
-        pilot: '',
-        close: 'Chiudi',
-      }
-    : {
-        label: 'Get this for your project',
-        msg: '',
-        kick: 'Launch offer',
-        title: 'Want this for your project?',
-        price: '€490',
-        note: 'to start with one floor or one room, and we take it off the price if you go on',
-        noteShort: 'to start with one floor',
-        btn: 'Ask on WhatsApp',
-        pilot: '',
-        close: 'Close',
-      };
-  // 10/12 (Nico: «che senso ha "Project" davanti?»): the message is the visitor's own first line, so it reads like a person
-  // wrote it and it names the 3D they just tried (49 chats in a row said only «I saw the demo»: nobody knew which one).
+  var WA = 'https://wa.me/393792220465?text=', CLUB = 'https://www.skool.com/the-3d-future/about';
+  var slug = (location.pathname.match(/\/demo\/([^/]+)/) || [])[1];
   var NAMES = {
     'burj-al-waha': 'Burj Al Waha', 'alta-selva': 'Alta Selva', 'marina-wave': 'Marina Wave', 'casa-cresta': 'Casa Cresta',
-    'aether': 'Æther', 'burj-al-ballur': 'Burj Al Ballur', 'choose-your-floor': 'SAMAR', 'dg-tower-dubai': 'Trump Tower Dubai',
+    'aether': 'Æther', 'burj-al-ballur': 'Burj Al Ballur', 'choose-your-floor': 'SAMAR',
     'choose-your-seat': it ? 'lo stadio' : 'the stadium', 'choose-your-view': it ? 'le tre torri' : 'the three towers',
     'hold-to-build': it ? 'la casa nel bosco' : 'the house in the woods'
   };
-  var slug = (location.pathname.match(/\/demo\/([^/]+)/) || [])[1];
-  var demo = NAMES[slug];
-  S.msg = it
-    ? 'Ciao! Ho appena provato ' + (demo ? demo + ' in 3D' : 'la vostra demo 3D') + ' sul vostro sito e ne vorrei uno così per il mio progetto.'
-    : 'Hi! I just tried ' + (demo ? demo + ' in 3D' : 'your 3D demo') + ' on your site and I’d love one like it for my project.';
-  S.pilot = it
-    ? 'Ciao! Ho appena provato ' + (demo ? demo + ' in 3D' : 'la vostra demo 3D') + ' sul vostro sito. Vorrei partire da un piano del mio progetto, come funziona?'
-    : 'Hi! I just tried ' + (demo ? demo + ' in 3D' : 'your 3D demo') + ' on your site. I’d like to start with one floor of my project, how does it work?';
-  var ICON = '<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91C21.95 6.45 17.5 2 12.04 2Zm0 18.15c-1.48 0-2.93-.4-4.2-1.15l-.3-.18-3.12.82.83-3.04-.2-.31a8.26 8.26 0 0 1-1.26-4.38c0-4.54 3.7-8.24 8.24-8.24 4.54 0 8.24 3.7 8.24 8.24 0 4.55-3.7 8.24-8.23 8.24Zm4.52-6.16c-.25-.12-1.47-.72-1.69-.81-.23-.08-.39-.12-.56.13-.16.25-.64.81-.79.97-.14.17-.29.19-.54.06-.25-.12-1.05-.39-1.99-1.23-.74-.66-1.23-1.47-1.38-1.72-.14-.25-.02-.38.11-.51.11-.11.25-.29.37-.43.13-.15.17-.25.25-.42.08-.17.04-.31-.02-.43-.06-.12-.56-1.34-.76-1.84-.2-.48-.41-.42-.56-.43h-.48c-.17 0-.43.06-.66.31-.22.25-.86.85-.86 2.07 0 1.22.89 2.4 1.01 2.56.12.17 1.75 2.67 4.23 3.74.59.26 1.05.41 1.41.52.59.19 1.13.16 1.56.1.48-.07 1.47-.6 1.67-1.18.21-.58.21-1.07.14-1.18-.06-.1-.22-.16-.47-.28Z"/></svg>';
-  var css =
-    '.oc{position:fixed;z-index:2147483000;right:max(14px,env(safe-area-inset-right,0px));bottom:max(14px,env(safe-area-inset-bottom,0px));display:grid;justify-items:end;gap:10px;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased;pointer-events:none;max-width:calc(100vw - 28px)}' +
-    '.oc *{box-sizing:border-box;margin:0}' +
-    '.oc.oc--left{right:auto;left:max(14px,env(safe-area-inset-left,0px));justify-items:start}' +
-    '.oc a,.oc button{pointer-events:auto;cursor:pointer;-webkit-tap-highlight-color:transparent}' +
-    '.oc-l{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 18px 0 14px;border-radius:999px;background:#0a84ff;border:0;color:#fff;text-decoration:none;font-size:15px;font-weight:600;letter-spacing:-.01em;line-height:1;white-space:nowrap;box-shadow:0 6px 20px rgba(0,0,0,.22);opacity:0;transform:translateY(6px);transition:opacity .5s ease,transform .5s ease,background .2s}' +
-    '.oc-l svg{color:#fff;flex:none}' +
-    '.oc.on .oc-l{opacity:1;transform:none}' +
-    '.oc.card .oc-l{display:none}' +
-    '@media (hover:hover){.oc-l:hover{background:#2a95ff}}' +
-    '.oc-c{pointer-events:auto;position:relative;width:300px;max-width:100%;padding:18px;border-radius:24px;background:rgba(18,24,32,.36);border:0;color:#fff;text-align:left;-webkit-backdrop-filter:blur(28px) saturate(180%);backdrop-filter:blur(28px) saturate(180%);box-shadow:inset 0 0 0 .5px rgba(255,255,255,.45),inset 0 1px 1px rgba(255,255,255,.35),0 18px 44px -18px rgba(0,0,0,.55);animation:ocin .5s cubic-bezier(.16,1,.3,1) both}' +
-    '@keyframes ocin{from{opacity:0;transform:translateY(14px)}}' +
-    '.oc-k{font-size:11px;font-weight:700;letter-spacing:.14em;line-height:1;text-transform:uppercase;color:rgba(255,255,255,.72)}' +
-    '.oc-t{margin-top:10px;padding-right:30px;font-size:21px;font-weight:600;line-height:1.14;letter-spacing:-.02em;text-wrap:balance}' +
-    '.oc-p{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:12px;margin-top:14px}' +
-    '.oc-p b{font-size:30px;font-weight:700;letter-spacing:-.03em;line-height:1;white-space:nowrap}' +
-    '.oc-p span{font-size:13px;line-height:1.32;color:rgba(255,255,255,.86);text-wrap:pretty}.oc-p i{font-style:normal}.oc-ns{display:none}' +
-    '.oc-b{display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;margin-top:16px;border-radius:999px;background:#0a84ff;color:#fff;text-decoration:none;font-size:15px;font-weight:600;letter-spacing:-.01em;line-height:1;box-shadow:0 6px 20px rgba(0,0,0,.22)}' +
-    '.oc-b svg{color:#fff}' +
-    '.oc-x{position:absolute;top:10px;right:10px;width:30px;height:30px;border:0;border-radius:50%;background:rgba(255,255,255,.18);color:#fff;font:400 20px/1 -apple-system,sans-serif}' +
-    // a phone held in landscape (both demos ask for it): the card is a low bar along the bottom, so it never covers the floor panel
-    '@media (max-height:480px) and (min-width:560px){.oc-c{width:auto;max-width:min(640px,100%);display:grid;grid-template-columns:1fr auto auto;grid-template-areas:"t b x" "p b x";align-items:center;gap:1px 12px;padding:9px 9px 9px 16px;border-radius:18px}.oc-k{display:none}.oc-t{grid-area:t;margin:0;padding:0;font-size:14.5px;line-height:1.2}.oc-p{grid-area:p;margin:0;gap:6px}.oc-p b{font-size:13px;letter-spacing:0}.oc-p span{font-size:12px}.oc-b{grid-area:b;margin:0;min-height:38px;padding:0 14px;font-size:13px;white-space:nowrap}.oc-x{grid-area:x;position:static}.oc-nl{display:none}.oc-ns{display:inline}.oc--left .oc-c{max-width:min(520px,calc(100vw - 310px))}}' +
-    // a small phone in landscape (667 wide): narrower still, the WhatsApp button is its icon alone, so the bar stays clear of the floor panel
-    '@media (max-height:480px) and (min-width:560px) and (max-width:760px){.oc-c{max-width:380px}.oc-b{width:40px;min-height:40px;padding:0}.oc-b span{display:none}.oc-b svg{width:20px;height:20px}}' +
-    '@media (prefers-reduced-motion:reduce){.oc-l{transition:none}.oc-c{animation:none}}';
-  // Burj Al Waha only. Match the December window in Base.astro and the pilot in Pricing.astro.
-  var burj = slug === 'burj-al-waha';
-  if (burj) {
-    css += `
-      .oc-sale { grid-template-columns: 1fr; gap: 8px; }
-      .oc-p .oc-price { color: inherit; display: flex; align-items: center; gap: 9px; white-space: nowrap; }
-      .oc-price s { opacity: .75; font-size: 16px; }
-      .oc-price em {
-        font: 600 11px -apple-system, sans-serif;
-        letter-spacing: -.02em;
-        color: #49300b;
-        background: linear-gradient(110deg, #f9e6b7, #e9bd73);
-        padding: 5px 8px;
-        border-radius: 20px;
-      }
-      @media (max-height: 480px) and (min-width: 560px) {
-        .oc-sale { gap: 2px; }
-        .oc-price { gap: 7px; }
-        .oc-price b { font-size: 20px; }
-        .oc-price s { font-size: 13px; }
-        .oc-price em { font-size: 10px; padding: 3px 6px; }
-      }
-    `;
-  }
-  var start = function () {
-    var st = document.createElement('style');
-    st.textContent = css;
-    document.head.appendChild(st);
-    var box = document.createElement('div');
-    box.className = 'oc';
-    // 10/11 (Nico): the demo's own "Register interest" button is gone; in its place, same spot and same blue,
-    // the WhatsApp label. A demo without that button gets the label at the bottom right
-    var reg = document.querySelector('button.register');
-    if (reg) {
-      reg.innerHTML = ICON + '<span>' + S.label + '</span>';
-      reg.setAttribute('aria-label', S.label);
-      reg.addEventListener('click', function (e) { e.stopPropagation(); window.open(WA + encodeURIComponent(S.msg), '_blank', 'noopener'); });
-      box.classList.add('oc--left'); // this demo keeps its floor panel on the right: the offer card stays clear of it, on the left
-    } else {
-      box.innerHTML = '<a class="oc-l" href="' + WA + encodeURIComponent(S.msg) + '" target="_blank" rel="noopener">' + ICON + '<span>' + S.label + '</span></a>';
-    }
-    document.body.appendChild(box);
-    // a tap on the label or the card is not a tap on the demo under it
-    ['pointerdown', 'pointerup', 'mousedown', 'mouseup', 'touchstart', 'touchend', 'click', 'wheel'].forEach(function (ev) {
-      box.addEventListener(ev, function (e) { e.stopPropagation(); }, { passive: true });
-    });
-    setTimeout(function () { box.classList.add('on'); }, 1200);
-    var KEY = 'omnya-demo-pilot';
-    var seen = false;
-    try { seen = sessionStorage.getItem(KEY) === '1'; } catch (e) {}
-    // 27/12 (Nico): ?presentation is the link for partners who show the demo to their own client: no offer card, no price
-    if (/[?&]presentation\b/.test(location.search)) return;
-    if (seen) return;
-    setTimeout(function () {
-      try { sessionStorage.setItem(KEY, '1'); } catch (e) {}
-      var c = document.createElement('div');
-      c.className = 'oc-c';
-      c.setAttribute('role', 'dialog');
-      c.setAttribute('aria-label', S.kick);
-      var now = Date.now();
-      var christmas = burj && now >= Date.parse('2026-12-01T00:00:00+01:00')
-        && now < Date.parse('2026-12-31T23:59:59+01:00');
-      var price = '<b>' + S.price + '</b>';
-      if (christmas) {
-        price = '<span class="oc-price"><s>' + S.price + '</s><b>' + (it ? '340 €' : '€340') +
-          '</b><em>Christmas Offer</em></span>';
-      }
-      var shortNote = burj ? S.kick : S.noteShort;
-      c.innerHTML =
-        '<button type="button" class="oc-x" aria-label="' + S.close + '">×</button>' +
-        '<p class="oc-k">' + S.kick + '</p><p class="oc-t">' + S.title + '</p>' +
-        '<p class="oc-p' + (christmas ? ' oc-sale' : '') + '">' + price +
-          '<span><i class="oc-nl">' + S.note + '</i><i class="oc-ns">' + shortNote + '</i></span></p>' +
-        '<a class="oc-b" href="' + WA + encodeURIComponent(S.pilot) + '" target="_blank" rel="noopener" aria-label="' + S.btn + '">' + ICON + '<span>' + S.btn + '</span></a>';
-      box.insertBefore(c, box.firstChild);
-      box.classList.add('card');
-      c.querySelector('.oc-x').addEventListener('click', function () { c.remove(); box.classList.remove('card'); });
-    }, burj ? 10000 : 20000);
+  var name = NAMES[slug] || (it ? 'la vostra demo' : 'your demo');
+  // the panels of each demo the card must stay clear of
+  var WATCH = {
+    'alta-selva': '#panel', 'casa-cresta': '#levels,#hp,#hc', 'marina-wave': '#levels,#hp,#hc', 'burj-al-ballur': '#panel',
+    'choose-your-floor': '#panel', 'choose-your-view': '#panel', 'hold-to-build': '#rail'
+  }[slug];
+
+  /* ---- words. a = [answer, how it reads in the message]; w = the title of the last step [yours, your client's] */
+  var T = it ? {
+    ask: 'Ti interessa un 3D così?', label: 'Lo voglio per il mio progetto', back: 'Indietro', close: 'Chiudi',
+    hi: 'Ciao! ', tried: ' e ho appena provato ', same: '. Vorrei lo stesso per ', send: 'Invia su WhatsApp',
+    start: 'Parti da una demo ', price: '300 €', off: ['scalati dal prezzo finale del progetto', 'scalati dal prezzo finale del progetto'],
+    club: 'Impara nel nostro club', open: 'Apri THE 3D FUTURE', q1: 'Di cosa ti occupi?',
+    plain: 'Ciao! Ho appena provato ' + name + ' sul vostro sito e ne vorrei uno così per il mio progetto.',
+    who: [['Costruisco immobili', 'Costruisco immobili', 'Cosa stai costruendo?'], ['Lavoro coi costruttori', 'Lavoro coi costruttori', 'Cosa costruisce il cliente?'],
+      ['Sono architetto', 'Sono architetto', 'Cosa stai progettando?'], ['Voglio imparare']],
+    building: { o: 'Torre o appartamenti', w: ['del tuo palazzo', 'del palazzo'], q: 'Cosa sceglie chi compra?', a: [['Il piano', 'un palazzo dove chi compra sceglie il piano'], ['L’appartamento', 'un palazzo dove chi compra sceglie l’appartamento'], ['La vista', 'un palazzo dove chi compra sceglie la vista']] },
+    villas: { o: 'Ville', w: ['delle tue ville', 'delle ville'], w1: ['della tua villa', 'della villa'], q: 'Quante ville?', a: [['Una sola', 'una villa singola'], ['Da 2 a 20', 'un progetto da 2 a 20 ville'], ['Più di 20', 'un progetto con più di 20 ville']] },
+    hotel: { o: 'Un hotel', w: ['del tuo hotel', 'dell’hotel'], q: 'Cosa deve fare l’ospite?', a: [['Scegliere la camera', 'un hotel dove l’ospite sceglie la camera'], ['Scegliere la vista', 'un hotel dove l’ospite sceglie la vista'], ['Girare tutto l’hotel', 'un hotel che l’ospite può girare tutto']] },
+    stadium: { o: 'Uno stadio o un’arena', w: ['del tuo impianto', 'dell’impianto'], q: 'Cosa sceglie il tifoso?', a: [['Il posto', 'un impianto dove il tifoso sceglie il posto'], ['La tribuna', 'un impianto dove il tifoso sceglie la tribuna'], ['Un box VIP', 'un impianto dove il tifoso sceglie un box VIP']] },
+    other: { o: 'Altro', w: ['del tuo progetto', 'del progetto'], q: 'Cosa avete già?', a: [['Un modello 3D', 'un progetto diverso, e ho già un modello 3D'], ['Solo le piante', 'un progetto diverso, e ho le piante'], ['Solo l’idea', 'un progetto diverso, e per ora è solo un’idea']] },
+    need: ['Per quando ti serve?', ['Il prima possibile', 'Mi serve il prima possibile.'], ['Nei prossimi 3 mesi', 'Mi serve nei prossimi 3 mesi.'], ['Sto solo guardando', 'Per ora sto solo guardando.']],
+    launch: ['Quando lanci?', ['Vendo già', 'Siamo già in vendita.'], ['Nei prossimi 3 mesi', 'Lanciamo nei prossimi 3 mesi.'], ['Più avanti', 'Lanciamo più avanti.']],
+    sales: ['Quando parte la vendita?', ['È già partita', 'La vendita è già partita.'], ['Nei prossimi 3 mesi', 'La vendita parte nei prossimi 3 mesi.'], ['Più avanti', 'La vendita parte più avanti.']],
+    opens: ['Quando apre?', ['È già aperto', 'È già aperto.'], ['Nei prossimi 6 mesi', 'Apre nei prossimi 6 mesi.'], ['Più avanti', 'Apre più avanti.']],
+    tickets: ['Quando escono i biglietti?', ['Sono già in vendita', 'I biglietti sono già in vendita.'], ['Nei prossimi 3 mesi', 'I biglietti escono nei prossimi 3 mesi.'], ['Più avanti', 'I biglietti escono più avanti.']]
+  } : {
+    ask: 'Interested in a 3D like this?', label: 'Get this for your project', back: 'Back', close: 'Close',
+    hi: 'Hi! ', tried: ' and I just tried ', same: ". I'd like the same for ", send: 'Send on WhatsApp',
+    start: 'Start with a demo ', price: '€300', off: ['taken off the final price of your project', 'taken off the final price of the project'],
+    club: 'Learn it in our club', open: 'Open THE 3D FUTURE', q1: 'What do you do?',
+    plain: 'Hi! I just tried ' + name + ' on your site and I’d love one like it for my project.',
+    who: [['I develop property', "I'm a property developer", 'What are you building?'], ['I work with developers', 'I work with developers', 'What is your client building?'],
+      ["I'm an architect", "I'm an architect", 'What are you designing?'], ['I want to learn']],
+    building: { o: 'A tower or apartments', w: ['of your building', 'of the building'], q: 'What should buyers choose?', a: [['Their floor', 'a residential building where buyers choose their floor'], ['Their apartment', 'a residential building where buyers choose their apartment'], ['Their view', 'a residential building where buyers choose their view']] },
+    villas: { o: 'Villas', w: ['of your villas', 'of the villas'], w1: ['of your villa', 'of the villa'], q: 'How many villas?', a: [['Just one', 'a single villa'], ['2 to 20', 'a project with 2 to 20 villas'], ['More than 20', 'a project with more than 20 villas']] },
+    hotel: { o: 'A hotel', w: ['of your hotel', 'of the hotel'], q: 'What should guests do?', a: [['Choose their room', 'a hotel where guests choose their room'], ['Choose their view', 'a hotel where guests choose their view'], ['Explore the whole hotel', 'a hotel that guests can explore from top to bottom']] },
+    stadium: { o: 'A stadium or arena', w: ['of your venue', 'of the venue'], q: 'What should fans choose?', a: [['Their seat', 'a venue where fans choose their seat'], ['Their stand', 'a venue where fans choose their stand'], ['A VIP box', 'a venue where fans choose a VIP box']] },
+    other: { o: 'Something else', w: ['of your project', 'of the project'], q: 'What do you have so far?', q1: 'What do they have so far?', a: [['A 3D model', 'a different kind of project, and I already have a 3D model'], ['Only the plans', 'a different kind of project, and I have the plans'], ['Just the idea', "a different kind of project, and so far it's just an idea"]] },
+    need: ['When do you need it?', ['As soon as possible', 'I need it as soon as possible.'], ['In the next 3 months', 'I need it in the next 3 months.'], ["I'm just exploring", "I'm just exploring for now."]],
+    launch: ['When do you launch?', ['Already selling', "We're already selling."], ['In the next 3 months', 'We launch in the next 3 months.'], ['Later', 'We launch later on.']],
+    sales: ['When do sales start?', ['Already on sale', "It's already on sale."], ['In the next 3 months', 'Sales start in the next 3 months.'], ['Later', 'Sales start later on.']],
+    opens: ['When does it open?', ["It's already open", "It's already open."], ['In the next 6 months', 'It opens in the next 6 months.'], ['Later', 'It opens later on.']],
+    tickets: ['When do tickets go on sale?', ['Already on sale', 'Tickets are already on sale.'], ['In the next 3 months', 'Tickets go on sale in the next 3 months.'], ['Later', 'Tickets go on sale later on.']]
   };
+  var KINDS = (slug === 'choose-your-seat' ? ['stadium', 'building', 'villas', 'other'] : ['building', 'villas', 'hotel', 'other']).map(function (k) { return T[k]; });
+
+  /* ---- answers: a = [who, kind, detail, when] */
+  function when(k, a) {
+    var one = k === T.villas && !a[2];
+    if (a[0] < 2 && k === T.hotel) return T.opens;
+    if (a[0] < 2 && k === T.stadium) return T.tickets;
+    if (a[0] > 1 || k === T.other || one) return T.need;
+    return a[0] ? T.sales : T.launch;
+  }
+  function question(a, n) {
+    var k = KINDS[a[1]], w;
+    if (!n) return [T.q1, T.who.map(first)];
+    if (n === 1) return [T.who[a[0]][2], KINDS.map(function (x) { return x.o; })];
+    if (n === 2) return [(a[0] === 1 && k.q1) || k.q, k.a.map(first)];
+    w = when(k, a);
+    return [w[0], w.slice(1).map(first)];
+  }
+  function first(x) { return x[0]; }
+  function message(a) {
+    var k = KINDS[a[1]];
+    return T.hi + T.who[a[0]][1] + T.tried + name + T.same + k.a[a[2]][1] + '. ' + when(k, a)[a[3] + 1][1];
+  }
+
+  var ICON = '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="';
+  var X = ICON + 'M1.500 1.500l9 9M10.500 1.500l-9 9"/></svg>', B = ICON + 'M8 1L3 6l5 5"/></svg>';
+  var CSS = `
+    :host{all:initial;position:fixed;width:0;height:0;z-index:2147483000}
+    *{box-sizing:border-box;margin:0;padding:0}
+    .c{--pad:16px;--gap:14px;--row:44px;--title:20px;--text:15px;--ic:30px;position:fixed;overflow:hidden;border-radius:22px;background:#0a84ff;color:#fff;
+      font:400 15px/1.25 -apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",Arial,sans-serif;letter-spacing:-.01em;-webkit-font-smoothing:antialiased;-webkit-text-size-adjust:100%;
+      -webkit-user-select:none;user-select:none;box-shadow:0 8px 26px -4px rgba(0,0,0,.38);transition:right .45s cubic-bezier(.2,.9,.2,1),top .45s cubic-bezier(.2,.9,.2,1)}
+    .c.open{border-radius:26px;background:rgba(18,23,31,.68);-webkit-backdrop-filter:blur(30px) saturate(170%);backdrop-filter:blur(30px) saturate(170%);box-shadow:inset 0 0 0 .5px rgba(255,255,255,.4),0 24px 60px -20px rgba(0,0,0,.6)}
+    .c.wait{visibility:hidden}
+    .c.phone{--pad:12px;--gap:10px;--row:38px;--title:17px;--text:14px;--ic:26px}.c.tight{--gap:8px}.c.phone.open{border-radius:20px}
+    button,a{font:inherit;color:inherit;letter-spacing:inherit;text-decoration:none;border:0;background:none;cursor:pointer;-webkit-appearance:none;appearance:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+    :focus{outline:none}:focus-visible{outline:2px solid #fff;outline-offset:-3px}
+    .ask{display:flex;align-items:center;height:44px;padding:0 19px;font-size:15.500px;font-weight:600;white-space:nowrap}.phone .ask{height:38px;padding:0 15px;font-size:14px}
+    .hit{position:fixed}
+    .in{padding:calc(var(--pad) - 2px) var(--pad) var(--pad);text-align:center}
+    .top{display:grid;grid-template-columns:var(--ic) 1fr var(--ic);align-items:center;height:var(--ic);margin-bottom:6px}.tight .top{margin-bottom:3px}
+    .bars{display:flex;justify-content:center;gap:5px}.bars i{width:22px;height:3px;border-radius:2px;background:rgba(255,255,255,.26)}.bars i.on{background:#fff}
+    .ic{position:relative;width:var(--ic);height:var(--ic);border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.14)}.ic::after{content:"";position:absolute;inset:-8px}
+    .ic svg{width:38%;height:38%;stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+    .q{font-size:var(--title);font-weight:650;letter-spacing:-.025em;line-height:1.2;white-space:nowrap;margin-bottom:var(--gap)}
+    .os{display:grid;gap:6px}.phone .os{gap:5px}
+    .o{position:relative;min-height:var(--row);padding:4px 10px;border-radius:13px;background:rgba(255,255,255,.13);font-size:var(--text);font-weight:500;white-space:nowrap}.phone .o{border-radius:11px}.o::before{content:"";position:absolute;inset:-3px 0}
+    @media(hover:hover){.o:hover{background:rgba(255,255,255,.26)}.go:hover{background:#2a95ff}}.o:active{background:#0a84ff}
+    .pr{margin-bottom:var(--gap)}.pr b{display:block;font-size:40px;font-weight:650;letter-spacing:-.045em;line-height:1}.pr span{display:block;margin-top:5px;font-size:14px;color:rgba(255,255,255,.76);white-space:nowrap}
+    .phone .pr b{font-size:32px}.phone .pr span{margin-top:2px;font-size:12.500px}.tight .pr b{font-size:27px}
+    .msg{margin-bottom:var(--gap);padding:12px 10px;border-radius:13px;background:rgba(255,255,255,.12);font-size:13.500px;line-height:1.42;color:rgba(255,255,255,.92);text-wrap:balance}
+    .phone .msg{padding:8px 10px;border-radius:11px;font-size:12.500px;line-height:1.36}.tight .msg{padding:7px 8px;font-size:12px}
+    .go{display:flex;align-items:center;justify-content:center;min-height:46px;border-radius:23px;background:#0a84ff;font-size:15.500px;font-weight:600}.phone .go{min-height:44px;font-size:15px}
+    @media(orientation:portrait) and (max-width:760px){.c,.hit{display:none!important}}
+    @media(prefers-reduced-motion:reduce){.c{transition:none}}
+  `;
+
+  function start() {
+    var host = document.createElement('div'), root, box, hit, step = -1, a = [], club = false;
+    host.className = 'oc';
+    root = host.attachShadow({ mode: 'open' });
+    root.innerHTML = '<style>' + CSS + '</style><button class="hit" type="button" tabindex="-1" aria-hidden="true"></button><div class="c wait"></div>' +
+      '<div class="safe" style="position:fixed;visibility:hidden;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) 0 0"></div>';
+    hit = root.querySelector('.hit'); box = root.querySelector('.c');
+    var safe = root.querySelector('.safe');
+    // the demo's own "Register interest" keeps its place, unseen: the question sits exactly there
+    var reg = document.querySelector('button.register');
+    if (reg) { reg.style.setProperty('visibility', 'hidden', 'important'); reg.tabIndex = -1; }
+    document.body.appendChild(host);
+    // a tap on the card is not a tap on the demo under it
+    ['pointerdown', 'pointerup', 'mousedown', 'mouseup', 'mousemove', 'pointermove', 'touchstart', 'touchmove', 'touchend', 'click', 'wheel', 'keydown'].forEach(function (ev) {
+      host.addEventListener(ev, function (e) { e.stopPropagation(); }, { passive: true });
+    });
+
+    var partner = /[?&]presentation\b/.test(location.search);
+    var calm = function () { return matchMedia('(prefers-reduced-motion:reduce)').matches; };
+    var phone = function () { return innerHeight <= 480; }, tight = function () { return innerHeight < 372; };
+    var EASE = 'cubic-bezier(.2,.9,.2,1)';
+
+    function width() {
+      if (step < 0) return 0;
+      var last = step === 4;
+      return phone() ? (last ? (tight() ? 386 : 316) : 246) : (last ? 356 : 296);
+    }
+    function panels() {
+      var r = [];
+      if (WATCH) document.querySelectorAll(WATCH).forEach(function (e) {
+        var s = getComputedStyle(e), b = e.getBoundingClientRect();
+        if (s.display !== 'none' && s.visibility !== 'hidden' && +s.opacity > .1 && b.width && b.height) r.push(b);
+      });
+      if (slug === 'aether') { // its floor panel is drawn inside a 16:9 picture
+        var w = Math.min(innerWidth, innerHeight * 16 / 9), h = w * 9 / 16, x = (innerWidth - w) / 2, y = (innerHeight - h) / 2;
+        r.push({ left: x + w * .756, right: x + w * .95, top: y + h * .247, bottom: y + h * .75 });
+      }
+      return r;
+    }
+    function spot(w, h) {
+      var ph = phone(), s = getComputedStyle(safe), r = Math.max(ph ? 12 : 24, parseFloat(s.paddingRight) + 4), t = Math.max(ph ? 10 : 22, parseFloat(s.paddingTop) + 4), b, e;
+      if (reg && (b = reg.getBoundingClientRect()).width) { r = Math.max(8, innerWidth - b.right); t = Math.max(6, b.top + b.height / 2 - (ph ? 19 : 22)); }
+      else if ((e = document.querySelector('#top .pill.fill')) && (b = e.getBoundingClientRect()).width) { r = Math.max(8, innerWidth - b.right); t = b.bottom + (ph ? 7 : 12); }
+      panels().forEach(function (p) {
+        var left = innerWidth - r - w;
+        if (p.left < innerWidth - r && p.right > left && p.top < t + h && p.bottom > t && p.left > innerWidth * .4 && p.left - 12 - w >= 8) r = innerWidth - p.left + 12;
+      });
+      return [Math.round(r), Math.round(t)];
+    }
+    function place() {
+      var w = width(), ph = phone();
+      box.classList.toggle('phone', ph); box.classList.toggle('tight', ph && tight());
+      box.style.width = w ? w + 'px' : 'max-content';
+      var p = spot(box.offsetWidth, box.offsetHeight);
+      box.style.right = p[0] + 'px'; box.style.top = p[1] + 'px';
+      hit.style.cssText = step < 0 ? 'right:' + (p[0] - 6) + 'px;top:' + (p[1] - 6) + 'px;width:' + (box.offsetWidth + 12) + 'px;height:' + (box.offsetHeight + 12) + 'px' : 'display:none';
+    }
+    function frame(title, body) {
+      return '<div class="in"><div class="top">' + (step || club ? '<button class="ic" type="button" data-a="back" aria-label="' + T.back + '">' + B + '</button>' : '<i></i>') +
+        '<div class="bars">' + [0, 1, 2, 3].map(function (i) { return '<i' + (i <= step ? ' class="on"' : '') + '></i>'; }).join('') + '</div>' +
+        '<button class="ic" type="button" data-a="x" aria-label="' + T.close + '">' + X + '</button></div><p class="q mv">' + title + '</p>' + body + '</div>';
+    }
+    function link(href, text) { return '<a class="go mv" target="_blank" rel="noopener" href="' + href + '">' + text + '</a>'; }
+    function html() {
+      if (partner) return link(WA + encodeURIComponent(T.plain), T.label).replace('go mv', 'ask');
+      if (step < 0) return '<button class="ask" type="button" data-a="open">' + T.ask + '</button>';
+      if (club) return frame(T.club, link(CLUB, T.open));
+      if (step < 4) {
+        var q = question(a, step);
+        return frame(q[0], '<div class="os">' + q[1].map(function (o, i) { return '<button class="o mv" type="button" data-a="' + i + '">' + o + '</button>'; }).join('') + '</div>');
+      }
+      var k = KINDS[a[1]], mine = a[0] === 1 ? 1 : 0, m = message(a);
+      return frame(T.start + (k.w1 && !a[2] ? k.w1 : k.w)[mine], '<div class="pr mv"><b>' + T.price + '</b><span>' + T.off[mine] + '</span></div><p class="msg mv">' + m + '</p>' + link(WA + encodeURIComponent(m), T.send));
+    }
+    function look() { var s = getComputedStyle(box); return { right: s.right, top: s.top, width: box.offsetWidth + 'px', height: box.offsetHeight + 'px', borderRadius: s.borderRadius, backgroundColor: s.backgroundColor }; }
+    // one shape that changes, never a fade
+    function paint(dir) {
+      var from = dir && look();
+      if (box.getAnimations) box.getAnimations().forEach(function (x) { x.cancel(); });
+      box.style.transition = 'none';
+      box.classList.toggle('open', step >= 0);
+      if (step < 0) { box.removeAttribute('role'); box.removeAttribute('aria-label'); } else { box.setAttribute('role', 'dialog'); box.setAttribute('aria-label', T.ask); }
+      box.innerHTML = html();
+      place();
+      if (dir) {
+        var f = box.querySelector('.o,.go,.ask');
+        if (f) f.focus({ preventScroll: true });
+        if (!calm() && box.animate) {
+          var inner = box.firstElementChild, w = width();
+          if (w) inner.style.width = w + 'px';
+          box.animate([from, look()], { duration: 480, easing: EASE });
+          box.querySelectorAll('.mv').forEach(function (x, i) { x.animate([{ transform: 'translateX(' + dir * 46 + 'px)' }, { transform: 'none' }], { duration: 420 + i * 50, easing: EASE }); });
+        }
+      }
+      requestAnimationFrame(function () { box.style.transition = ''; });
+    }
+    function go(n, dir) { club = false; step = n; a.length = Math.min(a.length, Math.max(n, 0)); paint(dir); }
+
+    root.addEventListener('click', function (e) {
+      if (partner) return;
+      var t = e.target.closest('[data-a]'), v = t && t.dataset.a;
+      if (e.target === hit) v = 'open';
+      if (!v) return;
+      if (v === 'open') go(0, 1);
+      else if (v === 'x') go(-1, -1);
+      else if (v === 'back') go(club ? 0 : step - 1, -1);
+      else {
+        a[step] = +v;
+        if (!step && v === '3') { club = true; paint(1); } else go(step + 1, 1);
+      }
+    });
+    root.addEventListener('keydown', function (e) { if (e.key === 'Escape' && step >= 0) go(-1, -1); });
+    // a tap on the 3D closes the card
+    window.addEventListener('pointerdown', function (e) { if (step >= 0 && e.target !== host) go(-1, -1); }, true);
+
+    paint(0);
+    addEventListener('resize', place);
+    setInterval(function () { if (!document.hidden) place(); }, 400); // the panels of the demo come and go
+    setTimeout(function () { place(); box.classList.remove('wait'); if (!calm() && box.animate) box.animate([{ transform: 'translateY(-90px)' }, { transform: 'none' }], { duration: 600, easing: EASE }); }, 1200);
+  }
   if (document.body) start();
   else document.addEventListener('DOMContentLoaded', start);
 })();
