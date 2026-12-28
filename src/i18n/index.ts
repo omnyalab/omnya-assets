@@ -36,7 +36,7 @@ const en = {
     home: { title: 'Omnya Lab | Interactive 3D and architectural rendering, studio in Venice', description: 'Interactive 3D, photorealistic renderings and films for developers, agencies and architects, made from your floor plans. Studio in Venice, clients all over the world. Try the live demo.' },
     work: { title: 'Architectural rendering portfolio | Omnya Lab', description: 'Villas, penthouses, towers, hotels and resorts: interactive 3D, photorealistic renderings and films for developers, architects and interior designers.' },
     studio: { title: 'Rendering studio in Venice | Omnya Lab', description: 'Our studio in Venice turns your plans, 3D models or photos into photorealistic images, interactive 3D experiences and films.' },
-    pricing: { title: 'Interactive 3D, renders and film prices | Omnya Lab', description: 'Clear prices for interactive 3D, photorealistic renderings, films and launch packages, and a €490 pilot to start: your building with one floor to click, in 7 days.' },
+    pricing: { title: 'Interactive 3D, renders and film prices | Omnya Lab', description: 'Clear prices for interactive 3D, photorealistic renderings, films and launch packages, and a €300 demo to start: your building with one floor to click, in 7 days.' },
     contact: { title: 'Contact our rendering studio | Omnya Lab', description: 'Send us your project on WhatsApp or by email. We usually answer the same day.' },
     learn: { title: 'Learn architectural rendering | Omnya Lab' },
     project: (title: string) => `${title} | Architectural rendering by Omnya Lab`,
@@ -49,13 +49,13 @@ const en = {
   venice: 'Venice',
   dubai: 'Dubai',
   // 10/11 (Nico): "Get a free image" is gone from the site. The button is "Try the free demo" and goes to the live demo
-  // (lib/contact.ts demoHref); the first paid step is the €490 pilot, on /pricing
+  // (lib/contact.ts demoHref); the first paid step is the €300 demo, on /pricing
   cta: 'Try the free demo',
   ctaShort: 'Try the free demo',
   ctaNote: 'A tower where you pick a floor and walk into the rooms, live in your browser.',
   categories: { luxury: 'Luxury', 'real-estate': 'Real estate' } as Record<Project['category'], string>,
   nav: { work: 'Work', studio: 'Studio', pricing: 'Pricing', learn: 'Learn', club: 'The 3D Future', contact: 'Contact', home: 'Omnya Lab, home', menu: 'Open the menu', close: 'Close the menu', lang: 'Language' },
-  navNotes: { work: '2026', studio: 'How we work', pricing: 'Try one floor from €490', learn: 'PDFs and private lessons', club: 'The club, now on Skool', contact: 'Same-day answer' },
+  navNotes: { work: '2026', studio: 'How we work', pricing: 'Try one floor for €300', learn: 'PDFs and private lessons', club: 'The club, now on Skool', contact: 'Same-day answer' },
   cursor: { view: 'View', next: 'Next', play: 'Play' },
   transitions: {
     home: ['Omnya', 'Lab'],
@@ -291,7 +291,7 @@ const en = {
     description: 'Interactive 3D, images, films and launch packages, with prices that are clear from the start.',
     titleA: 'Our',
     titleB: 'prices',
-    pill: 'Try one floor from €490',
+    pill: 'Try one floor for €300',
     lead: 'The more you commission, the less you pay, on images and films and on interactive 3D too, where three projects together cost you less.',
     imagesA: 'Images',
     imagesB: 'new views from your plans',
@@ -323,7 +323,7 @@ const en = {
     i3Best: 1,
     // 10/11 (Nico): the first paid step, between the €59 pack of guides and the projects from €1,990
     // 20/11 (Nico): the pilot is called by what it is, so people get it at once
-    i3Pilot: ['Try one floor', '€490', 'Included in every project', 'Your building with one floor you can click, on a link that works on any phone, in 7 days. You pay this first, then you decide: if you go ahead with a full project within 30 days, what you paid counts as part of the first payment.'],
+    i3Pilot: ['Try one floor', '€300', 'Included in every project', 'Your building with one floor you can click, on a link that works on any phone, in 7 days. You pay this first, then you decide: if you go ahead with the full project, the €300 comes off its final price.'],
     pilotCta: 'Try one floor first',
     // 20/11 (Nico): Black Friday week, until Sunday 29/11 at 23:59 (Rome): the discount counted from the full price struck
     // (€4,900 → €2,900, €7,900 → €4,900, €2,490 → €1,490; Gulf €3,900 and €6,900) and on the films too. Shown only while html.px-bf is on (Base.astro and
@@ -704,12 +704,12 @@ const en = {
     call: 'Call',
     message: 'Send us a message',
     loading: 'Loading the calendar…',
-    howA: 'How the pilot',
+    howA: 'How the demo',
     howB: 'works',
     steps: [
       'Send us what you have: plans, a 3D model, sketches or a photo of the space.',
-      'In 7 days you get your building with one floor you can click, on a link that works on any phone, for €490.',
-      'If you go ahead within 30 days, the €490 comes off the full project.',
+      'In 7 days you get your building with one floor you can click, on a link that works on any phone, for €300.',
+      'If you go ahead, the €300 comes off the final price of your project.',
     ],
   },
   privacy: {
@@ -740,7 +740,7 @@ const it: Dict = {
     home: { title: 'Omnya Lab | 3D interattivi e render architettonici, studio a Venezia', description: '3D interattivi, render fotorealistici e video per costruttori, agenzie e architetti, fatti dalle tue piante. Studio a Venezia, clienti in tutto il mondo. Prova la demo dal vivo.' },
     work: { title: 'Portfolio render architettonici | Omnya Lab', description: 'Ville, attici, torri, hotel e resort: 3D interattivi, render fotorealistici e video per costruttori, architetti e interior designer.' },
     studio: { title: 'Studio di render a Venezia | Omnya Lab', description: 'Nel nostro studio di Venezia trasformiamo piante, modelli 3D e foto in immagini fotorealistiche, esperienze 3D interattive e video.' },
-    pricing: { title: 'Prezzi di 3D interattivi, render e video | Omnya Lab', description: 'Prezzi chiari per 3D interattivi, render fotorealistici, video e pacchetti di lancio, e un pilota da 490 € per iniziare: il tuo edificio con un piano cliccabile, in 7 giorni.' },
+    pricing: { title: 'Prezzi di 3D interattivi, render e video | Omnya Lab', description: 'Prezzi chiari per 3D interattivi, render fotorealistici, video e pacchetti di lancio, e una demo da 300 € per iniziare: il tuo edificio con un piano cliccabile, in 7 giorni.' },
     contact: { title: 'Contatta lo studio di render | Omnya Lab', description: 'Mandaci il progetto su WhatsApp o via email. Di solito rispondiamo in giornata.' },
     learn: { title: 'Corsi di render architettonici | Omnya Lab' },
     project: (title: string) => `${title} | Render architettonico di Omnya Lab`,
@@ -756,7 +756,7 @@ const it: Dict = {
   ctaNote: 'Una torre dove scegli il piano ed entri nelle stanze, dal vivo nel tuo browser.',
   categories: { luxury: 'Lusso', 'real-estate': 'Immobiliare' },
   nav: { work: 'Lavori', studio: 'Studio', pricing: 'Prezzi', learn: 'Impara', club: 'The 3D Future', contact: 'Contatti', home: 'Omnya Lab, home', menu: 'Apri il menu', close: 'Chiudi il menu', lang: 'Lingua' },
-  navNotes: { work: '2026', studio: 'Come lavoriamo', pricing: 'Prova un piano da 490 €', learn: 'PDF e lezioni private', club: 'Il club, ora su Skool', contact: 'Rispondiamo in giornata' },
+  navNotes: { work: '2026', studio: 'Come lavoriamo', pricing: 'Prova un piano a 300 €', learn: 'PDF e lezioni private', club: 'Il club, ora su Skool', contact: 'Rispondiamo in giornata' },
   cursor: { view: 'Guarda', next: 'Avanti', play: 'Play' },
   transitions: {
     home: ['Omnya', 'Lab'],
@@ -986,7 +986,7 @@ const it: Dict = {
     description: '3D interattivi, immagini, video e pacchetti di lancio, con prezzi chiari dall’inizio.',
     titleA: 'I nostri',
     titleB: 'prezzi',
-    pill: 'Prova un piano da 490 €',
+    pill: 'Prova un piano a 300 €',
     lead: 'Più ci commissioni, meno paghi, su immagini e video e anche sui 3D interattivi, dove tre progetti insieme ti costano meno.',
     imagesA: 'Immagini',
     imagesB: 'viste nuove dalle tue planimetrie',
@@ -1015,7 +1015,7 @@ const it: Dict = {
       ['Versione offline', '+490 €', 'Una versione che gira sullo schermo dell’ufficio vendite senza internet, su richiesta.'],
     ],
     i3Best: 1,
-    i3Pilot: ['Prova un piano', '490 €', 'Incluso in ogni progetto', 'Il tuo edificio con un piano cliccabile, in un link che funziona su qualsiasi telefono, in 7 giorni. Prima paghi questo, poi decidi: se entro 30 giorni vai avanti con un progetto completo, quello che hai pagato vale come parte del primo pagamento.'],
+    i3Pilot: ['Prova un piano', '300 €', 'Incluso in ogni progetto', 'Il tuo edificio con un piano cliccabile, in un link che funziona su qualsiasi telefono, in 7 giorni. Prima paghi questo, poi decidi: se vai avanti con il progetto completo, i 300 € vengono scalati dal prezzo finale.'],
     pilotCta: 'Prova prima un piano',
     bf: { tag: 'Black Friday', line: '3D interattivi, video, immagini e pacchetti, fino a 3.000 € in meno', left: 'Finisce tra', units: ['g', 'h', 'm', 's'], rows: ['1.490 €', '2.900 €', '4.900 €'], gulf: ['', '3.900 €', '6.900 €'], films: ['690 €', '1.050 €', '1.790 €'], pilot: '390 €', images: ['', '490 €', '890 €', '1.090 €', '449 € / mese'], packs: ['990 €', '1.690 €', '2.690 €'] },
     xm: { tag: 'Natale', line: 'Tutto scontato del 30%, per tutto dicembre' },
@@ -1388,11 +1388,11 @@ const it: Dict = {
     message: 'Scrivici',
     loading: 'Sto caricando il calendario…',
     howA: 'Come funziona',
-    howB: 'il pilota',
+    howB: 'la demo',
     steps: [
       'Mandaci quello che hai: piante, un modello 3D, schizzi o una foto dello spazio.',
-      'In 7 giorni ricevi il tuo edificio con un piano cliccabile, in un link che funziona su qualsiasi telefono, a 490 €.',
-      'Se vai avanti entro 30 giorni, i 490 € vengono scalati dal progetto completo.',
+      'In 7 giorni ricevi il tuo edificio con un piano cliccabile, in un link che funziona su qualsiasi telefono, a 300 €.',
+      'Se vai avanti, i 300 € vengono scalati dal prezzo finale del progetto.',
     ],
   },
   privacy: {

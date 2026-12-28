@@ -132,7 +132,7 @@ delete process.env.WA_ALLOW;
 
 // guard: today's prices pass, every other amount, the dates, the old free image and "Nicola" never leave
 for (const said of [
-  'one image is 90 €', 'the pilot is 490 € one floor of your building clickable in 7 days', 'essential is 1.390 € and signature 2.290 €',
+  'one image is 90 €', 'the pilot is 300 € one floor of your building clickable in 7 days', 'essential is 1.390 € and signature 2.290 €',
   'choose your floor starts at 3.900 €', 'the house starts at 1.990 € and the full tower launch 5.900 €', 'films are 899 € 1.490 € or 2.490 €',
   'the full guide is 5,99 €', '5.99 € for the full one', 'everything we teach is 59 €', 'the scene file is 12 €', '€1,390 for essential', '1390 eur',
 ]) ok(guard([said]) === null, `guard: today's price ok: ${said}`);
@@ -143,7 +143,7 @@ for (const said of [
 ok(guard(['we can deliver friday']) !== null, 'guard: weekday blocked');
 ok(guard(['ready by 12/11']) !== null, 'guard: date blocked');
 ok(guard(['first views in 1-2 working days']) === null, 'guard: process timing ok');
-ok(guard(['online in 7 days and if you start within 30 days the 490 € comes off']) === null, 'guard: pilot timing ok');
+ok(guard(['online in 7 days and if you start the full project the 300 € comes off']) === null, 'guard: pilot timing ok');
 ok(guard(['delivered in 4k in every format']) === null, 'guard: 4k is not money');
 ok(guard(['the free sample is one photo of your room']) !== null, 'guard: free sample offer blocked');
 ok(guard(['sure send me the plan and we make the first image free']) !== null, 'guard: first image free blocked');
@@ -158,8 +158,8 @@ const brainText = system()[0].text;
 ok(brainText.includes(KNOWLEDGE), 'the facts are in what the bot reads');
 ok(KNOWLEDGE.includes(DEMO_TOWER) && KNOWLEDGE.includes(DEMO_HOUSE), 'facts: the two free demos');
 ok(DEMO_TOWER === 'https://www.omnyalab.com/demo/choose-your-floor' && DEMO_HOUSE === 'https://www.omnyalab.com/demo/hold-to-build', 'the demo links');
-ok(/pilot, 490 €: ONE floor of THEIR building, clickable, online in 7 days/i.test(KNOWLEDGE) && /within 30 days, the 490 € comes off its price in full/.test(KNOWLEDGE), 'facts: the pilot');
-for (const price of ['90 €', '899 €', '1.490 €', '2.490 €', '1.390 €', '2.290 €', '1.990 €', '3.900 €', '5.900 €', '490 €', '5,99 €', '59 €', '12 €']) ok(KNOWLEDGE.includes(price), `facts: ${price}`);
+ok(/pilot, 300 €: ONE floor of THEIR building, clickable, online in 7 days/i.test(KNOWLEDGE) && /the 300 € always comes off its final price in full/.test(KNOWLEDGE), 'facts: the pilot');
+for (const price of ['90 €', '899 €', '1.490 €', '2.490 €', '1.390 €', '2.290 €', '1.990 €', '3.900 €', '5.900 €', '300 €', '5,99 €', '59 €', '12 €']) ok(KNOWLEDGE.includes(price), `facts: ${price}`);
 ok(PRICES.length === 13 && guard(PRICES.map((n) => `${n} €`)) === null, 'the guard knows the same 13 prices');
 // every amount written in what the bot reads is one of today's prices: no 19 €, no launch price left anywhere
 const moneyStops = brainText.split('\n').map((l) => guard([l])).filter((r) => r && r.startsWith('money:'));

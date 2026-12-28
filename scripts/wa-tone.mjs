@@ -1,7 +1,7 @@
 // Tone check with the real Claude (costs a few cents): fake leads, prints what the bot would answer.
 // Run: ~/.local/node/bin/node --env-file=.env.local scripts/wa-tone.mjs
 const { think } = await import('../api/_lib/wa-brain.js');
-// (10/11: the free image is over; these chats try the welcome, the demo, the pilot at 490 € and today's prices)
+// (10/11: the free image is over; these chats try the welcome, the demo, the pilot at 300 € and today's prices)
 const chats = [
   ['hi'],
   ['free sample'],

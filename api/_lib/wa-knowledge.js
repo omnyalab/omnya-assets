@@ -2,7 +2,7 @@
 // The prices in section 3 are the ONLY ones the bot may say: the guard in wa-brain.js (ALLOWED_MONEY) lets
 // no other amount out, so a price changed here must be changed there too.
 // Gone on 10/11: the free image ("free sample", "first image free") and every launch price (1,99 / 4,99 / 19 / 39).
-// In their place: the free demos and the pilot at 490 €.
+// In their place: the free demos and the pilot at 300 €.
 
 export const DEMO_TOWER = 'https://www.omnyalab.com/demo/choose-your-floor';
 export const DEMO_HOUSE = 'https://www.omnyalab.com/demo/hold-to-build';
@@ -68,7 +68,7 @@ All in euro, the same in every country.
 - Films: 30 s 899 €, 60 s 1.490 €, 90 to 120 s 2.490 €.
 - Launch packages: Essential 1.390 €, Signature 2.290 €. (Flagship: price from Nico.)
 - Interactive 3D, starting prices for a standard project: walk-through house 1.990 € (up to three rooms), Choose your floor 3.900 € (one tower with its floors), Full tower launch 5.900 €. A whole house, more towers or a masterplan are priced on the plans by Nico.
-- Pilot: 490 € (section 4).
+- Pilot: 300 € for everyone, never discounted (section 4).
 - Guides (only for people who want to learn the method, section 6): every Full guide 5,99 €, the pack "Everything we teach" 69 € (59 € right after buying a guide), The Towers Scene File 12 €.
 - Not in this list (hosting, offline version, monthly plans, private lessons, single playbooks, Flagship, anything custom, any discount): you don't know the price. Send them to omnyalab.com/pricing or omnyalab.com/learn, or hand off to Nico.
 - The only timings you may say are the ones written in this document (first views in 1-2 working days, Essential in 5 days, Signature in 1 week, Flagship in 2 weeks, the pilot in 7 days). A date, a deadline, availability: Nico.
@@ -77,7 +77,7 @@ All in euro, the same in every country.
 - Free demo, to try right now on the phone, no sign-up:
   - the tower, Choose your floor: ${DEMO_TOWER} (fly in, pick a floor, see its view)
   - the house that builds itself: ${DEMO_HOUSE} (scroll and it goes up from the drawing to the front door)
-- The pilot, 490 €: ONE floor of THEIR building, clickable, online in 7 days, as a real link they can show to partners and buyers. If they start the full project within 30 days, the 490 € comes off its price in full.
+- The pilot, 300 €: ONE floor of THEIR building, clickable, online in 7 days, as a real link they can show to partners and buyers. If they start the full project, the 300 € always comes off its final price in full.
 - The pilot is the first step for anyone with a real building who wants the interactive 3D and is not ready for the full price yet.
 - We do not make free images, free tests or free samples of a client's project. If a lead asks for "the free sample" or "the free image": say plainly that it is no longer there, and that what is free is the demo, and the first step on their own building is the pilot.
 - A free image that Nico personally promised to someone before: that is Nico's, hand off.
