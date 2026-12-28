@@ -203,6 +203,8 @@
       if (box.getAnimations) box.getAnimations().forEach(function (x) { x.cancel(); });
       box.style.transition = 'none';
       box.classList.toggle('open', step >= 0);
+      // some demos hide this host while a floor or a window is open: an open card is always seen
+      ['display:block', 'opacity:1', 'visibility:visible', 'transition:none'].forEach(function (x) { x = x.split(':'); if (step >= 0) host.style.setProperty(x[0], x[1], 'important'); else host.style.removeProperty(x[0]); });
       if (step < 0) { box.removeAttribute('role'); box.removeAttribute('aria-label'); } else { box.setAttribute('role', 'dialog'); box.setAttribute('aria-label', T.ask); }
       box.innerHTML = html();
       place();
@@ -234,6 +236,13 @@
       }
     });
     root.addEventListener('keydown', function (e) { if (e.key === 'Escape' && step >= 0) go(-1, -1); });
+    // 28/12 (Nico): CONTACT, BOOK A VIEWING and BOOK A CALL inside a demo open the same card, instead of a WhatsApp message that says nothing
+    if (!partner) window.addEventListener('click', function (e) {
+      var b = e.target && e.target.closest && e.target.closest('[data-book],[data-act="book"]');
+      if (!b) return;
+      e.preventDefault(); e.stopImmediatePropagation();
+      go(0, 1);
+    }, true);
     // a tap on the 3D closes the card
     window.addEventListener('pointerdown', function (e) { if (step >= 0 && e.target !== host) go(-1, -1); }, true);
 
