@@ -33,7 +33,7 @@ const ENDS = Date.parse('2026-12-31T23:59:59+01:00');
 // open since 23/12 at 15:00 (Nico: «mettila già online»); the tests before that hour carry a token whose sha256 is here (the token is not in the repo)
 const OPENS_AT = Date.parse('2026-12-23T15:00:00+01:00'), TEST = '9d91b97f24046c702329c5e58c01755a4d8f15f64148067e2a8c2352f7820846';
 const testing = (b) => typeof b.test === 'string' && b.test.length > 20 && createHash('sha256').update(b.test).digest('hex') === TEST;
-const DAY = 86_400, KEEP = 30 * DAY, LINK = 7 * DAY, OPENS = 8, MAILS = 3;
+const DAY = 86_400, KEEP = 30 * DAY, LINK = 7 * DAY, OPENS = 40, MAILS = 3;   // 28/12 (Nico): was 8, and winners who opened it a few times on the phone found it closed
 // a day, for one address AND one kind of phone together: on mobile networks thousands of people share the same address, so the address alone would shut out real followers
 const SPINS = 5000, CLAIMS = 2000;   // 24/12 (Nico: «anche di più di 200»): were 12 and 5, but thousands open a reel from the same mobile network. One guide per mailbox is the real lock
 const THROWAWAY = /(^|\.)(mailinator|guerrillamail|guerrillamailblock|sharklasers|grr|10minutemail|10minutesmail|temp-mail|tempmail|tempmailo|tempr|yopmail|trashmail|getnada|nada|maildrop|dispostable|throwawaymail|mintemail|mohmal|fakeinbox|emailondeck|moakt|mail-temp|minuteinbox|tmpmail|spamgourmet|burnermail|inboxkitten|mailnesia|mytemp|discard|33mail|1secmail|dropmail|emailfake|linshiyouxiang)\.[a-z.]{2,10}$/i;
