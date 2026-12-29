@@ -53,10 +53,13 @@ async function open(type, email) {
 /** True when this email has a paid lesson of this kind still to book. */
 export const canBook = async (type, email) => (await open(type, email)).length > 0;
 
-/** Takes one paid lesson for this booking. Returns what gives it back, or null when there is none. */
+/** Gives a payment back, so it can book again (the booking failed or was taken off). */
+export const giveBack = (id) => kv('DEL', key(id));
+
+/** Takes one paid lesson for this booking. Returns the id of its payment, or null when there is none. */
 export async function claim(type, email, bookingId) {
   for (const p of await open(type, email)) {
-    if ((await kv('SET', key(p.id), bookingId, 'NX')) === 'OK') return () => kv('DEL', key(p.id));
+    if ((await kv('SET', key(p.id), bookingId, 'NX')) === 'OK') return p.id;
   }
   return null;
 }

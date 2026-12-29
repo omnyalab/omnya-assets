@@ -187,6 +187,24 @@ export async function record(ranges, id, details) {
   await redis('ZREMRANGEBYSCORE', `${P}booked`, '-inf', Date.now() - 35 * 86_400_000);
 }
 
+/** Takes a booking off the diary (29/12): its times are free again. Returns its details, or null when there is none. */
+export async function unrecord(id) {
+  const rows = (hasStore() ? await redis('ZRANGEBYSCORE', `${P}booked`, '-inf', '+inf') : mem.booked).filter((r) => r.split('|')[2] === id);
+  if (!rows.length) return null;
+  const ranges = rows.map((r) => r.split('|').map(Number)).map(([s, e]) => [s, e]);
+  const raw = hasStore() ? await redis('GET', `${P}booking:${id}`) : mem.details.get(id);
+  const details = typeof raw === 'string' ? JSON.parse(raw) : raw || {};
+  if (hasStore()) {
+    await redis('ZREM', `${P}booked`, ...rows);
+    await redis('DEL', `${P}booking:${id}`);
+  } else {
+    mem.booked = mem.booked.filter((r) => !rows.includes(r));
+    mem.details.delete(id);
+  }
+  await unhold(ranges);
+  return { ...details, id, ranges };
+}
+
 /** Every booking from `from` on, one row per call, with its details: for Nico's calendar feed. */
 export async function bookingsSince(from) {
   const rows = hasStore() ? await redis('ZRANGEBYSCORE', `${P}booked`, from, '+inf') : mem.booked;

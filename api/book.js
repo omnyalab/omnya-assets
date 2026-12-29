@@ -5,9 +5,9 @@
 import { randomUUID } from 'node:crypto';
 import { types } from './_lib/config.js';
 import { freeSlots } from './_lib/slots.js';
-import { hold, unhold, record } from './_lib/store.js';
+import { hold, unhold, record, unrecord } from './_lib/store.js';
 import { sendBooking } from './_lib/mail.js';
-import { needsPayment, canBook, claim } from './_lib/lessons.js';
+import { needsPayment, canBook, claim, giveBack } from './_lib/lessons.js';
 
 const json = (body, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } });
@@ -20,6 +20,24 @@ const validTz = (tz) => {
     return false;
   }
 };
+
+// DELETE /api/book { id }, header x-key: IG_ADMIN_KEY → takes a booking off (29/12): the times are free again and a paid
+// lesson can be booked again. No email leaves: the client is told by hand. The id is in the UID of /api/calendar.
+export async function DELETE(request) {
+  const key = process.env.IG_ADMIN_KEY;
+  if (!key || request.headers.get('x-key') !== key) return new Response('Not found', { status: 404 });
+  const { id } = await request.json().catch(() => ({}));
+  if (!/^[a-z0-9-]{8,40}$/i.test(String(id || ''))) return json({ error: 'bad' }, 400);
+  try {
+    const b = await unrecord(id);
+    if (!b) return json({ error: 'no booking' }, 404);
+    if (b.lesson) await giveBack(b.lesson);
+    return json({ ok: true, type: b.type, name: b.name, ranges: b.ranges });
+  } catch (e) {
+    console.error('[book] cancel', e.message);
+    return json({ error: 'store' }, 502);
+  }
+}
 
 export async function POST(request) {
   let b;
@@ -74,16 +92,16 @@ export async function POST(request) {
   if (!(await hold(ranges, id))) return json({ error: 'taken' }, 409);
 
   // the payment is used up here: two bookings at the same moment can't share it
-  let giveBack = null;
+  let lesson = null;
   if (needsPayment(type)) {
     try {
-      giveBack = await claim(type, email, id);
+      lesson = await claim(type, email, id);
     } catch (e) {
       console.error('[book] claim', e.message);
       await unhold(ranges);
       return json({ error: 'payment' }, 503);
     }
-    if (!giveBack) {
+    if (!lesson) {
       await unhold(ranges);
       return json({ error: 'unpaid' }, 402);
     }
@@ -95,11 +113,11 @@ export async function POST(request) {
   } catch (e) {
     console.error('[book] mail', e);
     await unhold(ranges);
-    if (giveBack) await giveBack();
+    if (lesson) await giveBack(lesson);
     return json({ error: 'mail' }, 502);
   }
   try {
-    await record(ranges, id, { ...booking, at: Date.now() });
+    await record(ranges, id, { ...booking, ...(lesson ? { lesson } : {}), at: Date.now() });
   } catch (e) {
     console.error('[book] record', e);
   }
