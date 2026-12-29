@@ -1,0 +1,42 @@
+// 29/12: no payment, no booking. A fake Stripe and the memory store: nothing leaves the computer.
+//   node scripts/prova-lezioni.mjs
+delete process.env.KV_REST_API_URL; delete process.env.UPSTASH_REDIS_REST_URL; delete process.env.STRIPE_SECRET_KEY; delete process.env.RESEND_API_KEY;
+const { useStripe, canBook, claim } = await import('../api/_lib/lessons.js');
+const { POST } = await import('../api/book.js');
+const SES = 'plink_1UXGCfATIF7pxfqfE1lzTl1r', BLD = 'plink_1UXGEAATIF7pxfqfHXAQ8wwA', UPG = 'plink_1UXGKXATIF7pxfqfoq9mtMx1';
+let n = 0; const s = (link, email, x = {}, ch = {}) => ({ link, id: `cs_${++n}`, created: n, payment_status: 'paid', customer_details: { email }, payment_intent: { latest_charge: { refunded: false, amount_refunded: 0, disputed: false, ...ch } }, ...x });
+const rows = [s(SES, 'Paid@Test.com'), s(SES, 'back@test.com', {}, { refunded: true, amount_refunded: 19000 }), s(SES, 'part@test.com', {}, { amount_refunded: 100 }), s(SES, 'wait@test.com', { payment_status: 'unpaid' }), s(BLD, 'build@test.com'), s(SES, 'up@test.com'), s(UPG, 'up@test.com'), s(SES, 'due@test.com'), s(SES, 'due@test.com'), s(SES, 'slip@gmial.com')];
+useStripe({ checkout: { sessions: { list: ({ payment_link }) => ({ async *[Symbol.asyncIterator]() { yield* rows.filter((r) => r.link === payment_link); } }) } } });
+let bad = 0; const see = (name, ok) => { if (!ok) bad++; console.log(ok ? 'ok ' : 'BAD', name); };
+const post = async (b) => (await POST(new Request('http://x/api/book', { method: 'POST', body: JSON.stringify(b) }))).status;
+see('nobody paid', !(await canBook('session', 'pankaj@test.com')));
+see('paid, any case', await canBook('session', 'paid@test.com'));
+see('paid a Session, wants a Build', !(await canBook('build', 'paid@test.com')));
+see('refunded', !(await canBook('session', 'back@test.com')));
+see('partly refunded', !(await canBook('session', 'part@test.com')));
+see('payment not finished', !(await canBook('session', 'wait@test.com')));
+see('Build', await canBook('build', 'build@test.com'));
+see('upgraded: Build yes', await canBook('build', 'up@test.com'));
+see('upgraded: Session no', !(await canBook('session', 'up@test.com')));
+see('slip in the address', await canBook('session', 'slip@gmail.com'));
+const two = await Promise.all([claim('session', 'paid@test.com', 'a'), claim('session', 'paid@test.com', 'b')]);
+see('same payment twice at once: one only', two.filter(Boolean).length === 1);
+see('used', !(await canBook('session', 'paid@test.com')));
+await two.find(Boolean)(); see('given back', await canBook('session', 'paid@test.com'));
+await claim('session', 'due@test.com', 'a'); see('two lessons, one left', await canBook('session', 'due@test.com'));
+await claim('session', 'due@test.com', 'b'); see('two lessons, none left', !(await canBook('session', 'due@test.com')));
+const start = Date.now() + 3 * 86400000;
+see('api: booking a Session unpaid → 402', (await post({ type: 'session', name: 'P', email: 'pankaj@test.com', starts: [start] })) === 402);
+see('api: booking a Build unpaid → 402', (await post({ type: 'build', name: 'P', email: 'pankaj@test.com', starts: [start, start + 86400000] })) === 402);
+see('api: check unpaid → 402', (await post({ type: 'session', email: 'pankaj@test.com', check: true })) === 402);
+see('api: check paid → 200', (await post({ type: 'session', email: 'PAID@test.com', check: true })) === 200);
+see('api: check on the free call → 400', (await post({ type: 'call', email: 'a@test.com', check: true })) === 400);
+const free = await import('../api/_lib/slots.js').then((m) => m.freeSlots('session')).catch((e) => (console.log('   calendar:', e.message), []));
+if (free.length) {
+  see('api: paid books → 200', (await post({ type: 'session', name: 'P', email: 'paid@test.com', starts: [free[0]] })) === 200);
+  see('api: same payment again → 402', (await post({ type: 'session', name: 'P', email: 'paid@test.com', starts: [free.at(-1)] })) === 402);
+  const c = await import('../api/_lib/slots.js').then((m) => m.freeSlots('call'));
+  see('api: the free call still books with no payment → 200', (await post({ type: 'call', name: 'P', email: 'client@test.com', starts: [c.at(-1)] })) === 200);
+} else see('calendar for the test', false);
+useStripe(null); see('Stripe not answering → 503, nothing booked', (await post({ type: 'session', name: 'P', email: 'build@test.com', starts: [start] })) === 503);
+console.log(bad ? `\n${bad} BAD` : '\nall ok'); process.exit(bad ? 1 : 0);

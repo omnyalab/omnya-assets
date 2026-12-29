@@ -3,7 +3,7 @@
 
 import { lenis, reduced } from './core';
 
-type Strings = Record<'busy' | 'full' | 'nth' | 'second' | 'change' | 'none' | 'error' | 'retry' | 'sending' | 'confirm' | 'taken' | 'failed' | 'bad', string>;
+type Strings = Record<'busy' | 'full' | 'nth' | 'second' | 'change' | 'none' | 'error' | 'retry' | 'sending' | 'confirm' | 'taken' | 'failed' | 'bad' | 'checking' | 'go' | 'badEmail' | 'noCheck', string>;
 
 const goTo = (el: HTMLElement, offset = -100) => {
   if (lenis && !reduced) lenis.scrollTo(el, { duration: 1, offset });
@@ -210,6 +210,14 @@ function init(root: HTMLElement) {
         status.textContent = T.taken;
         return;
       }
+      if (r.status === 402) {
+        // the lesson was used or refunded in the meantime: back to the email of the payment
+        picks = [];
+        form.hidden = true;
+        picksEl.hidden = true;
+        lock(true);
+        return;
+      }
       if (!r.ok) throw new Error(String(r.status));
       form.hidden = true;
       picksEl.hidden = true;
@@ -230,5 +238,48 @@ function init(root: HTMLElement) {
     }
   });
 
-  load();
+  // a lesson: first the email of the payment, then the calendar (29/12)
+  const gate = root.querySelector<HTMLFormElement>('[data-paid]');
+  function lock(unpaid = false) {
+    if (!gate) return;
+    gate.hidden = false;
+    status.hidden = true;
+    cal.hidden = true;
+    gate.querySelector<HTMLElement>('[data-unpaid]')!.hidden = !unpaid;
+  }
+  if (!gate) {
+    load();
+    return;
+  }
+  const gateErr = gate.querySelector<HTMLElement>('[data-paid-err]')!;
+  const gateBtn = gate.querySelector<HTMLButtonElement>('[data-paid-submit]')!;
+  const gateLabel = gate.querySelector<HTMLElement>('[data-paid-label]')!;
+  gate.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const email = String(new FormData(gate).get('paid') || '').trim();
+    gateErr.textContent = '';
+    lock();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
+      gateErr.textContent = T.badEmail;
+      return;
+    }
+    gateBtn.disabled = true;
+    gateLabel.textContent = T.checking;
+    try {
+      const r = await fetch('/api/book', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ type, email, check: true }) });
+      if (r.status === 402) return lock(true);
+      if (!r.ok) throw new Error(String(r.status));
+      // the invitation goes to the email that paid
+      const field = form.querySelector<HTMLInputElement>('[name="email"]')!;
+      field.value = email;
+      field.readOnly = true;
+      gate.hidden = true;
+      load();
+    } catch {
+      gateErr.textContent = T.noCheck;
+    } finally {
+      gateBtn.disabled = false;
+      gateLabel.textContent = T.go;
+    }
+  });
 }

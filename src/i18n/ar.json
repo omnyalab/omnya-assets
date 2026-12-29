@@ -333,8 +333,6 @@
  "Paid": "تم الدفع",
  "Paid, thank you. If your download doesn’t show up here, write to us on WhatsApp or at support@omnyalab.com with the email you paid with and we send it to you in a few minutes.": "تم الدفع، شكرًا لك. إن لم يظهر ملفك هنا، راسلنا عبر WhatsApp أو على support@omnyalab.com بالبريد الذي دفعت به، ونرسله لك خلال دقائق.",
  "Paid. Now pick the day and time of your call.": "تم الدفع. اختر الآن يوم مكالمتك ووقتها.",
- "Paid. Now pick the day and time of your lesson: the invitation and the video link arrive by email.": "تم الدفع. اختر الآن يوم الدرس ووقته: ستصلك الدعوة ورابط الفيديو عبر البريد الإلكتروني.",
- "Paid. The Build is two calls of 90 minutes: pick the first one, then the second.": "تم الدفع. تتكوّن باقة Build من مكالمتين مدة كل منهما 90 دقيقة: اختر الأولى، ثم الثانية.",
  "Paid. Your 3D scene is ready, download it here.": "تم الدفع. مشهدكم 3D جاهز، حمّلوه من هنا.",
  "Paid. Your PDF is ready, download it here.": "تم الدفع. ملف PDF جاهز، حمّله من هنا.",
  "Paid. Your files are ready, download them here.": "تم الدفع. ملفاتك جاهزة، حمّلها من هنا.",
@@ -619,5 +617,11 @@
  "How payment works ‖ and when you get your project": "كيف يتم الدفع ‖ ومتى تستلم مشروعك",
  "Up to and including €1,000": "حتى 1,000 يورو شاملةً",
  "Above €1,000": "أكثر من 1,000 يورو",
- "at the first proof": "عند المعاينة الأولى"
+ "at the first proof": "عند المعاينة الأولى",
+ "Once your lesson is paid, write the email you paid with and pick the day and time: the invitation and the video link arrive by email.": "بعد دفع ثمن الدرس، اكتب البريد الإلكتروني الذي دفعت به واختر اليوم والوقت: ستصلك الدعوة ورابط الفيديو عبر البريد الإلكتروني.",
+ "Once your Build is paid, write the email you paid with and pick the two calls of 90 minutes: the first one, then the second.": "بعد دفع ثمن Build، اكتب البريد الإلكتروني الذي دفعت به واختر المكالمتين، مدة كل منهما 90 دقيقة: الأولى ثم الثانية.",
+ "There’s no paid lesson to book with this email. Try the one you used at the checkout, or": "لا يوجد درس مدفوع للحجز بهذا البريد. جرّب البريد الذي استخدمته عند الدفع، أو",
+ "get your lesson first": "اشترِ درسك أولًا",
+ "Check your email.": "تحقّق من بريدك الإلكتروني.",
+ "We couldn’t check the payment. Try again in a minute.": "تعذّر التحقق من الدفع. حاول مرة أخرى بعد دقيقة."
 }

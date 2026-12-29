@@ -2,8 +2,10 @@
 // Our own booking widget (it replaced Calendly): the free days, the free times in the visitor's
 // time zone, then name and email. The times come from /api/slots (Nico's hours minus his Outlook
 // calendar minus what was booked here); /api/book books and sends the invites. See scripts/booker.ts.
+// 29/12 (Nico): a lesson is paid first. Its page asks for the email used at the payment, and the calendar opens only when
+// Stripe has a paid lesson with that email still to book. The server checks it again at the booking (api/book.js).
 import Arrow from './Arrow.astro';
-import { t, langFromPath } from '../i18n';
+import { t, langFromPath, localize } from '../i18n';
 
 interface Props {
   type: 'call' | 'session' | 'build';
@@ -11,12 +13,28 @@ interface Props {
 const { type } = Astro.props;
 const lang = langFromPath(Astro.url.pathname);
 const B = t(lang).book;
-const strings = { busy: B.busy, full: B.full, nth: B.nth, second: B.second, change: B.change, none: B.none, error: B.error, retry: B.retry, sending: B.sending, confirm: B.confirm, taken: B.taken, failed: B.failed, bad: B.bad };
+const strings = { busy: B.busy, full: B.full, nth: B.nth, second: B.second, change: B.change, none: B.none, error: B.error, retry: B.retry, sending: B.sending, confirm: B.confirm, taken: B.taken, failed: B.failed, bad: B.bad, checking: B.checking, go: B.paidGo, badEmail: B.badEmail, noCheck: B.noCheck };
+const paid = type !== 'call';
 ---
 
 <div class="bkg" data-booker data-type={type} data-lang={lang} data-t={JSON.stringify(strings)}>
   <div class="bkg__picks" data-picks hidden></div>
-  <p class="bkg__status" data-status role="status">{B.loading}</p>
+  {
+    paid && (
+      <form class="bkg__form" data-paid novalidate>
+        <label class="bkg__field bkg__field--wide">
+          <span>{B.paidEmail}</span>
+          <input name="paid" type="email" autocomplete="email" inputmode="email" required maxlength="200" />
+        </label>
+        <div class="bkg__send">
+          <button class="btn btn--fill" type="submit" data-paid-submit><span data-paid-label>{B.paidGo}</span> <Arrow /></button>
+          <p class="bkg__err" data-paid-err role="alert"></p>
+          <p class="bkg__err" data-unpaid hidden>{B.unpaid} <a class="u" style="text-decoration: underline" href={localize('/learn', lang)}>{B.unpaidLink}</a></p>
+        </div>
+      </form>
+    )
+  }
+  <p class="bkg__status" data-status role="status" hidden={paid}>{B.loading}</p>
 
   <div class="bkg__cal" data-cal hidden>
     <div class="bkg__days" data-days data-lenis-prevent></div>
