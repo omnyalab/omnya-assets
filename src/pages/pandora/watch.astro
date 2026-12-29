@@ -702,7 +702,7 @@ dots.forEach((d, i) => d.addEventListener('click', () => { if (innerWidth < 820)
 
 // the site: who just left their email (OptIn keeps it for this tab only), the real Stripe Checkout, the link as a fallback
 // 3/12 (Nico): Get everything back to €69 (the Christmas pack, same link as every page) and fs = the Full + the 3D Builder skill €9.99
-const LINK = {'full': 'https://buy.stripe.com/5kQ7sK84J9Ak19s0HX8so1E', 'fs': 'https://buy.stripe.com/aFabJ03Ot27S19s76l8so1F', 'all': 'https://buy.stripe.com/28EaEWdp38wg8BU3U98so1k', 'bf': 'https://buy.stripe.com/28EaEWdp38wg8BU3U98so1k'}, PID = {'full': 'full-opus', 'fs': 'full-opus-skill', 'all': 'everything', 'bf': 'everything'}
+const LINK = {'full': 'https://buy.stripe.com/5kQ7sK84J9Ak19s0HX8so1E', 'fs': 'https://buy.stripe.com/aFabJ03Ot27S19s76l8so1F', 'all': 'https://buy.stripe.com/28EaEWdp38wg8BU3U98so1k', 'bf': 'https://buy.stripe.com/28EaEWdp38wg8BU3U98so1k'}, PID = {'full': 'full-pandora', 'fs': 'full-pandora-skill', 'all': 'everything-pandora', 'bf': 'everything-pandora'}
 let who = {}; try { who = JSON.parse(sessionStorage.getItem('omnya-watch') || '{}') } catch (e) {}
 const em = document.querySelector('[data-em]'), cn = document.querySelector('[data-cn]')
 if (who.email) em.value = who.email
@@ -803,7 +803,7 @@ loadStripe().catch(() => {})
     if (!actions) return payBtn.click() // no card inside the page: the €9.99 payment link
     payBtn.disabled = true; perr.textContent = ''
     try {
-      const r = await actions.runServerUpdate(() => fetch('/api/embed-checkout', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ update: csNow, p: 'full-opus-skill' }) }).then(x => { if (!x.ok) throw new Error('no update ' + x.status); return x.json() }))
+      const r = await actions.runServerUpdate(() => fetch('/api/embed-checkout', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ update: csNow, p: 'full-pandora-skill' }) }).then(x => { if (!x.ok) throw new Error('no update ' + x.status); return x.json() }))
       if (r && r.type === 'error') throw r.error
       payBtn.disabled = false; payBtn.click()
     } catch (x) {

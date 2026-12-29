@@ -79,6 +79,10 @@ const P = {
   // 28/12 (Nico, /nayra, word VILLA): the same two prices of /opus, sold from the villa pages; edition 'villa' delivers the PDF with the villa cover
   'full-nayra': { items: ['price_1UrKezATIF7pxfqfO9078SY6'], url: '/nayra/thanks/', edition: 'villa' },
   'full-nayra-skill': { items: ['price_1UrKt7ATIF7pxfqfLORc3cot'], url: '/nayra/thanks/', edition: 'villa' },
+  // 29/12 (Nico, /pandora, word OPUS): the same prices of /opus, sold from the Pandora pages; edition 'pandora' delivers the PDF with the Pandora tower on the cover
+  'full-pandora': { items: ['price_1UrKezATIF7pxfqfO9078SY6'], url: '/pandora/thanks/', edition: 'pandora' },
+  'full-pandora-skill': { items: ['price_1UrKt7ATIF7pxfqfLORc3cot'], url: '/pandora/thanks/', edition: 'pandora' },
+  'everything-pandora': { items: ['price_1UhBkTATIF7pxfqfGSKIrNIk'], back: 'everything', edition: 'pandora' },
   // 28/12 (Nico): on /nayra/watch «Get everything» is €59 until midnight of 31 December (Rome), the «Everything we teach» price
   // of 9/11 with the villa edition of the Opus guide; after that the page asks for 'everything' (€69)
   'everything-nayra': { items: ['price_1UZlPGATIF7pxfqf9vf0kJhG'], back: 'everything', edition: 'villa', until: Date.parse('2027-01-01T00:00:00+01:00') },
@@ -108,7 +112,7 @@ const P = {
 // 3/12 (Nico): the only swaps an open session may make, and only from the page that opened it: the Full Mastery (€5.99)
 // becomes the Full + the 3D Builder skill (€9.99) when the buyer says yes in the pop-up after tapping Pay. Stripe changes
 // the amount of the same session, so the card they already typed stays where it is (actions.runServerUpdate on the page)
-const UPGRADE = { 'full-nayra-skill': 'full-nayra', 'full-mastery-skill': 'full-mastery', 'full-jet-skill': 'full-jet', 'full-tower-skill': 'full-tower', 'full-opus-skill': 'full-opus' };
+const UPGRADE = { 'full-pandora-skill': 'full-pandora', 'full-nayra-skill': 'full-nayra', 'full-mastery-skill': 'full-mastery', 'full-jet-skill': 'full-jet', 'full-tower-skill': 'full-tower', 'full-opus-skill': 'full-opus' };
 
 async function upgrade(body) {
   const to = String(body.p || ''), from = UPGRADE[to];
