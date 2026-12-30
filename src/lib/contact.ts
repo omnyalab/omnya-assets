@@ -27,7 +27,7 @@ export const contact = {
 
 /** The live demo the site sends people to. 4/12 (Nico): Burj Al Waha, the newest tower, where you pick a floor and walk into the rooms;
  *  the old SAMAR choose-your-floor stays online but no button points to it any more.
- *  30/12 (Nico): the free demo is the Kilvan tower, the same as the home hero, in the three languages. */
+ *  30/12 (Nico): the free demo is the Kilvan tower, in the three languages. */
 export const demoHref = (lang: Lang) => `${lang === 'en' ? '' : `/${lang}`}/demo/kilvan/`;
 
 export function sampleLinks(lang: Lang) {

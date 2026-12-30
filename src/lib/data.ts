@@ -68,12 +68,12 @@ export type WorkItem = { p?: Project; i3?: I3Id };
 // show everything we make and not only the 3D. Burj Al Waha first (now with the rooms you look around), then
 // The Townhall, Alta Selva, the penthouse with Davide Algranti, and so on. Out of the grids (their pages stay
 // online): the old SAMAR floor (tower), the three towers (towers) and Æther, the oldest and closest to the others.
-// 30/12 (Nico): only the newest 3D stay in the grids, Kilvan first. Out (their pages stay online): Alta Selva, Marina Wave,
+// 30/12 (Nico): Kilvan is only the free demo, not a card. Out of the grids (their pages stay online): Alta Selva, Marina Wave,
 // Burj Al Ballur, the stadium and the house that goes up.
 const MIX: (`3d:${I3Id}` | string)[] = [
-  '3d:kilvan', '17_the_townhall',
-  '3d:waha', '01_penthouse_dubai',
-  '3d:cresta', '05_corfu_resort',
+  '3d:waha', '17_the_townhall',
+  '3d:cresta', '01_penthouse_dubai',
+  '05_corfu_resort',
   '24_dana',   /* DANA is vertical: it goes where the grid has a narrow place, Elvira (wide) in the wide one */
   '07_elvira_dubai',
   '25_casa_cresta',
@@ -93,8 +93,7 @@ export function workMix(onlyFeatured: boolean): WorkItem[] {
   return out;
 }
 
-/** On the home the selected works are seven cards, one full turn of the grid («sennò troppa roba», Nico 10/12). Kilvan is
- *  already the hero, so its card is only on /work. */
+/** On the home the selected works are seven cards, one full turn of the grid («sennò troppa roba», Nico 10/12). */
 export function homeMix(): WorkItem[] {
-  return workMix(true).filter((it) => it.i3 !== 'kilvan').slice(0, 7);
+  return workMix(true).slice(0, 7);
 }
