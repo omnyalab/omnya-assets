@@ -1,0 +1,16 @@
+---
+// 30/12 (Nico): the free demo, /demo/kilvan/: the Kilvan tower on its own page, the one every "Try the free demo" opens
+import Base from '../layouts/Base.astro';
+import Kilvan from '../components/Kilvan.astro';
+import { langFromPath } from '../i18n';
+const lang = langFromPath(Astro.url.pathname);
+const S = {
+  en: ['Kilvan, free live 3D demo | Omnya Lab', 'Pick a home in the tower, mark it sold from the phone, then walk into floor 27 and the penthouse. Free, in your browser.'],
+  it: ['Kilvan, demo 3D dal vivo gratis | Omnya Lab', 'Scegli una casa nella torre, segnala venduta dal telefono, poi entra nel piano 27 e nella penthouse. Gratis, nel browser.'],
+  ar: ['كيلفان، عرض 3D مباشر ومجاني | Omnya Lab', 'اختر منزلاً في البرج، وضع عليه «مباع» من الهاتف، ثم ادخل إلى الطابق 27 والبنتهاوس. مجانًا ومن المتصفح.'],
+}[lang];
+---
+
+<Base page="demo" seoTitle={S[0]} description={S[1]} og="/og/kilvan.jpg" ogAlt={S[0]} footer={false}>
+  <Kilvan />
+</Base>

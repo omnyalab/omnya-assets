@@ -26,8 +26,9 @@ export const contact = {
 // Pre-filled messages follow the page language (i18n, messages).
 
 /** The live demo the site sends people to. 4/12 (Nico): Burj Al Waha, the newest tower, where you pick a floor and walk into the rooms;
- *  the old SAMAR choose-your-floor stays online but no button points to it any more (the WhatsApp bot sends the same demo). */
-export const demoHref = (lang: Lang) => `${lang === 'it' ? '/it' : ''}/demo/burj-al-waha/`;
+ *  the old SAMAR choose-your-floor stays online but no button points to it any more.
+ *  30/12 (Nico): the free demo is the Kilvan tower, the same as the home hero, in the three languages. */
+export const demoHref = (lang: Lang) => `${lang === 'en' ? '' : `/${lang}`}/demo/kilvan/`;
 
 export function sampleLinks(lang: Lang) {
   // 10/11 (Nico): no more "I'd like to request a free sample". The round WhatsApp button, the footer and the contact

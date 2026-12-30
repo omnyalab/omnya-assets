@@ -61,20 +61,22 @@ export function deliverables(p: Project) {
 }
 
 // The interactive 3D demos that can sit in the work grids (I3dCard)
-export type I3Id = 'house' | 'tower' | 'towers' | 'stadium' | 'waha' | 'aether' | 'ballur' | 'altaselva' | 'marina' | 'cresta';
+export type I3Id = 'kilvan' | 'house' | 'tower' | 'towers' | 'stadium' | 'waha' | 'aether' | 'ballur' | 'altaselva' | 'marina' | 'cresta';
 export type WorkItem = { p?: Project; i3?: I3Id };
 
 // 9/12 (Nico): the work is a mix, one interactive 3D then one project of images and films, so the first screens
 // show everything we make and not only the 3D. Burj Al Waha first (now with the rooms you look around), then
 // The Townhall, Alta Selva, the penthouse with Davide Algranti, and so on. Out of the grids (their pages stay
 // online): the old SAMAR floor (tower), the three towers (towers) and Æther, the oldest and closest to the others.
+// 30/12 (Nico): only the newest 3D stay in the grids, Kilvan first. Out (their pages stay online): Alta Selva, Marina Wave,
+// Burj Al Ballur, the stadium and the house that goes up.
 const MIX: (`3d:${I3Id}` | string)[] = [
-  '3d:waha', '17_the_townhall',
-  '3d:altaselva', '01_penthouse_dubai',
-  '3d:stadium', '05_corfu_resort',
-  '3d:marina', '24_dana',   /* DANA is vertical: it goes where the grid has a narrow place, Elvira (wide) in the wide one */
-  '3d:ballur', '07_elvira_dubai',
-  '3d:house', '25_casa_cresta',
+  '3d:kilvan', '17_the_townhall',
+  '3d:waha', '01_penthouse_dubai',
+  '3d:cresta', '05_corfu_resort',
+  '24_dana',   /* DANA is vertical: it goes where the grid has a narrow place, Elvira (wide) in the wide one */
+  '07_elvira_dubai',
+  '25_casa_cresta',
 ];
 
 /** The work in the mixed order: on the home only the featured projects, on /work every project (the rest after). */
@@ -91,10 +93,8 @@ export function workMix(onlyFeatured: boolean): WorkItem[] {
   return out;
 }
 
-/** 10/12 (Nico): on the home the selected works stop at Marina Wave (seven cards, one full turn of the grid),
- *  «sennò troppa roba», and Casa Cresta (live like Marina Wave) takes the stadium's place. /work keeps everything. */
+/** On the home the selected works are seven cards, one full turn of the grid («sennò troppa roba», Nico 10/12). Kilvan is
+ *  already the hero, so its card is only on /work. */
 export function homeMix(): WorkItem[] {
-  const all = workMix(true).map((it): WorkItem => (it.i3 === 'stadium' ? { i3: 'cresta' } : it));
-  const end = all.findIndex((it) => it.i3 === 'marina');
-  return end < 0 ? all : all.slice(0, end + 1);
+  return workMix(true).filter((it) => it.i3 !== 'kilvan').slice(0, 7);
 }
