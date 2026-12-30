@@ -69,7 +69,9 @@ const FULL_OPUS = pdf('Opus 5.6 Mastery, the full guide', 'opus-5-6-mastery.pdf'
 const FULL_OPUS_VILLA = pdf('Opus 5.6 Mastery, the full guide', 'opus-5-6-mastery-villa.pdf');
 // 29/12 (Nico, /pandora, reel «Twelve words»): the same guide with the Pandora tower on the cover; the session of the Pandora pages says edition 'pandora'
 const FULL_OPUS_PANDORA = pdf('Opus 5.6 Mastery, the full guide', 'opus-5-6-mastery-pandora.pdf');
-const EDITIONS = { villa: FULL_OPUS_VILLA, pandora: FULL_OPUS_PANDORA };
+// 30/12 (Nico, /villa-jumeirah, word VILLA): the same guide with the Jumeirah villa on the cover; the session of those pages says edition 'jumeirah' ('villa' is /nayra)
+const FULL_OPUS_JUMEIRAH = pdf('Opus 5.6 Mastery, the full guide', 'opus-5-6-mastery-jumeirah.pdf');
+const EDITIONS = { villa: FULL_OPUS_VILLA, pandora: FULL_OPUS_PANDORA, jumeirah: FULL_OPUS_JUMEIRAH };
 // 25/11: how to build a villa people choose like on Google Maps (Dubai Villa reels, word HOME)
 const FULL_VILLA = pdf('How to build a villa you pick on the map', 'full-dubai-villa-blueprint.pdf');
 // 25/11: how to build ancient Rome in one shot (Rome reels, word ROME)
@@ -165,7 +167,7 @@ const WHEEL_SKILL = {
   note: `is a skill for Claude: ${ON_CLAUDE_AI}, or unzip it into ~/.claude/skills for Claude Code, then ask "build me a prize wheel for my shop". The README inside has every step.`,
 };
 
-const EVERY = [WHEEL_SKILL, WHITE_TO_REAL, REEL, BEFORE_IT_EXISTS, PROMPTS, CHECKLIST, FULL_TOWER, FULL_3D, FULL_CITY, FULL_BUILD, FULL_TOWERS, FULL_STADIUM, FULL_MIAMI, FULL_RIYADH, FULL_PLANE, FULL_MASTERY, FULL_JET, FULL_TOWER_METHOD, FULL_VILLA, FULL_ROME, FULL_WAHA, FULL_TRAIN, FULL_OPUS, FULL_OPUS_VILLA, FULL_OPUS_PANDORA, SCENE, SKILL, MIAMI_SKILL, HOUSE_SKILL, RIYADH_KIT, PLANE_KIT, PLANE_SKILL, TOWER_SKILL, VILLA_SKILL, ROME_SKILL, TOWER_SKILL, BUILDER_3D];  // 3/12: the Tower Builder skill in every pack (the €59 counter-offer gets what the €69 Christmas pack gets)
+const EVERY = [WHEEL_SKILL, WHITE_TO_REAL, REEL, BEFORE_IT_EXISTS, PROMPTS, CHECKLIST, FULL_TOWER, FULL_3D, FULL_CITY, FULL_BUILD, FULL_TOWERS, FULL_STADIUM, FULL_MIAMI, FULL_RIYADH, FULL_PLANE, FULL_MASTERY, FULL_JET, FULL_TOWER_METHOD, FULL_VILLA, FULL_ROME, FULL_WAHA, FULL_TRAIN, FULL_OPUS, FULL_OPUS_VILLA, FULL_OPUS_PANDORA, FULL_OPUS_JUMEIRAH, SCENE, SKILL, MIAMI_SKILL, HOUSE_SKILL, RIYADH_KIT, PLANE_KIT, PLANE_SKILL, TOWER_SKILL, VILLA_SKILL, ROME_SKILL, TOWER_SKILL, BUILDER_3D];  // 3/12: the Tower Builder skill in every pack (the €59 counter-offer gets what the €69 Christmas pack gets)
 
 /** 25/11: what the members of THE 3D FUTURE find inside (/the-3d-future/inside): the course skill, the six builds of the
     Vault with their files (the same order and photos as the club page, src/components/club/data.ts DROPS) and every Full guide */
@@ -217,7 +219,7 @@ export const isPack = (name) => /everything we teach/i.test(String(name || ''));
     alone is not a guide. */
 export const oneFullGuide = (files) => {
   const pdfs = files.filter((f) => !f.kind);
-  return pdfs.length === 1 && [FULL_TOWER, FULL_3D, FULL_CITY, FULL_BUILD, FULL_TOWERS, FULL_STADIUM, FULL_MIAMI, FULL_RIYADH, FULL_PLANE, FULL_MASTERY, FULL_JET, FULL_TOWER_METHOD, FULL_VILLA, FULL_ROME, FULL_WAHA, FULL_TRAIN, FULL_OPUS, FULL_OPUS_VILLA, FULL_OPUS_PANDORA].some((g) => g.file === pdfs[0].en);
+  return pdfs.length === 1 && [FULL_TOWER, FULL_3D, FULL_CITY, FULL_BUILD, FULL_TOWERS, FULL_STADIUM, FULL_MIAMI, FULL_RIYADH, FULL_PLANE, FULL_MASTERY, FULL_JET, FULL_TOWER_METHOD, FULL_VILLA, FULL_ROME, FULL_WAHA, FULL_TRAIN, FULL_OPUS, FULL_OPUS_VILLA, FULL_OPUS_PANDORA, FULL_OPUS_JUMEIRAH].some((g) => g.file === pdfs[0].en);
 };
 
 /** One Stripe product name → the files it should deliver. Checked in order, first match wins. */
