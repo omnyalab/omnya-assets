@@ -92,7 +92,7 @@ const PIANI = [], sul = {}; for (const h of P.case) { if (!sul[h.gruppo]) { sul[
 const tel = () => !pc.matches, girato = () => innerHeight <= 520 && innerWidth > innerHeight;
 /** the tower whole and still, in the part of the screen that nothing covers */
 function piazza() { const w = app.clientWidth, h = app.clientHeight; if (!tel()) { const c = $('.foto').clientWidth, s = Math.min((h - 132) / (BASE - CIMA), (c - 116) / 440); return { s, x: c / 2 - MEZZO * s, y: Math.max(h - 240 * s, Math.min(h - 66, h / 2 + (BASE - CIMA) * s / 2)) - BASE * s }; }
-  const x1 = girato() ? fg.offsetLeft : w, y1 = girato() ? h - 8 : h - ALTA(), y0 = (girato() ? 62 : 104) + (parseFloat(getComputedStyle(app).getPropertyValue('--su')) || 0), s = Math.max(.1, Math.min((y1 - y0) / (BASE - CIMA), (x1 - 108) / 560)); return { s, x: (x1 - 84) / 2 - MEZZO * s, y: y1 - BASE * s }; }
+  const x1 = girato() ? fg.offsetLeft : w, y1 = girato() ? h - 8 : h - ALTA(), y0 = (girato() ? 62 : 104) + (parseFloat(getComputedStyle(app).getPropertyValue('--su')) || 0), aria = Math.max(20, Math.min(70, (y1 - y0) * .12)), s = Math.max(.1, Math.min((y1 - y0 - aria) / (BASE - CIMA), (x1 / 2 - 88) / 236)); return { s, x: x1 / 2 - MEZZO * s, y: y1 - aria - BASE * s }; }   // the tower in the middle, with a little ground under it
 const ALTA = () => parseFloat(getComputedStyle(fg).getPropertyValue('--alta')) || 300;
 const yP = (g) => torre.V.y + torre.cuore[sul[g][0]] * torre.V.s;
 // the knob runs beside the tower but always whole above the sheet: the lowest floors are squeezed up a little, so the thumb can always take it
@@ -145,7 +145,7 @@ const numero = (s) => { const t = s.trim().toLowerCase().replace(/\s/g, ''), m =
 function testi() { document.documentElement.lang = L; document.title = P.nome ? `${P.nome}, Omnya Lab` : 'Omnya Lab'; $('.nome').textContent = P.nome; app.querySelectorAll('[data-storico]').forEach((b) => { b.textContent = T.storico; }); $('.cima h1').textContent = P.nome; $('.cima p').textContent = T.pannello; $('.cursore').setAttribute('aria-label', T.piano); app.querySelectorAll('[data-pianta]').forEach((b) => b.setAttribute('aria-label', T.guarda)); come = ''; filtri(); fai(); const segna = () => { input.placeholder = pc.matches ? T.cercaPc : T.cerca; input.setAttribute('aria-label', input.placeholder); }; segna(); pc.onchange = () => { segna(); tutto(); }; unaCome = ''; }
 C = canale(P, dentro ? viaGenitore() : viaHttp({ progetto, chiave }), (v) => { if (!C) return; if (v && !pc.matches && v.casa === aperta && v.tipo === 'salvata') navigator.vibrate?.(12); tutto(v); }, { nome: progetto + (DEMO ? ':' + (chiave || '').slice(0, 6) : '') });
 testi(); tutto();
-if (FOTO) faiTorre($('canvas'), piazza, { grande: () => innerWidth * (devicePixelRatio || 1) > 1500 && pc.matches, nome: () => pc.matches }).then((t) => { torre = t; app.classList.add('posata'); tutto(); if (!tel()) inVista(aperta); setTimeout(scorta, 1200); });
+if (FOTO) faiTorre($('canvas'), piazza, { grande: () => innerWidth * (devicePixelRatio || 1) > 1500 && pc.matches, nome: (id) => pc.matches || (id !== 'PH' && !/B$/.test(id)) }).then((t) => { torre = t; app.classList.add('posata'); tutto(); if (!tel()) inVista(aperta); setTimeout(scorta, 1200); });
 setInterval(() => { if (!document.hidden) { lista(); storia(); if (FOTO && !C.fuori) t1(); } }, 30000);
 
 app.addEventListener('click', (ev) => { const b = ev.target.closest('button'); if (!b || b.disabled) return; const d = b.dataset, id = d.casa;
