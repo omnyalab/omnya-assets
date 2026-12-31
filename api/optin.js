@@ -29,6 +29,8 @@ const FREE = {
   // 22/12 (Nico, /opus, word OPUS): the free guide on Claude Opus 5.6, How to use Opus 5.6 to build any 3D
   'free-opus': { name: 'How to use Opus 5.6', file: '/learn/free/omnya-lab-how-to-use-opus-5-6-free.pdf' },
   // 29/12 (Nico, /pandora, Pandora reel «Twelve words», word OPUS): the same guide with the twelve words first
+  // 31/12 (Nico, /kilvan, word TOWER, reel of Kilvan on the monitor): how the video was made; free guide only, then the community
+  'free-kilvan': { name: 'How to make motion graphics with Claude', file: '/learn/free/omnya-lab-motion-graphics-with-claude-free.pdf' },
   'free-pandora': { name: 'How to use Opus 5.6', file: '/learn/free/omnya-lab-how-to-use-opus-5-6-pandora-free.pdf' },
   // 30/12 (Nico, /villa-jumeirah, villa in Jumeirah reel «Twelve words», word VILLA): the same guide, the twelve words are the ones of the villa
   'free-jumeirah': { name: 'How to use Opus 5.6', file: '/learn/free/omnya-lab-how-to-use-opus-5-6-villa-jumeirah-free.pdf' },
@@ -77,7 +79,7 @@ function mailHtml(name, f) {
 // 18/11 (Nico, board M1): the Build free PDF too, it is downloaded from the watch page
 // 20/11 (Nico: «they already have the PDF from the page, the email should be a follow-up»): Tower, Floors, Fable, Towers,
 // 3D and City too. The guide is step 1 of their watch page; the follow-up series (api/drip.js) writes from the day after.
-const NO_MAIL = new Set(['advent', 'free-stadium', 'free-miami', 'free-riyadh', 'free-build', 'free-plane', 'free-mastery', 'free-jet', 'free-tower-method', 'free-opus', 'free-pandora', 'free-jumeirah', 'free-train', 'free-nayra', 'free-villa', 'free-rome', 'free-waha', 'waitlist-3d-future',
+const NO_MAIL = new Set(['advent', 'free-stadium', 'free-miami', 'free-riyadh', 'free-build', 'free-plane', 'free-mastery', 'free-jet', 'free-tower-method', 'free-opus', 'free-pandora', 'free-kilvan', 'free-jumeirah', 'free-train', 'free-nayra', 'free-villa', 'free-rome', 'free-waha', 'waitlist-3d-future',
   'free-tower', 'free-towers', 'free-3d', 'free-city']);
 
 export async function POST(request) {
