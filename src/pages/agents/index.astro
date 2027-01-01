@@ -163,6 +163,7 @@ const C = {
   .ag-faq[open] summary::after { content: '−'; }
   .ag-faq p { margin: 0 0 18px; color: var(--mute); }
   .ag-form { display: grid; gap: 16px; }
+  .ag-form[hidden] { display: none; } /* 1/1 (Nico): after sending, only the thanks stay */
   .ag-form label { display: grid; gap: 6px; font-size: 0.95rem; }
   .ag-form label small { color: var(--mute); font-size: 0.8125rem; }
   .ag-form input:not([type='checkbox']), .ag-form select, .ag-form textarea {
