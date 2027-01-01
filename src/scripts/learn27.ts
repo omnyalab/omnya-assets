@@ -106,18 +106,38 @@ function init() {
     // phones: the WhatsApp button would sit on «Buy» and «Book»: it comes back with the questions
     document.documentElement.classList.toggle('fab-away', !wide() && root.getBoundingClientRect().bottom > innerHeight * 0.5);
   };
-  // a link of the bar or of the sheet goes straight there, without opening the cards it passes by
-  root.addEventListener('click', (e) => {
-    const a = (e.target as Element).closest<HTMLAnchorElement>('a[data-scroll-to]');
-    const i = a ? secs.findIndex((x) => '#' + x.id === a.getAttribute('href')) : -1;
-    if (i < 0) return;
+  // a link of the bar or of the sheet goes straight there, without opening the cards it passes by. The page is there at
+  // once and the camera flies by itself (learn27-3d.ts, pS): nothing is scrolling, so the next tap always works too.
+  // On a phone it answers when the finger lifts: waiting for the click lost the taps made while something still moved (Nico, 1/1/2027)
+  const stopOf = (t: EventTarget | null) => { const a = (t as Element | null)?.closest?.<HTMLAnchorElement>('a[data-scroll-to]'); return a ? secs.findIndex((x) => '#' + x.id === a.getAttribute('href')) : -1; };
+  const jump = (i: number) => {
+    closeBooks();
+    tops = secs.map(top);
     goal = i;
     clearTimeout(goalT);
-    goalT = window.setTimeout(() => { arrive(); onScroll(); }, 1900);
+    goalT = window.setTimeout(() => { arrive(); onScroll(); }, 400);
+    if (lenis) lenis.scrollTo(tops[i], { immediate: true, force: true }); else scrollTo({ top: tops[i], behavior: 'instant' });
     onScroll();
     setTimeout(() => panels[i].focus({ preventScroll: true }), 0);
+  };
+  let tap: { i: number; x: number; y: number; t: number } | null = null, tapped = 0;
+  root.addEventListener('touchstart', (e) => { const i = stopOf(e.target), f = e.touches[0]; tap = i > 0 && i < 4 && e.touches.length === 1 ? { i, x: f.clientX, y: f.clientY, t: e.timeStamp } : null; }, { ...opt, passive: true });
+  root.addEventListener('touchend', (e) => {
+    const f = e.changedTouches[0], k = tap;
+    tap = null;
+    if (!k || Math.hypot(f.clientX - k.x, f.clientY - k.y) > 18 || e.timeStamp - k.t > 900) return;
+    if (e.cancelable) e.preventDefault(); // no click after it
+    tapped = e.timeStamp;
+    jump(k.i);
+  }, { ...opt, passive: false });
+  root.addEventListener('click', (e) => {
+    const i = stopOf(e.target);
+    if (i < 1 || i > 3) return; // the questions: the page scrolls there as everywhere else (ui.ts)
+    e.preventDefault();
+    e.stopPropagation();
+    if (e.timeStamp - tapped > 600) jump(i);
   }, opt);
-  for (const e of ['wheel', 'touchmove', 'keydown']) addEventListener(e, () => { if (goal >= 0 && !reduced) arrive(); }, { ...opt, passive: true });
+  for (const e of ['wheel', 'touchmove', 'keydown']) addEventListener(e, () => { if (goal >= 0 && !tap) arrive(); }, { ...opt, passive: true });
 
   /* ---- where things are: the film's frame, the free part of the screen beside (phones: over) each card ---- */
   const probe = q('[data-l27-svh]');

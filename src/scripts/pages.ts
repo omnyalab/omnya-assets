@@ -221,6 +221,13 @@ export function lazyVideos() {
   if (matchMedia('(max-width: 820px)').matches || /iPhone|Android.+Mobile/i.test(navigator.userAgent)) {
     document.querySelectorAll<HTMLAnchorElement>('a[href="/demo/choose-your-floor/"], a[href="/it/demo/choose-your-floor/"]').forEach((a) => (a.href = a.getAttribute('href') + 'm/'));
   }
+  // 1/1/2027 (Nico: everything there at once): pictures start two screens before you reach them, phones wait too long by themselves
+  const pics = document.querySelectorAll<HTMLImageElement>('#main img[loading="lazy"]');
+  if (pics.length && !(navigator as any).connection?.saveData) {
+    const ip = new IntersectionObserver((es) => es.forEach((e) => { if (!e.isIntersecting) return; (e.target as HTMLImageElement).loading = 'eager'; ip.unobserve(e.target); }), { rootMargin: '220% 0px' });
+    pics.forEach((i) => ip.observe(i));
+    onDestroy(() => ip.disconnect());
+  }
   const vids = document.querySelectorAll<HTMLVideoElement>('video[data-lazyvideo]');
   if (!vids.length) return;
   if (reduced) return;
@@ -230,7 +237,7 @@ export function lazyVideos() {
       if (e.isIntersecting) { v.preload = 'auto'; v.play().catch(() => {}); } else v.pause();
       if (!v.dataset.on) { v.dataset.on = '1'; v.addEventListener('playing', () => v.classList.add('is-on'), { once: true }); }
     }),
-    { rootMargin: '60% 0px' }   /* 9/12: starts a little more than half a screen before the card, so it is already moving when you get there */
+    { rootMargin: '90% 0px' }   /* 9/12: starts a little more than half a screen before the card, so it is already moving when you get there */
   );
   vids.forEach((v) => io.observe(v));
   onDestroy(() => io.disconnect());

@@ -123,7 +123,9 @@ function init() {
   const size = () => {
     const keep = x; V = layer.clientHeight; T = []; const stops = phone(); LEN.reduce((a, l) => (T.push(a * V), a + l), 0); root.style.height = stops ? '' : `${(LEN.reduce((a, b) => a + b, 0) + 1) * V}px`; root.classList.toggle('is-steps', stops); top0 = root.getBoundingClientRect().top + scrollY;
     const s = scene.getBoundingClientRect(); W = s.width; H = s.height; house.gl.setPixelRatio(Math.min(devicePixelRatio, phone() ? ratio : 1.75)); house.gl.setSize(W, H, false);
-    const L = layer.getBoundingClientRect(), of = (at: string) => { const was = root.dataset.at; root.dataset.at = at; const r = room.getBoundingClientRect(); root.dataset.at = was; return { x: r.left - L.left, y: r.top - L.top, w: r.width, h: r.height }; }; RQ = ['0', '1', '2', '3', '4'].map(of); F = RQ[4]; const was = root.dataset.at; root.dataset.at = '3'; cells = cellE.map((c) => { const r = c.getBoundingClientRect(); return { x: r.left - L.left, y: r.top - L.top, w: r.width, h: r.height }; }); root.dataset.at = was; x = keep; rooms.length; kick();
+    const L = layer.getBoundingClientRect(), of = (at: string) => { const was = root.dataset.at; root.dataset.at = at; const r = room.getBoundingClientRect(); root.dataset.at = was; return { x: r.left - L.left, y: r.top - L.top, w: r.width, h: r.height }; }; RQ = ['0', '1', '2', '3', '4'].map(of);
+    // phones: the plan stands in the middle of the free space, between the words and the scroll line (Nico, 1/1/2027)
+    if (phone()) { const b = openH.offsetTop + openH.offsetHeight + 30, c = cue.offsetTop - 22; if (c - b > 130) RQ[0] = { x: 2, y: b, w: W - 4, h: c - b }; } F = RQ[4]; const was = root.dataset.at; root.dataset.at = '3'; cells = cellE.map((c) => { const r = c.getBoundingClientRect(); return { x: r.left - L.left, y: r.top - L.top, w: r.width, h: r.height }; }); root.dataset.at = was; x = keep; rooms.length; kick();
   };
   const put = (i: number) => { const s = String(i); if (root.dataset.at === s) return; root.dataset.at = s;  };
   /* ---- looking around, in the interactive part ---- */
@@ -139,7 +141,7 @@ function init() {
     if (steps && (g !== x || play)) { const ms = now - prev; if (ms < 120) { slow += (ms - slow) * 0.06; if (slow > 21 && ratio > 1.2 && now - cut > 900) { ratio -= 0.25; cut = now; slow = 16; house.gl.setPixelRatio(Math.min(devicePixelRatio, ratio)); house.gl.setSize(W, H, false); } } } prev = now;
     const ins = x > 4.3, small = phone(), h = house; put(x < 0.45 ? 0 : x < 1.45 ? 1 : x < 2.6 ? 2 : x < 4.1 ? 3 : x < 5.08 ? 4 : x < 5.965 ? 5 : 6);
     says.forEach((e) => e.classList.toggle('is-on', e.dataset.spSay === root.dataset.at && !OFF.some((o) => x > o[0] && x < o[1])));
-    openH.style.setProperty('--o', String(1 - sm(0.12, 0.4, x))); openH.style.setProperty('--y', `${-sm(0.05, 0.45, x) * 70}px`); openH.classList.toggle('is-away', x > 0.41); cue.style.opacity = String(1 - sm(0.015, 0.13, x)); end.classList.toggle('is-on', x > 5.965);
+    openH.style.setProperty('--o', String(1 - sm(0.12, 0.4, x))); openH.style.setProperty('--y', `${-sm(0.05, 0.45, x) * 70}px`); openH.classList.toggle('is-away', x > 0.41); cueAt(Math.abs(g - x) > 0.002 || moving0); end.classList.toggle('is-on', x > 5.965);
     /* where the camera is, and which part of the screen it looks through */
     const full: R4 = { x: 0, y: 0, w: W, h: H }, opened = sm(4.93, 5.14, x), q = ins ? mixR(F, full, opened) : mixR(mixR(mixR(RQ[0], RQ[1], sm(0.1, 0.7, x)), RQ[2], sm(1.24, 1.54, x)), RQ[3], sm(2.48, 2.76, x)), a = q.w / q.h; let half: number, day = 0, moving = false;
     playing(x > 4.34 && x < 5.0);
@@ -153,7 +155,7 @@ function init() {
       const o = h.at(pt); h.cam.up.copy(UP); h.cam.position.copy(o.p); if (walk) { if (scrollY !== y0) { vy *= Math.exp(-dt * 2.2); vp *= Math.exp(-dt * 2.2); } yaw += (vy - yaw) * (1 - Math.exp(-dt * 12)); pit += (vp - pit) * (1 - Math.exp(-dt * 12)); const d = v4.copy(o.l).sub(o.p).normalize(), yy = Math.atan2(d.x, d.z) + yaw - sm(5.86, 5.99, x) * (small ? 0.1 : 0.26), pp = clamp(Math.asin(d.y) + pit + (small ? sm(0.72, 0.776, pt) * 0.1 : 0) + sm(5.86, 5.99, x) * 0.05, -0.9, 0.9); h.cam.lookAt(v4.set(Math.sin(yy) * Math.cos(pp), Math.sin(pp), Math.cos(yy) * Math.cos(pp)).add(o.p)); } else { yaw = pit = vy = vp = 0; h.cam.lookAt(o.l); }
       half = Math.tan(((W / H < 1 ? mix(50, o.m, opened) : 50) * Math.PI) / 360) * mix(Math.min(1, 1.6 / a), 1, opened); day = morning(pt); if (h.screen) h.screen.uniforms.uA.value = sm(5.06, 5.22, x);
     }
-    was = x; y0 = scrollY; h.U.uD.value = day; h.cam.fov = (Math.atan((half * H) / q.h) * 360) / Math.PI; h.cam.aspect = W / H; h.cam.setViewOffset(W, H, W / 2 - (q.x + q.w / 2), H / 2 - (q.y + q.h / 2), W, H); h.cam.updateProjectionMatrix(); h.cam.updateMatrixWorld();
+    moving0 = moving; was = x; y0 = scrollY; h.U.uD.value = day; h.cam.fov = (Math.atan((half * H) / q.h) * 360) / Math.PI; h.cam.aspect = W / H; h.cam.setViewOffset(W, H, W / 2 - (q.x + q.w / 2), H / 2 - (q.y + q.h / 2), W, H); h.cam.updateProjectionMatrix(); h.cam.updateMatrixWorld();
     /* the plan, drawn on the same floor the 3D stands on */
     const M = v5.multiplyMatrices(h.cam.projectionMatrix, h.cam.matrixWorldInverse).elements, col = (i: number) => { const X = M[i * 4], Y = M[i * 4 + 1], w = M[i * 4 + 3]; return [(X + w) * 0.5 * W, (w - Y) * 0.5 * H, w]; }, cx = col(0), cz = col(2), c0 = col(3), o = [0, 1, 2].map((k) => c0[k] - 7.2 * cx[k] - 4.5 * cz[k]); // plan units are centimetres from the corner (-7.2, -4.5)
     plan.style.transform = `matrix3d(${[cx[0] / 100, cx[1] / 100, 0, cx[2] / 100, cz[0] / 100, cz[1] / 100, 0, cz[2] / 100, 0, 0, 1, 0, o[0], o[1], 0, o[2]].map((n) => n.toFixed(7)).join()})`; plan.style.opacity = String(1 - sm(0.95, 1.25, x)); plan.style.visibility = x > 1.25 ? 'hidden' : 'visible';
@@ -178,6 +180,15 @@ function init() {
     h.gl.render(h.scene, h.cam); root.classList.add('is-3d');
     if (seen && (Math.abs(g - x) > 0 || play || moving || tvOn || Math.abs(vy - yaw) + Math.abs(vp - pit) > 0.0005 || held)) kick();
   };
+  // the scroll line comes back every time the movement stops, and goes away while something moves, up to the last screen
+  let cueT = 0, cueOn = false, moving0 = false;
+  function cueAt(busy: boolean) {
+    const ok = !busy && !held && x < 5.9;
+    cue.dataset.tone = x > 5.02 ? 'light' : '';
+    if (!ok) { clearTimeout(cueT); cueT = 0; if (cueOn) { cueOn = false; cue.classList.remove('is-on'); } }
+    else if (!cueOn && !cueT) cueT = window.setTimeout(() => { cueT = 0; cueOn = true; cue.classList.add('is-on'); }, x < 0.02 && !cue.dataset.seen ? 1500 : 420);
+    if (cueOn) cue.dataset.seen = '1';
+  }
   const SRC: number[][] = [[0, 0], [0, 0], [0, 0]], playing = (on: boolean) => { if (on && !play) film = 0; play = on; };
   const go = (k: number) => { const y = scrollOf(k); lenis ? lenis.scrollTo(y, { duration: 1.6 }) : scrollTo({ top: y, behavior: 'smooth' }); };
   $$('[data-sp-go]').forEach((b) => b.addEventListener('click', () => { const k = Number(b.dataset.spGo); go(k === 1 ? 1.2 : k === 2 ? 2.1 : k === 3 ? 3.75 : k === 4 ? 4.6 : k); }, opt));
@@ -185,7 +196,7 @@ function init() {
   rooms.forEach((b) => b.addEventListener('click', () => { const w = Number(b.dataset.spRoom); if (phone()) { roam = w; return kick(); } if (w < from + 0.01) from = FILM[0]; go(Math.max(5.13, 5.12 + (0.8 * (w - from)) / (END - from))); }, opt));
   addEventListener('scroll', kick, { passive: true, signal: ac.signal }); const ro = new ResizeObserver(size); ro.observe(layer); const io = new IntersectionObserver((e) => { seen = e[0].isIntersecting; kick(); }); io.observe(root); size();
   house.load().catch((e) => { console.warn(e); }); (window as any).__sp = { go: (k: number) => { if (phone()) { s = back(k); cur = Math.round(s); lastRaw = cur; sv = 0; if (Math.abs(s - cur) > 0.001) { cur = s; } scrollTo(0, top0 + Math.round(s) * V); return kick(); } const y = scrollOf(k); lenis ? lenis.scrollTo(y, { immediate: true }) : scrollTo(0, y); }, x: () => x, house };
-  onDestroy(() => { document.documentElement.classList.remove('fab-away'); dead = true; cancelAnimationFrame(raf); ro.disconnect(); io.disconnect(); house.destroy(); });
+  onDestroy(() => { document.documentElement.classList.remove('fab-away'); dead = true; clearTimeout(cueT); cancelAnimationFrame(raf); ro.disconnect(); io.disconnect(); house.destroy(); });
 }
 const UP = new Vector3(0, 1, 0), v5 = new Matrix4();
 document.addEventListener('astro:page-load', init);

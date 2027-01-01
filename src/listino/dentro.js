@@ -10,7 +10,10 @@ const OK = '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-wi
 const BT = '<button type="button" class="btn" data-wa>Send us your plans</button>', HD = '<header class="dh"><button type="button" class="bk" data-back><i></i>Prices</button><b class="lg">omnya <span>lab</span></b><button type="button" class="inn" data-info>What’s included</button></header>';
 const sc = (x, o) => `data-k="${x.id}" data-x="${o.v}" aria-pressed="${o.on}"`;
 // ---- the moving pictures, each one made to fill its cover
-const M = '/listino/s6/';
+// phones show these no bigger than a stamp: lighter copies of the same files (/listino/t), about eight times smaller (1/1/2027)
+const M = typeof matchMedia === 'function' && matchMedia('(max-width: 900px)').matches ? '/listino/t/' : '/listino/s6/';
+/** The first pictures of every page inside, fetched while you are still on the list: what opens is already there. */
+export const anticipa = (porte) => porte.forEach((d) => (({ '3d': ['p0', 'p1', 'p2', 'p3', 'h0', 'h1', 'h2', 'h3'], img: ['uno', 'b0', 'b2', 'b5', 'b17', 'b14'], web: ['w-kilvan-m', 'w-olmar-m', 'w-manta-m'], all: ['v0', 'v1', 'v2', 'v3', 'k0', 'k1', 'k2', 'k3'] })[d] || []).forEach((f) => { const i = new Image(); i.decoding = 'async'; i.src = `${M}${f}.webp`; }));
 const vid = (s, auto = 1) => `<video src="${M}${s}.mp4" poster="${M}${s}.webp" muted loop playsinline ${auto ? 'autoplay ' : ''}preload="auto" aria-hidden="true"></video>`;
 // one photo, still: only the card you choose goes through its own, and the small number counts them
 const rol = (n, da) => `<span class="rol" data-n="${n}" data-da="${da}"><img src="${M}b${da % 30}.webp" alt=""><span class="dur num">1/${n}</span></span>`;

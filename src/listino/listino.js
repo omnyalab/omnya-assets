@@ -4,7 +4,7 @@ import { navigate } from 'astro:transitions/client';
 import { S, ZERO, calc, passi, mettiZona } from './conti.js';
 import { metti, quale, mettiValuta, valuta, locale, conta, t, veste, mancano } from './lingua.js';
 import { prima } from './pagina.js';
-import { dentro, insieme, cuci, calma, vivo, ferma } from './dentro.js';
+import { dentro, insieme, cuci, calma, vivo, ferma, anticipa } from './dentro.js';
 import { compreso, invio } from './fogli.js';
 import * as Li from './linee.js';
 
@@ -33,6 +33,7 @@ const chiedi = async () => {
 
 function monta(casa) {
   const ac = new AbortController(), opt = { signal: ac.signal }, lang = casa.dataset.lang || 'en';
+  if (!navigator.connection?.saveData) { const a = setTimeout(() => anticipa(['3d', 'all', 'img', 'web']), 500); ac.signal.addEventListener('abort', () => clearTimeout(a)); } // what opens is already there
   const sopra = document.createElement('div'); sopra.className = 'lst lst-sopra'; sopra.lang = H.lang; if (H.dir) sopra.dir = H.dir; sopra.dataset.lenisPrevent = '';
   const q = (s, r = sopra) => r.querySelector(s), ORE = new Set(), dopo = (f, ms) => { const i = setTimeout(() => { ORE.delete(i); f(); }, ms); ORE.add(i); };
   let morto = false, sala = null, ultimo = null, occupato = 0, via900 = () => {};

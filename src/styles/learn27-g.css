@@ -33,3 +33,5 @@ html:not(.js) .l27 .l27__in { display: block; margin-top: 0; } html:not(.js) .l2
 .l27__from--club .l27__skool, .l27__club .l27__from--club .l27__skool { height: 19px; vertical-align: 0; }
 .l27__club .l27__from--club { flex: none; }
 @media (max-width: 899px) { .l27__ways { align-items: stretch; } .l27__ways a { height: 88px; justify-content: flex-start; padding-top: 13px; } .l27__ways .l27__from--club { justify-items: start; gap: 5px; } .l27__ways .l27__from--club .l27__skool { height: 15px; } .l27__club .l27__from--club .l27__skool { height: 17px; } }
+
+.l27__seg a, .l27__ways a { touch-action: manipulation; -webkit-tap-highlight-color: transparent; -webkit-user-select: none; user-select: none; }
