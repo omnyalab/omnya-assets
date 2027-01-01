@@ -93,6 +93,8 @@ const FILM = [0.327, 0.6], DUR = 13, END = 0.7797, morning = (t: number) => 1 - 
 // phones: one swipe is one step, and the animation runs by itself at its own pace up to the next stop. So it never depends on
 // how long the swipe is or how often the phone tells us it scrolled. WAIT: what has to be loaded before going further
 const STOP = [0, 1.2, 2.47, 3.85, 4.6, 5.14, 5.52, 5.92, 6], TIME = [2.5, 3.8, 3.2, 1.8, 1.5, 2.7, 2.7, 0.9];
+// one tap, one step on phones: on with ?tocca in the address. When Nico says yes this becomes «true»
+const TAP = () => /[?&]tocca\b/.test(location.search);
 const DOLL = { p: new Vector3(10.868, 16.201, 23.306), l: new Vector3(0, 0.75, 0), f: 20 }, TOP = { p: new Vector3(0, 34, 0.3), l: new Vector3(0, 0, 0), f: 18 };
 
 function init() {
@@ -125,7 +127,7 @@ function init() {
     const s = scene.getBoundingClientRect(); W = s.width; H = s.height; house.gl.setPixelRatio(Math.min(devicePixelRatio, phone() ? ratio : 1.75)); house.gl.setSize(W, H, false);
     const L = layer.getBoundingClientRect(), of = (at: string) => { const was = root.dataset.at; root.dataset.at = at; const r = room.getBoundingClientRect(); root.dataset.at = was; return { x: r.left - L.left, y: r.top - L.top, w: r.width, h: r.height }; }; RQ = ['0', '1', '2', '3', '4'].map(of);
     // phones: the plan stands in the middle of the free space, between the words and the scroll line (Nico, 1/1/2027)
-    if (phone()) { const b = openH.offsetTop + openH.offsetHeight + 30, c = cue.offsetTop - 22; if (c - b > 130) RQ[0] = { x: 2, y: b, w: W - 4, h: c - b }; } F = RQ[4]; const was = root.dataset.at; root.dataset.at = '3'; cells = cellE.map((c) => { const r = c.getBoundingClientRect(); return { x: r.left - L.left, y: r.top - L.top, w: r.width, h: r.height }; }); root.dataset.at = was; x = keep; rooms.length; kick();
+    if (phone()) { const b = openH.offsetTop + openH.offsetHeight + (innerHeight < 660 ? 14 : 30), c = (root.classList.contains('is-tap') ? bar.offsetTop : cue.offsetTop) - (innerHeight < 660 ? 12 : 22); if (c - b > 70) RQ[0] = { x: 2, y: b, w: W - 4, h: c - b }; } F = RQ[4]; const was = root.dataset.at; root.dataset.at = '3'; cells = cellE.map((c) => { const r = c.getBoundingClientRect(); return { x: r.left - L.left, y: r.top - L.top, w: r.width, h: r.height }; }); root.dataset.at = was; x = keep; rooms.length; kick();
   };
   const put = (i: number) => { const s = String(i); if (root.dataset.at === s) return; root.dataset.at = s;  };
   /* ---- looking around, in the interactive part ---- */
@@ -135,7 +137,7 @@ function init() {
   const v3 = new Vector3(), v4 = new Vector3(), px = (p: number[]) => { v3.fromArray(p).project(house.cam); return [(v3.x * 0.5 + 0.5) * W, (-v3.y * 0.5 + 0.5) * H]; };
   const frame = (now: number) => {
     raf = 0; if (dead) return; const dt = Math.min(0.05, (now - last) / 1000 || 0.016); last = now; const steps = phone(); let g: number;
-    if (steps) { if (x < 0) { cur = Math.round(clamp((scrollY - top0) / V, 0, STOP.length - 1)); s = cur; lastRaw = cur; x = along(s); } step(); x = run(dt); g = s === Math.min(cur, 9) ? x : x + 1; }
+    if (steps) { if (x < 0) { cur = Math.round(clamp((scrollY - top0) / V, 0, STOP.length - 1)); s = cur; lastRaw = cur; x = along(s); } step(); tell(); x = run(dt); g = s === Math.min(cur, 9) ? x : x + 1; }
     else { g = want(); if (x < 0) x = g; x += (g - x) * (1 - Math.exp(-dt * 9)); if (Math.abs(g - x) < 0.0004) x = g; }
     // a phone that cannot keep up gets a slightly lighter picture, never a slower one
     if (steps && (g !== x || play)) { const ms = now - prev; if (ms < 120) { slow += (ms - slow) * 0.06; if (slow > 21 && ratio > 1.2 && now - cut > 900) { ratio -= 0.25; cut = now; slow = 16; house.gl.setPixelRatio(Math.min(devicePixelRatio, ratio)); house.gl.setSize(W, H, false); } } } prev = now;
@@ -188,6 +190,32 @@ function init() {
     if (!ok) { clearTimeout(cueT); cueT = 0; if (cueOn) { cueOn = false; cue.classList.remove('is-on'); } }
     else if (!cueOn && !cueT) cueT = window.setTimeout(() => { cueT = 0; cueOn = true; cue.classList.add('is-on'); }, x < 0.02 && !cue.dataset.seen ? 1500 : 420);
     if (cueOn) cue.dataset.seen = '1';
+  }
+  /* ---- phones: one tap, one step. The page is already at the next stop, the animation gets there by itself (run) ---- */
+  const bar = $('[data-sp-tap]'), ago = $('[data-sp-prev]'), next = $('[data-sp-next]'), word = next.querySelector('span')!, WORDS: string[] = JSON.parse(word.dataset.spWords!), dots = [...bar.querySelectorAll('i')];
+  let told = -1;
+  const tell = () => {
+    if (told === cur) return; told = cur;
+    dots.forEach((d, i) => d.classList.toggle('is-on', i < cur));
+    ago.toggleAttribute('disabled', cur === 0); bar.classList.toggle('is-end', cur >= STOP.length - 1);
+    const t = WORDS[Math.min(WORDS.length - 1, cur)]; if (word.textContent !== t) { word.textContent = t; if (word.animate) word.animate([{ opacity: 0, transform: 'translateY(9px)' }, { opacity: 1, transform: 'none' }], { duration: 380, easing: 'cubic-bezier(.16,1,.3,1)' }); }
+  };
+  const jump = (i: number) => {
+    i = Math.max(0, Math.min(STOP.length - 1, i)); if (i === cur && Math.round((scrollY - top0) / V) === i) return;
+    if (roam !== null) { const k = clamp((x - 5.12) / 0.8); if (k < 0.95) from = clamp((pt - END * k) / (1 - k), FILM[0], END); roam = null; }
+    cur = i; lastRaw = i; tell(); const y = top0 + i * V;
+    if (lenis) lenis.scrollTo(y, { immediate: true, force: true }); else scrollTo({ top: y, behavior: 'instant' });
+    kick();
+  };
+  if (TAP()) {
+    root.classList.add('is-tap');
+    let down: { x: number; y: number; t: number; d: number } | null = null, did = 0;
+    // where a touch leads: the two buttons, and the picture itself while there is nothing to drag
+    const way = (t: EventTarget | null) => { const e = t as Element | null; return e?.closest('[data-sp-next]') ? 1 : e?.closest('[data-sp-prev]') ? -1 : !e?.closest('button,a,dialog') && e?.closest('[data-sp-layer]') && x < 4.9 ? 1 : 0; };
+    layer.addEventListener('touchstart', (e) => { const f = e.touches[0], d = phone() && e.touches.length === 1 ? way(e.target) : 0; down = d ? { x: f.clientX, y: f.clientY, t: e.timeStamp, d } : null; }, { ...opt, passive: true });
+    layer.addEventListener('touchend', (e) => { const f = e.changedTouches[0], k = down; down = null; if (!k || Math.hypot(f.clientX - k.x, f.clientY - k.y) > 14 || e.timeStamp - k.t > 700) return; if (e.cancelable) e.preventDefault(); did = e.timeStamp; jump(cur + k.d); }, { ...opt, passive: false });
+    layer.addEventListener('click', (e) => { const d = phone() ? way(e.target) : 0; if (d && e.timeStamp - did > 600) jump(cur + d); }, opt);
+    tell();
   }
   const SRC: number[][] = [[0, 0], [0, 0], [0, 0]], playing = (on: boolean) => { if (on && !play) film = 0; play = on; };
   const go = (k: number) => { const y = scrollOf(k); lenis ? lenis.scrollTo(y, { duration: 1.6 }) : scrollTo({ top: y, behavior: 'smooth' }); };
