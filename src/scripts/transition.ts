@@ -35,6 +35,7 @@ export function leave(source: Element | undefined, to: URL): { mode: Mode; done:
   const link = source?.closest?.('[data-plink]') as HTMLElement | null;
   const frame = link?.querySelector<HTMLElement>('[data-cover]');
   if (frame) return { mode: 'project', done: expand(frame) };
+  document.documentElement.classList.add('is-veiled'); // styles/global.css: nothing of the old page under Safari's bar
   return { mode: 'curtain', done: curtainIn(labelFor(to)) };
 }
 
@@ -96,6 +97,7 @@ function curtainOut() {
   gsap.timeline({ onComplete: () => gsap.set(c, { yPercent: 100 }) })
     .to([t, line], { yPercent: -20, opacity: 0, duration: 0.7, ease: 'om' }, 0)
     .to(c, { yPercent: -100, duration: 0.7, ease: 'om' }, 0.5);
+  setTimeout(() => document.documentElement.classList.remove('is-veiled'), 420);
   // The new page starts its own entrance while the curtain is lifting
   return wait(650);
 }

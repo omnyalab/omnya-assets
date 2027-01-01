@@ -3286,3 +3286,13 @@ html[dir='rtl'] :is(.ptable__was, .ptable__now, .ptable__save, .xmtop__pct, [dat
 
 /* 1/1/2027 (Nico): the line on the right never goes over cards, pills or words. On small screens it stays inside the margin of the page */
 @media (max-width: 899px) { .has-sbar .sbar { right: 0; width: 11px; } .sbar::before { right: 5px; } .sbar__thumb { right: 2px; } .sbar:hover .sbar__thumb, .sbar.is-drag .sbar__thumb { scale: 1.2; } }
+
+/* 1/1/2027 (Nico, from his iPhone): Safari cuts whatever is fixed above its own bar, so under the bar you could see the page
+   behind the curtain, the intro, the menu. The page behind is switched off while one of them covers it, and only the same
+   paper is left there. */
+html.is-veiled #main, html.is-veiled .ftr { opacity: 0 !important; transition: opacity 0.3s ease; }
+html:not(.is-veiled) #main, html:not(.is-veiled) .ftr { transition: opacity 0.3s ease; }
+html.is-veiled .wa-fab { opacity: 0; }
+@media (hover: none) {
+  html.pre-run #main, html.pre-run .ftr, html.pre-run .wa-fab, html.menu-open #main, html.menu-open .ftr, html:has(.lst-sopra .l-sala) #main, html:has(.lst-sopra .l-sala) .ftr { opacity: 0 !important; }
+}

@@ -58,6 +58,7 @@ document.addEventListener('astro:before-swap', (e) => {
 
 document.addEventListener('astro:after-swap', () => {
   html.classList.add('js');
+  html.classList.toggle('is-veiled', mode === 'curtain'); // the new page waits, switched off, until the curtain lifts
   applySale(html);
   if (lenis) html.classList.add('lenis', 'lenis-smooth');
   if (lenis && fine) html.classList.add('has-sbar');
@@ -83,6 +84,7 @@ document.addEventListener('astro:page-load', () => {
   } else {
     intro = enter(mode);
   }
+  if (mode !== 'curtain') html.classList.remove('is-veiled');
   mode = 'none';
   intro.then(startScroll);
 
