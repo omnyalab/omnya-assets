@@ -39,20 +39,21 @@ dialog{border:0;padding:0;margin:auto;background:none;color:#fff;max-width:none;
 <div class="ph"><div><img id="im" alt="" width="900" height="1957"><i></i><time><small id="dt"></small><b id="ck">9:41</b></time></div></div><p class="name" id="nm"></p></div>
 <section class="mid r"><h2>Look closer</h2><p class="lead">More than 3,800 pixels tall, so it stays sharp on any phone</p><div class="close"><img id="big" alt="Close-up of today’s wallpaper"></div></section>
 <section class="mid r"><h2>On your lock screen in ten seconds</h2><div class="seg" role="group" aria-label="Your phone"><button aria-pressed="true" data-p="i">iPhone</button><button aria-pressed="false" data-p="a">Android</button></div><ol id="st"></ol></section>
-<section class="mid r" style="padding-bottom:0"><h2>A new one every day</h2><p class="lead">Each one is up for a day, until the end of January</p><div class="days" id="days"></div></section>
+<section class="mid r" style="padding-bottom:0"><h2>A new one every day</h2><p class="lead">Each one is up for a day, until January 23</p><div class="days" id="days"></div></section>
 <section class="mid r"><h2>Want to make these yourself?</h2><p class="lead">Photos, films and interactive 3D this real. We teach all of it, step by step, in our community on Skool</p>
 <div class="make"><figure class="w"><video muted loop playsinline preload="none" poster="/wallpapers/c/3d.jpg" data-src="/wallpapers/c/3d.mp4"></video><figcaption>Interactive 3D</figcaption></figure><figure><img src="/wallpapers/w/15-m.webp" alt="Living room in Dubai at sunset" loading="lazy" style="object-position:50% 62%"><figcaption>Photos</figcaption></figure><figure><video muted loop playsinline preload="none" poster="/wallpapers/c/film.jpg" data-src="/wallpapers/c/film.mp4"></video><figcaption>Films</figcaption></figure></div>
-<div class="join"><a class="btn" href="https://www.skool.com/the-3d-future/about" target="_blank" rel="noopener">Join the community</a><p>And come back tomorrow, there is a new one</p></div></section></main>
+<div class="join"><a class="btn" href="https://www.skool.com/the-3d-future/about" target="_blank" rel="noopener">Join the community</a><p id="dom">And come back tomorrow, there is a new one</p></div></section></main>
 <footer><a href="/"><img src="/wallpapers/c/OmnyaLab_Logo_Black.svg" alt="Omnya Lab" width="831" height="175"></a><span class="hide">Made by us, free for your phone</span><a href="https://www.instagram.com/omnyalab/" target="_blank" rel="noopener">@omnyalab</a></footer>
 <dialog id="hold"><p>Press and hold the picture, then save it</p><img alt="Today’s wallpaper in 4K"><button>Done</button></dialog>
 <script>
 // name, close-up focus x y (% of the picture)
-var W=[['GT3 RS, Downtown Dubai',56,66],['Window seat',42,42],['Mansory at Burj Al Waha',42,68],['AURUM at sunset',48,58],['Dubai at dawn',60,50],['Alpina',42,52],['Manta from above',56,62],['Above the clouds',62,36],['Snowed in',52,44],['Arrival',56,66],['Penthouse pool',66,34],['The arch',50,58],['Kilvan',74,42],['Kyoto',62,46],['SAMAR, the living room',48,58],['Desert train',50,70],['The villa and the yacht',60,72],['Nayra',66,44],['After the rain',50,48],['Burj Al Waha',40,66],['Mediterranean',56,58]];
+var W=[['GT3 RS, Downtown Dubai',56,66],['Window seat',42,42],['Mansory at Burj Al Waha',42,68],['AURUM at sunset',48,58],['Dubai at dawn',60,50],['Alpina',42,52],['Manta from above',56,62],['Above the clouds',62,36],['Snowed in',52,44],['Arrival',56,66],['Penthouse pool',66,34],['The arch',50,58],['Kilvan',74,42],['Kyoto',62,46],['SAMAR, the living room',48,58],['Desert train',50,70],['The villa and the yacht',60,72],['Nayra',66,44],['After the rain',50,48],['Burj Al Waha',40,66],['Mediterranean',56,58],['Take the boat home',62,44]];
 var $=function(i){return document.getElementById(i)},DAY=864e5,START=Date.parse('2027-01-02T00:00:00+01:00'),loc=/^(localhost|127\.|192\.168\.)/.test(location.hostname)||location.protocol=='file:';
 document.documentElement.classList.add('js');
 var q=loc&&new URLSearchParams(location.search).get('day'),n=q?+q-1:Math.floor((Date.now()-START)/DAY),prima=n<0&&!loc,fine=n>=W.length;if(n<0)n=0;if(fine)n=W.length-1;
 var id=String(n+1).padStart(2,'0'),F='/wallpapers/w/'+id+'.jpg',NOME=W[n][0],blob=null;
 $('amb').style.backgroundImage='url(/wallpapers/w/'+id+'-b.webp)';$('im').src='/wallpapers/w/'+id+'-m.webp';$('im').alt=NOME;$('nm').textContent=NOME;$('big').src=F;$('big').style.setProperty('--x',W[n][1]);$('big').style.setProperty('--y',W[n][2]);
+if(fine||n>=W.length-1)$('dom').hidden=true;
 if(fine){$('h').textContent='That was the last one';$('sub').textContent='Come and make the next ones with us';$('dl').textContent='Join the community'}
 if(prima){$('h').textContent='The first one is almost here';$('dl').disabled=true;$('im').style.filter='blur(22px)'}
 function due(x){return String(x).padStart(2,'0')}
