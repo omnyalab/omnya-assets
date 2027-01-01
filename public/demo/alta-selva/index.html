@@ -60,6 +60,7 @@ body.hot #c{cursor:pointer}
 .tabs button{height:36px;padding:0 18px;border-radius:999px;font-weight:500;font-size:var(--fs);letter-spacing:.12em;color:rgba(var(--tx),.82);display:inline-flex;align-items:center;transition:background .2s,color .2s}
 .tabs button:hover{background:rgba(255,255,255,.16)}
 .tabs button[aria-current=true]{background:#fff;color:rgb(10,16,24)}
+html.ofs-on .brand{margin-left:44px}
 /* hero */
 .hero{left:var(--ml);bottom:max(80px,8vh);max-width:640px}
 .hero h1{margin:0;font-weight:600;font-size:clamp(44px,4.4vw,72px);letter-spacing:-.02em;line-height:1}
@@ -199,6 +200,7 @@ body.hot #c{cursor:pointer}
 </style>
 </head>
 <body data-stop="hero">
+<script src="/demo/start.js"></script>
 <canvas id="c" aria-label="Alta Selva, a tower of trees"></canvas>
 <div class="shade t"></div><div class="shade b"></div>
 

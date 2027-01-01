@@ -45,6 +45,7 @@ body.giro180{cursor:grab;touch-action:pan-y}body.giro180.trascina{cursor:grabbin
 <script type="importmap">{ "imports": { "three": "./vendor/three.module.js" } }</script>
 </head>
 <body>
+<script src="/demo/start.js"></script>
 <a id="omnya" href="/work">© omnyalab</a>
 <div class="veil" id="veil"><img src="assets/velo.webp" alt="" aria-hidden="true">
   <div><span id="vt">Stadium 2034</span><small><span id="vl">Loading the stadium</span> <b id="pct">0</b>%</small>
@@ -132,5 +133,6 @@ try { await avvia(S); } catch (e) { console.error(e); document.getElementById('v
   }, true);
 })();
 </script>
+<script defer src="/demo/fullscreen.js"></script>
 </body>
 </html>

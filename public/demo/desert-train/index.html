@@ -251,6 +251,7 @@ html,body{margin:0;height:100%;background:#0b0906;overflow:hidden;-webkit-user-s
 @keyframes turn{0%,25%{transform:rotate(0)}55%,100%{transform:rotate(-90deg)}}
 @media (prefers-reduced-motion:reduce){.rotate i{animation:none;transform:rotate(-90deg)}}
 </style></head><body>
+<script src="/demo/start.js"></script>
 <a id="omnya" href="/work">© omnyalab</a>
 <div class="rotate"><div><i></i>Turn your phone<small>The train is made for a wide screen</small></div></div>
 <div id="st"><img id="s0" alt=""><img id="s1" alt="">
@@ -492,4 +493,5 @@ async function giro(){const cu=$('#cur');let cx=.62,cy=.9;
  await until('PR');await tap('.s-p[data-k="B"]',0);
  await until('IR');await tap(ui.querySelectorAll('.rb.b')[0],0);await giraPano();await tap('#pv .bkb',900);await tap('.rb.a',0);
  await mv(.62,.9,900);cu.style.opacity=0;await until('end');console.log('auto: fine del giro')}
-})();</script></body></html>
+})();</script><script defer src="/demo/fullscreen.js"></script>
+</body></html>

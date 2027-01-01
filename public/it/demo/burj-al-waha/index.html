@@ -3,7 +3,6 @@
 <head>
 <script>/* 10/12 Nico: senza la «/» finale i file del 3D si cercano nella cartella sbagliata e compare «The 3D didn't load» (link vecchi mandati dal bot): si aggiunge la barra */if(!/\/$/.test(location.pathname))location.replace(location.pathname+'/'+location.search+location.hash)</script>
 <meta charset="utf-8">
-<base href="/demo/burj-al-waha/">
 <script src="/demo/loadguard.js"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
@@ -11,163 +10,267 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Omnya Lab">
 <meta property="og:title" content="Burj Al Waha · Scegli il piano · Omnya Lab">
-<meta property="og:description" content="Una torre di vetro sul golf di Dubai Hills in 3D interattivo di Omnya Lab: scegli un piano, entri e ci cammini dentro.">
+<meta property="og:description" content="Una torre di vetro sul golf di Dubai Hills in 3D interattivo di Omnya Lab: scegli un piano o la penthouse, la torre si apre ed entri dentro.">
 <meta property="og:url" content="https://www.omnyalab.com/it/demo/burj-al-waha/">
 <meta property="og:image" content="https://www.omnyalab.com/og/demo-burj-al-waha.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://www.omnyalab.com/og/demo-burj-al-waha.jpg">
-<meta name="description" content="Una torre di vetro sul golf di Dubai Hills in 3D interattivo di Omnya Lab: scegli un piano, entri e ci cammini dentro.">
+<meta name="description" content="Una torre di vetro sul golf di Dubai Hills in 3D interattivo di Omnya Lab: scegli un piano o la penthouse, la torre si apre ed entri dentro.">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<!-- 25/11 (Nico): Burj Al Waha on the site, the real version of «18 Burj Al Waha Choose your floor» (engine of motore-choose,
-     4K photo + the 4 Kling clips of the chain walk, re-encoded for the web: clip/ 1080p on computers, clipm/ 720p + 2k photo on phones).
-     The engine files are a copy; only engine.js reads its URL defaults from window.__Q0 (reale=1, ao=0).
-     9/12: the 29/11 version of the master: in the three rooms you look around a 180° panorama by dragging (pano/ on computers,
-     panom/ on phones), tower → sofa is one clip (K1c), then K2b to the kitchen. -->
+<link rel="preload" href="/demo/burj-al-waha/fonts/sf-medium.woff" as="font" type="font/woff" crossorigin>
+<link rel="preload" href="/demo/burj-al-waha/fonts/sf-semibold.woff" as="font" type="font/woff" crossorigin>
+<!-- 1/1/2027 (Nico): Burj Al Waha, the live version of the reel with more than a million views. The real clips of the film, forwards
+     and backwards: a/d/ on computers, a/m/ on phones. Floor 11B and the penthouse open, the rooms turn, the day becomes night. -->
 <style>
-html,body{margin:0;height:100%;background:#000;overflow:hidden;cursor:default;-webkit-tap-highlight-color:transparent}
-#c3,#ui{position:fixed;inset:0;width:100vw;height:100vh;object-fit:cover;display:block}
-#ui{pointer-events:none}
-body.auto,body.auto *{cursor:none}
-/* in the rooms you look around by dragging (engine 29/11); on a phone a sideways finger turns the view, up and down stays with the browser */
-body.giro180{cursor:grab;touch-action:pan-y}body.giro180.trascina{cursor:grabbing}
-/* loading: the tower photo under a dark veil, the number counts the clips as they arrive */
+@font-face{font-family:SFP;src:url(/demo/burj-al-waha/fonts/sf-light.woff) format('woff');font-weight:300;font-display:swap}
+@font-face{font-family:SFP;src:url(/demo/burj-al-waha/fonts/sf-regular.woff) format('woff');font-weight:400;font-display:swap}
+@font-face{font-family:SFP;src:url(/demo/burj-al-waha/fonts/sf-medium.woff) format('woff');font-weight:500;font-display:swap}
+@font-face{font-family:SFP;src:url(/demo/burj-al-waha/fonts/sf-semibold.woff) format('woff');font-weight:600;font-display:swap}
+@font-face{font-family:SFP;src:url(/demo/burj-al-waha/fonts/sf-bold.woff) format('woff');font-weight:700;font-display:swap}
+:root{--ml:clamp(22px,5.7vw,110px);--tx:246,239,227;--glass:rgba(20,15,10,.54);--line:rgba(217,179,138,.34);--fs:13px;--ok:126,226,168;--res:255,206,120;--sold:255,140,130}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0;height:100%;background:#000;overflow:hidden;color:rgb(var(--tx));font-family:SFP,-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+button{all:unset;cursor:pointer;box-sizing:border-box}
+#c{position:fixed;inset:0;width:100vw;height:100vh;display:block;touch-action:none}
+body.hot #c{cursor:pointer}
+/* soft dark at the top and the bottom, like the film */
+.shade{position:fixed;left:0;right:0;pointer-events:none;z-index:1}
+.shade.t{top:0;height:22vh;background:linear-gradient(rgba(0,0,0,.55),transparent)}
+.shade.b{bottom:0;height:34vh;background:linear-gradient(transparent,rgba(0,0,0,.33) 48%,rgba(0,0,0,.74))}
+.ui{position:fixed;z-index:5;transition:opacity .45s ease,transform .45s ease}
+.off{opacity:0!important;pointer-events:none!important}
+.cap{font-weight:500;font-size:var(--fs);letter-spacing:.12em;text-transform:uppercase}
+.mute{color:rgba(var(--tx),.62)}
+.glass{background:linear-gradient(135deg,rgba(255,255,255,.07),rgba(255,255,255,0) 60%),var(--glass);-webkit-backdrop-filter:blur(22px) saturate(150%);backdrop-filter:blur(22px) saturate(150%);box-shadow:inset 0 0 0 1px var(--line),0 18px 50px rgba(0,0,0,.28)}
+.pill{display:inline-flex;align-items:center;justify-content:center;height:40px;padding:0 20px;border-radius:999px;font-weight:500;font-size:var(--fs);letter-spacing:.12em;text-transform:uppercase;white-space:nowrap;box-shadow:inset 0 0 0 1px rgba(255,255,255,.34);transition:background .2s,color .2s,transform .12s}
+.pill:hover{background:rgba(255,255,255,.16)}
+.pill.fill{background:rgb(246,239,227);color:rgb(20,15,11);box-shadow:none}
+.pill.fill:hover{background:#fff}
+.pill:active{transform:scale(.95)}
+/* top bar */
+.top{top:max(36px,env(safe-area-inset-top,0px));left:var(--ml);right:var(--ml);display:flex;align-items:center;justify-content:space-between;gap:20px}
+.brand b{display:block;font-weight:500;font-size:var(--fs);letter-spacing:.12em}
+.brand span{display:block;margin-top:6px;font-weight:400;font-size:var(--fs);letter-spacing:.12em;color:rgba(var(--tx),.62)}
+.tabs{position:absolute;left:50%;transform:translateX(-50%);display:flex;gap:3px;padding:4px;border-radius:999px;background:rgba(20,28,40,.41);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);box-shadow:inset 0 0 0 1px rgba(255,255,255,.13)}
+.tabs button{height:36px;padding:0 18px;border-radius:999px;font-weight:500;font-size:var(--fs);letter-spacing:.12em;color:rgba(var(--tx),.82);display:inline-flex;align-items:center;transition:background .2s,color .2s}
+.tabs button:hover{background:rgba(255,255,255,.16)}
+.tabs button[aria-current=true]{background:rgb(246,239,227);color:rgb(20,15,11)}
+html.ofs-on .brand{margin-left:44px}
+.olg{position:fixed;right:var(--ml);bottom:max(22px,2.4vh);z-index:6;display:block}.olg img{display:block;width:112px;height:auto;opacity:.9;filter:drop-shadow(0 1px 8px rgba(0,0,0,.5))}
+html.ofs-on .brand{margin-left:44px}html.ofs-on .olg{margin-left:44px}body:has(.modal:not([hidden])) .oc{display:none!important}body:has(.modal:not([hidden])) .olg{opacity:0}
+/* hero */
+.hero{left:var(--ml);bottom:max(80px,8vh);max-width:640px}
+.hero h1{margin:0;font-weight:600;font-size:clamp(44px,4.4vw,72px);letter-spacing:-.02em;line-height:1}
+.hero p{margin:18px 0 0;font-size:clamp(15px,1.05vw,18px);line-height:1.45;color:rgba(var(--tx),.84);max-width:34em}
+.hero .row{display:flex;align-items:center;gap:30px;margin-top:26px;flex-wrap:wrap}
+.stats{display:flex;gap:26px}
+.stats b{display:block;font-weight:600;font-size:26px;line-height:1}
+.stats span{display:block;margin-top:6px;font-size:11px;letter-spacing:.06em;color:rgba(var(--tx),.6)}
+/* the right panel: collections and floors */
+.panel{top:calc(max(36px,env(safe-area-inset-top,0px)) + 76px);right:var(--ml);width:300px;max-height:calc(100vh - 150px - 230px);overflow:auto;border-radius:22px;padding:14px 8px 8px;scrollbar-width:none}
+.panel::-webkit-scrollbar{display:none}
+.panel h2{margin:0 12px 10px;font-weight:500;font-size:12px;letter-spacing:.15em;color:rgba(var(--tx),.62)}
+.coll{display:flex;justify-content:space-between;align-items:center;width:100%;height:38px;padding:0 14px;border-radius:999px;margin:3px 0;transition:background .2s,color .2s}
+.coll b{font-weight:600;font-size:15px}.coll span{font-size:13px;color:rgba(var(--tx),.6)}
+.coll:hover,.coll.hl{background:rgba(255,255,255,.13)}
+.coll[aria-current=true]{background:rgba(255,255,255,.95);color:rgb(20,15,11)}
+.coll[aria-current=true] span{color:rgba(10,16,24,.62)}
+.livs{overflow:hidden;display:grid;grid-template-rows:0fr;transition:grid-template-rows .4s ease}
+.livs.open{grid-template-rows:1fr}
+.livs>div{min-height:0}
+.liv{display:grid;grid-template-columns:86px 1fr 10px;align-items:center;width:calc(100% - 6px);margin-left:6px;height:32px;padding:0 12px;border-radius:10px;font-size:14px;font-weight:500;transition:background .2s,color .2s}
+.liv>span{white-space:nowrap}
+.liv small{font-size:12px;font-weight:400;color:rgba(var(--tx),.55);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.liv i{width:7px;height:7px;border-radius:50%;justify-self:end}
+.liv.more{cursor:default;color:rgba(var(--tx),.6)}
+.liv:not(.more):hover,.liv.hl{background:rgba(255,255,255,.12)}
+.liv[aria-current=true],.liv[aria-current=true]:hover{background:rgba(255,255,255,.92);color:rgb(20,15,11)}
+.liv[aria-current=true] small{color:rgba(10,16,24,.6)}
+.go{position:relative}.go::after{content:'';position:absolute;right:26px;top:50%;width:6px;height:6px;border-top:1.5px solid currentColor;border-right:1.5px solid currentColor;transform:translateY(-50%) rotate(45deg);opacity:.6}
+/* the card at the bottom left */
+.fcard{left:var(--ml);bottom:max(56px,6vh);width:560px;max-width:calc(100vw - 2*var(--ml));border-radius:26px;padding:22px 28px 22px}
+.fcard .k{font-weight:500;font-size:12px;letter-spacing:.12em;color:rgba(var(--tx),.62);display:flex;gap:10px;align-items:center}
+.fcard .k button{color:rgba(var(--tx),.85)}.fcard .k button:hover{color:#fff}
+.fcard .m{display:flex;align-items:flex-end;gap:22px;margin-top:14px}
+.fcard .n{font-weight:600;font-size:62px;line-height:.9;letter-spacing:-.02em;min-width:1.3em;overflow:hidden;height:56px}
+.fcard .n span{display:block}
+.fcard .t b{display:block;font-weight:500;font-size:26px;line-height:1.1}
+.fcard .t span{display:block;margin-top:6px;font-size:15px;color:rgba(var(--tx),.62)}
+.fcard .bt{display:flex;gap:10px;margin-top:18px}
+.fcard .bt .pill{height:38px}
+.roll{animation:roll .45s cubic-bezier(.2,.8,.2,1)}
+@keyframes roll{from{transform:translateY(60%);opacity:0}}
+.label{left:var(--ml);font-weight:500;font-size:12px;letter-spacing:.15em;color:rgba(var(--tx),.7)}
+/* the card that follows the mouse */
+.hc{left:0;top:0;width:300px;border-radius:20px;padding:8px 8px 14px;pointer-events:none;transition:opacity .2s ease,transform .2s ease;transform-origin:left center}
+.hc.off{transform:scale(.96)}
+.hc canvas{display:block;width:284px;height:190px;border-radius:14px;background:#111}
+.hc canvas[hidden]{display:none}
+.hc b{display:block;margin:14px 10px 0;font-weight:500;font-size:18px}
+.hc span{display:block;margin:5px 10px 0;font-size:14px;color:rgba(var(--tx),.66)}
+.hc em{display:flex;align-items:center;gap:8px;margin:10px 10px 0;font-style:normal;font-weight:500;font-size:11px;letter-spacing:.12em;color:rgba(var(--tx),.6)}
+.dot{width:7px;height:7px;border-radius:50%;display:inline-block}
+.d-Available{background:rgb(var(--ok))}.d-Reserved{background:rgb(var(--res))}.d-Sold{background:rgb(var(--sold))}
+/* round pins on the plans */
+.pin{position:fixed;z-index:4;width:40px;height:40px;margin:-20px 0 0 -20px;border-radius:50%;display:grid;place-items:center;background:rgba(14,20,28,.72);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.75);font-weight:600;font-size:15px;transition:opacity .4s,transform .2s,background .2s,color .2s}
+.pin.photo{cursor:pointer}
+.pin.photo:hover,.pin.on{background:rgba(255,255,255,.96);color:rgb(20,15,11);transform:scale(1.12)}
+.pin.photo::after{content:'';position:absolute;inset:-7px;border-radius:50%;box-shadow:0 0 0 1.5px rgba(255,255,255,.5);animation:ring 2.2s ease-out infinite}
+@keyframes ring{from{transform:scale(.75);opacity:1}to{transform:scale(1.35);opacity:0}}
+.pin.blank{pointer-events:none}
+/* the hour of the day, over 11B */
+.ora{--u:0;left:50%;bottom:max(64px,7vh);transform:translateX(-50%);display:flex;align-items:center;gap:12px;height:54px;padding:0 20px 0 14px;border-radius:999px;margin-left:clamp(0px,12vw,230px)}
+.ora button{width:30px;height:30px;display:grid;place-items:center;color:rgba(var(--tx),.9)}.ora svg{width:19px;height:19px;display:block}
+.ora .bar{position:relative;width:clamp(120px,15vw,230px);height:44px;cursor:grab;touch-action:none;transition:none}.ora .bar:active{cursor:grabbing}.ora .bar::before{content:'';position:absolute;left:0;right:0;top:50%;height:3px;margin-top:-1.5px;border-radius:3px;background:rgba(var(--tx),.28)}
+.ora .bar i{position:absolute;left:0;top:50%;height:3px;margin-top:-1.5px;width:calc(var(--u)*100%);border-radius:3px;background:rgb(217,179,138)}
+.ora .bar b{position:absolute;left:calc(var(--u)*100%);top:50%;width:22px;height:22px;margin:-11px 0 0 -11px;border-radius:50%;background:rgb(246,239,227);box-shadow:0 2px 10px rgba(0,0,0,.45)}
+.ora span{min-width:58px;text-align:right;font-weight:500;font-size:13px;letter-spacing:.04em;white-space:nowrap}
+/* arrival cards */
+.arr{left:var(--ml);bottom:max(56px,6vh);display:flex;gap:12px}
+.arr button{display:flex;gap:14px;align-items:center;width:310px;padding:10px;border-radius:14px;transition:box-shadow .2s}
+.arr button:hover,.arr button.on{box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.9)}
+.arr i{width:120px;height:80px;border-radius:9px;flex:none;background-repeat:no-repeat}
+.arr b{display:block;font-weight:500;font-size:18px}.arr span{display:block;margin-top:5px;font-size:14px;color:rgba(var(--tx),.6)}
+.arrt{left:var(--ml);bottom:calc(max(56px,6vh) + 120px)}
+.arrt b{font-weight:600;font-size:40px}.arrt span{font-size:22px;color:rgba(var(--tx),.65);margin-left:12px}
+/* the room: the photo turns inside the card */
+.modal{position:fixed;inset:0;z-index:20;display:grid;place-items:center;background:rgba(0,0,0,.35);-webkit-backdrop-filter:blur(18px) brightness(.62);backdrop-filter:blur(18px) brightness(.62);transition:opacity .35s ease}
+.modal .box{position:relative;width:min(1240px,92vw,calc((100vh - 190px) * 16 / 9 + 32px));border-radius:28px;padding:16px;background:rgba(10,14,20,.7);box-shadow:inset 0 0 0 1px rgba(255,255,255,.24);transition:transform .45s cubic-bezier(.2,.8,.2,1)}
+.modal.off .box{transform:scale(.92) translateY(14px)}
+.view{position:relative;aspect-ratio:16/9;border-radius:16px;overflow:hidden;background:#0b0d10;cursor:grab;touch-action:none}
+.view.drag{cursor:grabbing}
+.view canvas,.view img{position:absolute;inset:0;width:100%;height:100%;display:block;object-fit:cover}
+.comp{position:absolute;left:18px;top:18px;display:flex;align-items:center;gap:16px;pointer-events:none}
+.comp svg{width:92px;height:92px}
+.comp b{display:block;font-weight:700;font-size:30px;line-height:1}.comp span{display:block;margin-top:6px;font-weight:500;font-size:11px;letter-spacing:.12em;color:rgba(var(--tx),.7)}
+.hint{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);padding:10px 16px;border-radius:999px;background:rgba(12,12,14,.5);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);font-weight:500;font-size:13px;pointer-events:none;transition:opacity .5s}
+.x{position:absolute;right:34px;top:34px;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:rgba(8,10,14,.6);box-shadow:inset 0 0 0 2px rgba(255,255,255,.7);font-size:28px;line-height:1;transition:background .2s,color .2s}
+.x:hover{background:#f0f0f0;color:rgb(20,15,11)}
+.strip{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:22px 10px 8px 10px}
+.strip .k{font-weight:500;font-size:12px;letter-spacing:.12em;color:rgba(var(--tx),.62)}
+.strip .nm{margin-top:8px;display:flex;align-items:baseline;gap:18px;flex-wrap:wrap}.strip .nm b{font-weight:600;font-size:32px}.strip .nm span{font-size:16px;color:rgba(var(--tx),.6)}
+.strip .pill{height:48px;padding:0 24px}
+/* loading */
 .veil{position:fixed;inset:0;z-index:2147482000;display:grid;place-items:center;background:#07080a;transition:opacity .7s ease,visibility 0s linear .7s}
-.veil img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.55;filter:blur(6px) saturate(.9);transform:scale(1.04)}
-.veil div{position:relative;text-align:center;color:#f6ecd6;font:italic 400 clamp(22px,3vw,38px)/1.1 Didot,"Bodoni 72","Playfair Display",Georgia,serif;letter-spacing:.02em;text-shadow:0 2px 24px rgba(0,0,0,.6)}
-.veil small{display:block;margin-top:14px;font:600 11px/1 -apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",Arial,sans-serif;letter-spacing:.32em;text-transform:uppercase;color:rgba(246,236,214,.78);font-style:normal}
-.veil b{font-weight:600}
-.veil.off{opacity:0;visibility:hidden}
-.veil .err{display:none;margin-top:18px}
-.veil.fail .err{display:block}
-.veil .err button{all:unset;cursor:pointer;padding:11px 20px;border-radius:999px;background:rgba(246,236,214,.14);box-shadow:inset 0 0 0 1px rgba(246,236,214,.45);font:600 13px/1 -apple-system,BlinkMacSystemFont,"SF Pro Text",Arial,sans-serif;letter-spacing:.04em;color:#f6ecd6}
-/* phones: a hint for the two taps, and «Turn your phone» when held upright */
-.tip{position:fixed;left:50%;top:max(18px,env(safe-area-inset-top,0px));z-index:2147481000;transform:translate(-50%,-8px);opacity:0;pointer-events:none;transition:opacity .35s ease,transform .35s ease;
-  padding:10px 16px;border-radius:999px;background:rgba(12,12,14,.52);-webkit-backdrop-filter:blur(18px) saturate(160%);backdrop-filter:blur(18px) saturate(160%);box-shadow:inset 0 0 0 .5px rgba(255,255,255,.35);
-  color:#f6ecd6;font:600 13px/1.2 -apple-system,BlinkMacSystemFont,"SF Pro Text",Arial,sans-serif;white-space:nowrap}
+.veil img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.55;filter:blur(6px);transform:scale(1.04)}
+.veil div{position:relative;text-align:center}
+.veil b{display:block;font-weight:600;font-size:clamp(30px,3.4vw,52px);letter-spacing:-.01em}
+.veil small{display:block;margin-top:14px;font-weight:500;font-size:11px;letter-spacing:.3em;text-transform:uppercase;color:rgba(var(--tx),.78)}
+.veil.gone{opacity:0;visibility:hidden}
+.veil .err{display:none;margin-top:18px}.veil.fail .err{display:block}
+.veil .err button{padding:11px 20px;border-radius:999px;background:rgba(255,255,255,.14);box-shadow:inset 0 0 0 1px rgba(255,255,255,.45);font-weight:600;font-size:13px}
+.tip{position:fixed;left:50%;top:max(18px,env(safe-area-inset-top,0px));z-index:30;transform:translate(-50%,-8px);opacity:0;pointer-events:none;transition:opacity .35s,transform .35s;padding:10px 16px;border-radius:999px;background:rgba(12,12,14,.52);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);box-shadow:inset 0 0 0 .5px rgba(255,255,255,.35);font-weight:600;font-size:13px;white-space:nowrap}
 .tip.on{opacity:1;transform:translate(-50%,0)}
 .rotate{display:none}
 @media (orientation:portrait) and (pointer:coarse){
-  .rotate{display:grid;place-items:center;position:fixed;inset:0;z-index:2147482500;background:#07080a;color:#fff;text-align:center;font:600 20px/1.3 -apple-system,BlinkMacSystemFont,"SF Pro Display",Arial,sans-serif}
+  .rotate{display:grid;place-items:center;position:fixed;inset:0;z-index:2147482500;background:#07080a;text-align:center;font-weight:600;font-size:20px;line-height:1.3}
   .rotate small{display:block;margin-top:8px;font-weight:400;font-size:14px;color:rgba(255,255,255,.66)}
   .rotate i{display:block;width:46px;height:78px;margin:0 auto 22px;border:2px solid #fff;border-radius:10px;animation:turn 2.2s ease-in-out infinite}
 }
 @keyframes turn{0%,25%{transform:rotate(0)}55%,100%{transform:rotate(-90deg)}}
-/* the «Get this for your project» label sits top right here: the floor card and its button take the bottom */
-.oc{top:max(14px,env(safe-area-inset-top,0px))!important;bottom:auto!important}
-/* screens wider than 19:10 (phones sideways, 21:9): the whole picture and its card, black bands at the sides (engine toCanvas does the same) */
-@media (min-aspect-ratio: 19/10){ #c3,#ui,#reale>*{object-fit:contain!important} }
+/* the «Get this for your project» label stays bottom right, where the film had «Concept by Omnya Lab» */
+/* laptops */
+@media (max-width:1500px){.panel{width:270px}.fcard{width:500px}.fcard .n{font-size:54px;height:50px}.fcard .t b{font-size:23px}}
+@media (max-width:1100px){.tabs{display:none}}
+/* phones on their side: everything smaller, the panel opens from a button */
+@media (max-height:520px){
+  :root{--fs:10.5px;--ml:max(16px,env(safe-area-inset-left,0px))}
+  .top{top:max(12px,env(safe-area-inset-top,0px))}
+  .brand span{margin-top:3px}
+  .olg{right:auto;bottom:auto;left:calc(var(--ml) + 152px);top:calc(max(12px,env(safe-area-inset-top,0px)) + 5px)}.olg img{width:72px}
+  .tabs{display:flex;padding:3px}.tabs button{height:28px;padding:0 11px}
+  .top>.pill{height:30px;padding:0 12px}
+  .hero{bottom:16px;max-width:60vw}.hero h1{font-size:32px}.hero p{font-size:12.5px;margin-top:8px}.hero .row{margin-top:12px;gap:16px}.hero .pill{height:32px}
+  .stats{gap:14px}.stats b{font-size:17px}.stats span{font-size:9px;margin-top:3px}
+  .panel{top:56px;width:220px;max-height:calc(100vh - 66px);padding:8px 4px 4px;border-radius:16px}
+  .panel h2{font-size:10px;margin:0 10px 4px}
+  .coll{height:30px;padding:0 10px}.coll b{font-size:12.5px}.coll span{font-size:11px}
+  .liv{height:26px;font-size:12px;grid-template-columns:78px 1fr 8px}.liv small{font-size:10px}
+  body[data-stop=arr] .panel{display:none}
+  .fcard{bottom:12px;width:340px;padding:12px 16px;border-radius:18px}
+  .fcard .k{font-size:9.5px}.fcard .m{margin-top:6px;gap:12px}.fcard .n{font-size:34px;height:31px}.fcard .t b{font-size:16px}.fcard .t span{font-size:11.5px;margin-top:3px}
+  .fcard .bt{margin-top:10px}.fcard .bt .pill{height:30px;padding:0 13px}
+  .label{display:none}
+  .hc{width:210px;padding:6px 6px 10px;border-radius:14px}.hc canvas{width:198px;height:120px;border-radius:10px}.hc b{font-size:14px;margin:9px 6px 0}.hc span{font-size:11.5px;margin:3px 6px 0}.hc em{font-size:9.5px;margin:6px 6px 0}
+  .pin{width:30px;height:30px;margin:-15px 0 0 -15px;font-size:12px}
+  .ora{bottom:12px;height:40px;padding:0 13px 0 8px;gap:7px;margin-left:0;left:auto;right:calc(var(--ml) + 232px);transform:none}.ora .bar{width:96px;height:38px}.ora span{font-size:11px;min-width:48px}.ora svg{width:16px;height:16px}.ora button{width:26px}
+  .arr{bottom:12px;gap:8px}.arr button{width:200px;padding:6px;gap:9px}.arr i{width:70px;height:48px}.arr b{font-size:13px}.arr span{font-size:11px}
+  .arrt{bottom:84px}.arrt b{font-size:24px}.arrt span{font-size:14px}
+  .modal .box{width:min(92vw,calc((100vh - 96px) * 16 / 9 + 16px));padding:8px;border-radius:18px}
+  .view{border-radius:12px}.comp{left:10px;top:10px;gap:8px}.comp svg{width:54px;height:54px}.comp b{font-size:18px}.comp span{font-size:8.5px}
+  .x{right:16px;top:16px;width:34px;height:34px;font-size:22px}
+  .strip{padding:10px 6px 4px}.strip .k{font-size:9.5px}.strip .nm{margin-top:3px}.strip .nm b{font-size:18px}.strip .nm span{font-size:12px}.strip .pill{height:34px;padding:0 14px}
+  .oc{top:52px!important;bottom:auto!important}
+  body:not([data-stop=hero]) .oc{display:none!important}
+}
 </style>
-<script type="importmap">{ "imports": { "three": "/demo/burj-al-waha/vendor/three.module.js" } }</script>
 </head>
-<body>
-<div class="veil" id="veil"><img src="/demo/burj-al-waha/assets/reale/torre-golf-b/2k/velo.webp" alt="" aria-hidden="true">
-  <div><span id="vt">Burj Al Waha</span><small><span id="vl">Loading the tower</span> <b id="pct">0</b>%</small>
-    <div class="err"><button type="button" onclick="location.reload()" id="vr">Reload the page</button></div></div></div>
+<body data-stop="hero">
+<script src="/demo/start.js"></script>
+<canvas id="c" aria-label="Burj Al Waha, a glass tower over the golf of Dubai Hills"></canvas>
+<div class="shade t"></div><div class="shade b"></div>
+
+<header class="ui top" id="top">
+  <div class="brand"><a class="olg" href="/it/" aria-label="Omnya Lab"><img src="/brand/OmnyaLab_Logo_White.svg" width="831" height="175" alt="Omnya Lab"></a><b>BURJ AL WAHA</b><span>DUBAI HILLS · 86 M</span></div>
+  <nav class="tabs" id="tabs"><button data-go="tower">RESIDENCES</button><button data-go="pent">PENTHOUSE</button><button data-go="arr">ARRIVAL</button></nav>
+  <button class="pill fill" data-book>BOOK A VIEWING</button>
+</header>
+
+<section class="ui hero" id="hero">
+  <h1>Burj Al Waha</h1>
+  <p>Una torre di bronzo e vetro sui campi da golf di Dubai Hills. Case sopra il verde e una penthouse con la jacuzzi su Dubai. Scegli un piano e la torre si apre.</p>
+  <div class="row"><button class="pill fill" id="pick">SCEGLI IL PIANO</button>
+    <div class="stats"><div><b>20</b><span>PIANI</span></div><div><b>86 M</b><span>DI ALTEZZA</span></div><div><b>1</b><span>CROWN PENTHOUSE</span></div></div></div>
+</section>
+
+<aside class="ui panel glass off" id="panel"><h2>CHOOSE A FLOOR</h2><div id="rows"></div></aside>
+
+<div class="ui label off" id="label"></div>
+<div class="ui fcard glass off" id="card">
+  <div class="k" id="ck"></div>
+  <div class="m"><div class="n" id="cn"><span></span></div><div class="t"><b id="ct"></b><span id="cd"></span></div></div>
+  <div class="bt" id="cb"></div>
+</div>
+
+<div class="ui hc glass off" id="hc"><canvas id="hcv" width="568" height="380"></canvas><b id="hct"></b><span id="hcs"></span><em id="hce"></em></div>
+<div id="pins"></div>
+
+<div class="ui ora glass off" id="ora"><button id="oras" aria-label="Golden hour"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4.2" fill="currentColor"/><path d="M12 2.5v2.2M12 19.300v2.2M2.500 12h2.2M19.300 12h2.2M5.300 5.300l1.500 1.500M17.200 17.200l1.500 1.500M5.300 18.700l1.500-1.500M17.200 6.800l1.500-1.500"/></svg></button><div class="bar" id="orab" role="slider" tabindex="0" aria-label="Time of day" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i></i><b></b></div><button id="oran" aria-label="Night"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M20.300 14.600A8.600 8.600 0 0 1 9.400 3.700a8.600 8.600 0 1 0 10.900 10.900z"/></svg></button><span id="orat">5:15 PM</span></div>
+
+<div class="ui arrt off" id="arrt"><b>Arrival</b><span>· Burj Al Waha</span></div>
+<div class="ui arr off" id="arr"></div>
+
+<div class="modal off" id="modal" aria-modal="true" role="dialog" hidden>
+  <div class="box">
+    <div class="view" id="view"><canvas id="pano"></canvas><img id="still" alt="" hidden>
+      <div class="comp" id="comp"><svg viewBox="0 0 92 92" aria-hidden="true"><circle cx="46" cy="46" r="45" fill="rgba(8,10,14,.62)" stroke="rgba(255,255,255,.35)"/><path id="cone" fill="rgba(255,255,255,.42)"/><path id="arc" fill="none" stroke="#fff" stroke-width="4"/><circle cx="46" cy="46" r="5" fill="#fff"/></svg>
+        <div><b id="deg">90°</b><span id="degs">OF 180° · LIVE VIEW</span></div></div>
+      <div class="hint" id="hint">Drag to look around</div>
+    </div>
+    <button class="x" id="x" aria-label="Close">×</button>
+    <div class="strip"><div><div class="k" id="mk"></div><div class="nm"><b id="mn"></b><span id="md"></span></div></div><button class="pill fill" data-book>BOOK A VIEWING</button></div>
+  </div>
+</div>
+
 <div class="tip" id="tip"></div>
 <div class="rotate"><div><i></i><span id="rt">Turn your phone</span><small id="rs">This tower is best seen in landscape</small></div></div>
+<div class="veil" id="veil"><img src="/demo/burj-al-waha/a/m/velo.webp" alt="" aria-hidden="true">
+  <div><b>Burj Al Waha</b><small><span id="vl">Loading the tower</span> <span id="pct">0</span>%</small>
+    <div class="err"><button type="button" onclick="location.reload()" id="vr">Reload the page</button></div></div></div>
 <script>
-// words (the Italian page swaps them, it only has lang="it")
 window.__IT = (document.documentElement.lang || '').slice(0, 2) === 'it';
+window.__PHONE = matchMedia('(pointer: coarse)').matches || Math.min(screen.width, screen.height) < 600;
 if (__IT) {
   document.getElementById('vl').textContent = 'Carico la torre';
   document.getElementById('vr').textContent = 'Ricarica la pagina';
   document.getElementById('rt').textContent = 'Gira il telefono';
   document.getElementById('rs').textContent = 'Questa torre si guarda in orizzontale';
 }
-// engine defaults: the real version (photo + clips), no ambient occlusion (the 3D scene is only used to aim the floor light)
-window.__Q0 = 'reale=1&ao=0';
-window.__PHONE = matchMedia('(pointer: coarse)').matches || Math.min(screen.width, screen.height) < 600;
-// loading: count the bytes of the clips the engine downloads (it fetches each one whole before it starts)
-(function () {
-  const of = window.fetch.bind(window), seen = new Map(), pct = document.getElementById('pct');
-  let shown = 0;
-  const show = () => { let a = 0, b = 0; for (const v of seen.values()) { a += v[0]; b += v[1]; } const p = b ? Math.min(99, Math.floor(a / b * 100)) : 0; if (p > shown) { shown = p; pct.textContent = p; } };
-  window.fetch = async function (u, o) {
-    const r = await of(u, o), url = String(u && u.url || u);
-    if (!/\.mp4(\?|$)/.test(url) || !r.ok || !r.body) return r;
-    const tot = +r.headers.get('content-length') || 6e6, rd = r.body.getReader(), parts = [];
-    seen.set(url, [0, tot]); show();
-    for (;;) { const { done, value } = await rd.read(); if (done) break; parts.push(value); seen.get(url)[0] += value.length; show(); }
-    return new Response(new Blob(parts, { type: 'video/mp4' }), { status: 200, headers: { 'content-type': 'video/mp4' } });
-  };
-  const veil = document.getElementById('veil'), t0 = Date.now();
-  const iv = setInterval(() => {
-    if (document.body.dataset.pronto === '1') { pct.textContent = '100'; clearInterval(iv); setTimeout(() => veil.classList.add('off'), 250); }
-    else if (Date.now() - t0 > 60000) { veil.classList.add('fail'); }
-  }, 150);
-})();
 </script>
-<script type="module">
-// 22/12: this demo only runs on omnyalab.com; a copy elsewhere shows whose work it is.
-if (!(() => {
-  const hash = s => { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; };
-  const home = () => {
-    const n = location.hostname.toLowerCase().split('.').slice(-2).join('.');
-    if (location.protocol === 'https:' && hash(n) === 1223572525) return true;
-    try { const m = /omnya-dev=([\w-]+)/.exec(location.hash); if (m) localStorage.setItem('omnya-dev', m[1]); return hash(localStorage.getItem('omnya-dev') || '') === 1200301718; } catch (e) { return false; }
-  };
-  if (!home()) {
-    const d = document.createElement('div');
-    d.style.cssText = 'position:fixed;inset:0;z-index:2147483647;background:#000;color:#fff;display:grid;place-items:center;text-align:center;padding:24px;font:400 17px/1.5 -apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif';
-    d.innerHTML = '<div><p style="font-size:clamp(28px,5vw,56px);font-weight:600;letter-spacing:-.02em;line-height:1.1;margin:0 0 16px">This 3D belongs to Omnya Lab</p><p style="margin:0 0 28px;opacity:.75">You are looking at an unauthorised copy.</p><a style="display:inline-block;background:#fff;color:#000;padding:14px 26px;border-radius:999px;text-decoration:none;font-weight:600" href="https://www.omnyalab.com/it/demo/burj-al-waha/">See the original</a></div>';
-    document.body.replaceChildren(d);
-    return false;
-  }
-  return true;
-})()) throw new Error('Omnya Lab');
-const S = (await import('/demo/burj-al-waha/soggetti/torre-golf-b.js')).default;
-// the clips and the photo of this page, wherever the page is (English or /it/)
-S.reale = { ...S.reale, cartella: '/demo/burj-al-waha/assets/reale/torre-golf-b/' };
-if (window.__PHONE) {
-  S.reale.foto = { piani: '2k/1.jpg', dentro: '2k/1.jpg' };
-  if (S.reale.pano) S.reale.pano = Object.fromEntries(Object.entries(S.reale.pano).map(([k, v]) => [k, v.replace(/^pano\//, 'panom/')]));
-  S.reale.clip = Object.fromEntries(Object.entries(S.reale.clip).map(([k, v]) => [k, v.map(n => n.replace(/^clip\//, 'clipm/'))]));
-}
-document.title = 'Burj Al Waha · ' + (window.__IT ? 'Scegli il piano' : 'Choose your floor') + ' · Omnya Lab';
-const { avvia } = await import('/demo/burj-al-waha/engine/engine.js');
-try { await avvia(S); } catch (e) { console.error(e); document.getElementById('veil').classList.add('fail'); }
-</script>
-<script>
-// Phones (25/11): the engine is made for a mouse. A finger: the first tap on a floor lights it and shows its card,
-// a second tap on the same floor (or a tap on the card button) goes on. Buttons answer the first tap.
-(function () {
-  if (!window.__PHONE) return;
-  const tip = document.getElementById('tip'); let tipT = 0, last = null, sx = 0, sy = 0, st0 = 0, lastTouch = -1e9;
-  const say = s => { tip.textContent = s; tip.classList.add('on'); clearTimeout(tipT); tipT = setTimeout(() => tip.classList.remove('on'), 2200); };
-  const fire = (type, x, y) => window.dispatchEvent(new MouseEvent(type, { clientX: x, clientY: y, bubbles: true }));
-  // the browser's own mouse events after a touch would click at once: they are stopped, ours go through
-  // 27/12: the offer card (cta.js) has its own buttons: its click goes through, or the × never closes it on a phone, and a tap on it is not a tap on the tower
-  const onCard = e => !!(e.target && e.target.closest && e.target.closest('.oc'));
-  ['mousemove', 'mousedown', 'mouseup', 'click'].forEach(t => window.addEventListener(t, e => { if (t === 'click' && onCard(e)) return; if (e.isTrusted && performance.now() - lastTouch < 900) e.stopImmediatePropagation(); }, true));
-  // 9/12: in the rooms (engine 29/11) the finger turns the 180° view: down = press, moving = drag, up = release.
-  // The engine clicks on release when the finger did not travel, so a tap on the pill still goes on.
-  let room = false;
-  const inRoom = () => { const M = window.__motore; return !!(M && M.st && M.st.casa && M.reale && M.reale() && M.reale().trascina); };
-  addEventListener('pointerdown', e => { if (e.pointerType !== 'touch') return; lastTouch = performance.now(); sx = e.clientX; sy = e.clientY; st0 = lastTouch;
-    room = !onCard(e) && inRoom(); if (room) { last = null; fire('mousemove', sx, sy); fire('mousedown', sx, sy); } }, true);
-  addEventListener('pointermove', e => { if (e.pointerType !== 'touch' || !room) return; lastTouch = performance.now(); fire('mousemove', e.clientX, e.clientY); }, true);
-  addEventListener('pointercancel', e => { if (e.pointerType !== 'touch' || !room) return; room = false; fire('mouseup', sx + 1e4, sy); }, true);   // the browser took the gesture: the drag ends, no click
-  addEventListener('pointerup', e => {
-    if (e.pointerType !== 'touch') return; lastTouch = performance.now();
-    if (!room && onCard(e)) return;
-    const tap = Math.hypot(e.clientX - sx, e.clientY - sy) <= 14 && lastTouch - st0 <= 700;
-    if (room) { room = false; fire('mouseup', tap ? sx : e.clientX, tap ? sy : e.clientY); return; }   // a tap clicks where the finger went down
-    if (!tap) return;   // a swipe (bars of the browser), not a tap
-    const M = window.__motore; if (!M) return;
-    fire('mousemove', e.clientX, e.clientY);
-    const st = M.st;
-    if (st.hBtn) { last = null; fire('mousedown', e.clientX, e.clientY); fire('mouseup', e.clientX, e.clientY); return; }
-    if (st.hover) {
-      const id = st.hover.id;
-      if (id === last) { last = null; fire('mousedown', e.clientX, e.clientY); fire('mouseup', e.clientX, e.clientY); return; }
-      last = id; say(window.__IT ? 'Tocca di nuovo per entrare' : 'Tap again to go in'); return;
-    }
-    last = null;
-  }, true);
-})();
-</script>
+<script src="/demo/burj-al-waha/app.js"></script>
 <script defer src="/demo/cta.js"></script>
 <script defer src="/demo/fullscreen.js"></script>
 </body>

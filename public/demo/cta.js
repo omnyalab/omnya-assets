@@ -23,7 +23,7 @@
   var name = NAMES[slug] || (it ? 'la vostra demo' : 'your demo');
   // the panels of each demo the card must stay clear of
   var WATCH = {
-    'alta-selva': '#panel', 'casa-cresta': '#levels,#hp,#hc', 'marina-wave': '#levels,#hp,#hc', 'burj-al-ballur': '#panel',
+    'burj-al-waha': '#panel', 'alta-selva': '#panel', 'casa-cresta': '#levels,#hp,#hc', 'marina-wave': '#levels,#hp,#hc', 'burj-al-ballur': '#panel',
     'choose-your-floor': '#panel', 'choose-your-view': '#panel', 'hold-to-build': '#rail'
   }[slug];
 

@@ -168,13 +168,16 @@ make(P('demo/choose-your-seat/index.html'), P('it/demo/choose-your-seat/index.ht
 
 # 25/11 (Nico): the two new towers (Burj Al Waha, Æther). Their pages read their own words from <html lang> (loading, turn your phone, the floor card),
 # so here only the head changes.
-WAHA = [
+WAHA = [  # 1/1/2027: the live version of the viral reel
     ('<html lang="en"', '<html lang="it"'),
-    ('<title>Burj Al Waha · Choose your floor · Omnya Lab</title>', '<title>Burj Al Waha · Scegli il piano · Omnya Lab</title>'),
-    ('content="Burj Al Waha · Choose your floor · Omnya Lab"', 'content="Burj Al Waha · Scegli il piano · Omnya Lab"'),
-    ('A glass tower on the Dubai Hills golf course in interactive 3D by Omnya Lab: pick a floor, step inside and walk through it.',
-     'Una torre di vetro sul golf di Dubai Hills in 3D interattivo di Omnya Lab: scegli un piano, entri e ci cammini dentro.'),
+    ('Burj Al Waha · Choose your floor · Omnya Lab', 'Burj Al Waha · Scegli il piano · Omnya Lab'),
+    ('A glass tower over the golf of Dubai Hills in interactive 3D by Omnya Lab: pick a floor or the penthouse, the tower opens and you step inside.', 'Una torre di vetro sul golf di Dubai Hills in 3D interattivo di Omnya Lab: scegli un piano o la penthouse, la torre si apre ed entri dentro.'),
     ('https://www.omnyalab.com/demo/burj-al-waha/"', 'https://www.omnyalab.com/it/demo/burj-al-waha/"'),
+    ('A bronze and glass tower over the fairways of Dubai Hills. Homes above the golf, a penthouse with a jacuzzi over Dubai. Pick a floor and the tower opens.', 'Una torre di bronzo e vetro sui campi da golf di Dubai Hills. Case sopra il verde e una penthouse con la jacuzzi su Dubai. Scegli un piano e la torre si apre.'),
+    ('id="pick">CHOOSE YOUR FLOOR', 'id="pick">SCEGLI IL PIANO'),
+    ('<span>LEVELS</span>', '<span>PIANI</span>'),
+    ('<span>TALL</span>', '<span>DI ALTEZZA</span>'),
+    ('class="olg" href="/"', 'class="olg" href="/it/"'),
 ]
 make(P('demo/burj-al-waha/index.html'), P('it/demo/burj-al-waha/index.html'), '/demo/burj-al-waha/', WAHA)
 AETHER = [
