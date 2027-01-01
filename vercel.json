@@ -19,6 +19,11 @@
   ],
   "redirects": [
     {
+      "source": "/wall",
+      "destination": "/wallpapers",
+      "permanent": false
+    },
+    {
       "source": "/:page(the-blueprint|the-tower-blueprint|the-tower-floors|3d-to-film|the-build-blueprint|the-towers-blueprint|the-stadium-blueprint|the-miami-blueprint|the-riyadh-blueprint|the-plane-blueprint|the-plane-skill|the-3d-ai-mastery|the-dubai-villa-blueprint|the-rome-blueprint|the-burj-al-waha-blueprint|fable)",
       "has": [
         {
