@@ -1,7 +1,7 @@
 ---
 import Frame from './Frame.astro';
 import Arrow from './Arrow.astro';
-import { href, type Project } from '../lib/data';
+import { href, kinds, type Project } from '../lib/data';
 import { t, langFromPath, localize } from '../i18n';
 import { alt } from '../lib/alts';
 
@@ -25,7 +25,7 @@ const T = t(lang);
   class:list={['pcard', kind]}
   data-slot={slot}
   data-o={p.cover.orientation}
-  data-cat={p.category}
+  data-cat={kinds(p).join(' ')}
   data-shape={shape}
   data-plink
   data-cursor={T.cursor.view}

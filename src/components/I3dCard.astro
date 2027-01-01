@@ -22,25 +22,30 @@ const I = T.i3d;
 const it = I.items[id];
 const media = {
   // 30/12 (Nico): Kilvan, the free demo
-  kilvan: { href: `${lang === 'en' ? '' : `/${lang}`}/demo/kilvan/`, video: '/interactive/kilvan.mp4', videoM: '/interactive/kilvan-m.mp4', pic: '/interactive/kilvan', cat: 'real-estate' },
-  house: { href: `${lang === 'it' ? '/it' : ''}/demo/hold-to-build/`, video: '/interactive/house.mp4', videoM: '/interactive/house-m.mp4', pic: '/interactive/house', cat: 'luxury' },
-  tower: { href: `${lang === 'it' ? '/it' : ''}/demo/choose-your-floor/`, video: '/interactive/tower.mp4', videoM: '/interactive/tower-m.mp4', pic: '/interactive/tower', cat: 'real-estate' },
-  towers: { href: `${lang === 'it' ? '/it' : ''}/demo/choose-your-view/`, video: '/interactive/towers.mp4', videoM: '/interactive/towers-m.mp4', pic: '/interactive/towers', cat: 'real-estate' },
-  stadium: { href: `${lang === 'it' ? '/it' : ''}/demo/choose-your-seat/`, video: '/interactive/stadium.mp4', videoM: '/interactive/stadium-m.mp4', pic: '/interactive/stadium', cat: 'real-estate' },
+  kilvan: { href: `${lang === 'en' ? '' : `/${lang}`}/demo/kilvan/`, video: '/interactive/kilvan.mp4', videoM: '/interactive/kilvan-m.mp4', pic: '/interactive/kilvan' },
+  house: { href: `${lang === 'it' ? '/it' : ''}/demo/hold-to-build/`, video: '/interactive/house.mp4', videoM: '/interactive/house-m.mp4', pic: '/interactive/house' },
+  tower: { href: `${lang === 'it' ? '/it' : ''}/demo/choose-your-floor/`, video: '/interactive/tower.mp4', videoM: '/interactive/tower-m.mp4', pic: '/interactive/tower' },
+  towers: { href: `${lang === 'it' ? '/it' : ''}/demo/choose-your-view/`, video: '/interactive/towers.mp4', videoM: '/interactive/towers-m.mp4', pic: '/interactive/towers' },
+  stadium: { href: `${lang === 'it' ? '/it' : ''}/demo/choose-your-seat/`, video: '/interactive/stadium.mp4', videoM: '/interactive/stadium-m.mp4', pic: '/interactive/stadium' },
   // 25/11 (Nico): the two new towers, Burj Al Waha (glass, Dubai Hills golf) and Æther (the split tower of the ads)
-  waha: { href: `${lang === 'it' ? '/it' : ''}/demo/burj-al-waha/`, video: '/interactive/waha.mp4', videoM: '/interactive/waha-m.mp4', pic: '/interactive/waha', cat: 'real-estate' },
-  aether: { href: `${lang === 'it' ? '/it' : ''}/demo/aether/`, video: '/interactive/aether.mp4', videoM: '/interactive/aether-m.mp4', pic: '/interactive/aether', cat: 'real-estate' },
+  waha: { href: `${lang === 'it' ? '/it' : ''}/demo/burj-al-waha/`, video: '/interactive/waha.mp4', videoM: '/interactive/waha-m.mp4', pic: '/interactive/waha' },
+  aether: { href: `${lang === 'it' ? '/it' : ''}/demo/aether/`, video: '/interactive/aether.mp4', videoM: '/interactive/aether-m.mp4', pic: '/interactive/aether' },
   // 25/11 (Nico): the Riyadh mega project, Burj Al Ballur (views page like the three towers, purple)
-  ballur: { href: `${lang === 'it' ? '/it' : ''}/demo/burj-al-ballur/`, video: '/interactive/ballur.mp4', videoM: '/interactive/ballur-m.mp4', pic: '/interactive/ballur', cat: 'real-estate' },
+  ballur: { href: `${lang === 'it' ? '/it' : ''}/demo/burj-al-ballur/`, video: '/interactive/ballur.mp4', videoM: '/interactive/ballur-m.mp4', pic: '/interactive/ballur' },
   // 9/12 (Nico): the two newest, Alta Selva (the forest tower with the penthouses) and Marina Wave (the condo that opens)
-  altaselva: { href: `${lang === 'it' ? '/it' : ''}/demo/alta-selva/`, video: '/interactive/altaselva.mp4', videoM: '/interactive/altaselva-m.mp4', pic: '/interactive/altaselva', cat: 'real-estate' },
-  marina: { href: `${lang === 'it' ? '/it' : ''}/demo/marina-wave/`, video: '/interactive/marina.mp4', videoM: '/interactive/marina-m.mp4', pic: '/interactive/marina', cat: 'real-estate' },
+  altaselva: { href: `${lang === 'it' ? '/it' : ''}/demo/alta-selva/`, video: '/interactive/altaselva.mp4', videoM: '/interactive/altaselva-m.mp4', pic: '/interactive/altaselva' },
+  marina: { href: `${lang === 'it' ? '/it' : ''}/demo/marina-wave/`, video: '/interactive/marina.mp4', videoM: '/interactive/marina-m.mp4', pic: '/interactive/marina' },
   // 10/12 (Nico): Casa Cresta, live like Marina Wave, in the stadium's place on the home
-  cresta: { href: `${lang === 'it' ? '/it' : ''}/demo/casa-cresta/`, video: '/interactive/cresta.mp4', videoM: '/interactive/cresta-m.mp4', pic: '/interactive/cresta', cat: 'luxury' },
+  cresta: { href: `${lang === 'it' ? '/it' : ''}/demo/casa-cresta/`, video: '/interactive/cresta.mp4', videoM: '/interactive/cresta-m.mp4', pic: '/interactive/cresta' },
+  // 1/1/2027 (Nico and Beau Vallis): Six Fisher Island, Villa 1, in Casa Cresta's place on the home. Beau's name and number are inside the 3D
+  sixfisher: { href: `/demo/six-fisher-island/${lang === 'it' ? 'it/' : ''}`, video: '/interactive/sixfisher.mp4', videoM: '/interactive/sixfisher-m.mp4', pic: '/interactive/sixfisher' },
+  // 1/1/2027 (Nico): the yacht you cross while you scroll and the train in the desert, on the home too
+  yacht: { href: '/demo/aurum-yacht/', video: '/interactive/yacht.mp4', videoM: '/interactive/yacht-m.mp4', pic: '/interactive/yacht' },
+  train: { href: '/demo/desert-train/', video: '/interactive/train.mp4', videoM: '/interactive/train-m.mp4', pic: '/interactive/train' },
 }[id];
 ---
 
-<a href={media.href} data-astro-reload class:list={['pcard', kind, 'i3card']} data-slot={slot} data-o="horizontal" data-cat={media.cat} data-shape={shape} data-cursor={I.try}>
+<a href={media.href} data-astro-reload class:list={['pcard', kind, 'i3card']} data-slot={slot} data-o="horizontal" data-cat="interactive" data-shape={shape} data-cursor={I.try}>
   <div class="pcard__media">
     <div class="frame pcard__frame" style={`--ar: ${ar}`}>
       <div class="frame__in">

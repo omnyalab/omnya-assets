@@ -1,21 +1,30 @@
 ---
 import Base from '../layouts/Base.astro';
-import ProjectCard from '../components/ProjectCard.astro';
-import I3dCard from '../components/I3dCard.astro';
-import { workMix } from '../lib/data';
+import WorkCard27 from '../components/WorkCard27.astro';
+import WorkI3d27 from '../components/WorkI3d27.astro';
+import '../styles/coerenza27.css';
+import '../styles/work27.css';
+import { projects } from '../lib/data';
+import { testiLavori } from './sito27/testi-lavori';
 import { t, langFromPath, localize } from '../i18n';
 import Duo from '../components/Duo.astro';
 import EndCta from '../components/EndCta.astro';
 
 const lang = langFromPath(Astro.url.pathname);
 const T = t(lang);
-const filters = [{ key: 'all', label: T.work.all }, ...Object.entries(T.categories).map(([key, label]) => ({ key, label }))];
-const shape = (i: number, o: string) => (o === 'vertical' || i % 4 === 1 || i % 4 === 2 ? 'tall' : i % 4 === 3 ? 'wide' : '');
-const ar = (s: string) => (s === 'tall' ? '4 / 5' : s === 'wide' ? '3 / 2' : '16 / 10');
-// 9/12 (Nico): a mix, one interactive 3D then one project, in the order of workMix (src/lib/data.ts)
-const badge = 'round';
-const items = workMix(false);
-const sizes = ['(min-width: 900px) 58vw, calc(100vw - 32px)', '(min-width: 900px) 34vw, 84vw', '(min-width: 900px) 34vw, 84vw', '(min-width: 900px) 50vw, calc(100vw - 32px)'];
+const filters = [{ key: 'all', label: T.work.all }, { key: 'images', label: T.work.images }, { key: 'interactive', label: T.work.interactive }];
+const lines = testiLavori(lang);
+// 1/1/2027 (Nico). The villa in Miami and the latest works first, The Townhall and Penthouse Dubai further down, more interactive
+// 3Ds lower in the wall. Left out of the wall, their pages stay: Ca' dei Colli, Naoshima House, Villa Cape Town, Seaview Suites,
+// Alchimia Spaces. Five sizes take turns (styles/work27.css), so two works in a row never look the same, on the phone too
+const ORDER = [
+  '3d:sixfisher', '16_samar', '3d:yacht', '3d:waha', '18_residence_77',
+  '07_elvira_dubai', '24_dana', '3d:train', '3d:cresta', '3d:stadium2034',
+  '04_forest_house', '01_penthouse_dubai', '17_the_townhall', '25_casa_cresta', '3d:marina',
+  '05_corfu_resort', '08_cavista_dubai', '09_alma_residence',
+];
+const works = new Map(projects.map((p) => [p.id, p]));
+const sizes = ['(min-width: 900px) 58vw, 92vw', '(min-width: 900px) 34vw, 64vw', '(min-width: 900px) 34vw, 76vw', '(min-width: 900px) 50vw, 84vw', '(min-width: 900px) 74vw, 92vw'];
 ---
 
 <Base page="work" title={T.work.title} seoTitle={T.seo.work.title} description={T.seo.work.description}>
@@ -39,12 +48,9 @@ const sizes = ['(min-width: 900px) 58vw, calc(100vw - 32px)', '(min-width: 900px
 
   <section class="wrap" aria-label={T.work.title}>
     <div class="wgrid" data-wgrid>
-      {
-        items.map((it, i) => {
-          const s = shape(i, it.p ? it.p.cover.orientation : 'horizontal');
-          return it.i3 ? <I3dCard id={it.i3} slot={i % 4} kind="wcard" shape={s} ar={ar(s)} badge={badge} eager={i === 0} /> : <ProjectCard project={it.p!} slot={i % 4} sizes={sizes[i % 4]} kind="wcard" shape={s} ar={ar(s)} eager={i === 0} />;
-        })
-      }
+      {ORDER.map((k, i) => (k.startsWith('3d:')
+        ? <WorkI3d27 id={k.slice(3)} slot={i % 4} eager={i === 0} />
+        : <WorkCard27 project={works.get(k)!} slot={i % 4} sizes={sizes[i % 5]} line={lines[k]} />))}
     </div>
   </section>
 

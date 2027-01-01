@@ -1,0 +1,255 @@
+/* Learn 2027: a real table in 3D stays behind, the page scrolls over it. White panels, sand tiles and
+   brick for the thing to press, as in the price list (decided 1/1/2027).
+   Everything here is for this page alone: the page is recognised by html:has(.l27). */
+html:has(.l27) {
+  --brick: #b8613c; --sand: #ede5da; --tile: #f3eee5; --lift: inset 0 0 0 1px rgba(255, 255, 255, 0.7), 0 1px 2px rgba(84, 58, 24, 0.06), 0 12px 26px -12px rgba(84, 58, 24, 0.22), 0 38px 58px -32px rgba(84, 58, 24, 0.44); --black: #14110c; --soft: #57534d;
+  --paper: #edeae4 radial-gradient(120% 70% at 12% -10%, rgba(232, 208, 172, 0.42), transparent 60%) fixed;
+  --l1: cubic-bezier(0.22, 1, 0.36, 1);
+  --press: radial-gradient(120% 160% at 50% -30%, rgba(255, 255, 255, 0.3), rgba(255, 255, 255, 0) 55%), var(--brick);
+}
+/* the paper of the price list: sand in the top left corner, almost white grey at the bottom right, nothing else */
+html:has(.l27) body { background: var(--paper); }
+.l27 { --pad: clamp(18px, 1.9vw, 28px); position: relative; }
+/* the button of the price list: a very round rectangle, soft light from above, a small point to the right */
+html:has(.l27) :is(.l27, .sure) .btn { min-height: 54px; padding: 0 24px; gap: 12px; border: 0; border-radius: 18px; font-weight: 500; letter-spacing: -0.012em; white-space: nowrap; transition: filter 0.25s; }
+html:has(.l27) :is(.l27, .sure) .btn::before, html:has(.l27) .sure .btn__arrow { display: none; }
+html:has(.l27) :is(.l27, .sure) .btn--fill { color: #fff; background: var(--press); box-shadow: 0 1px 1px rgba(90, 35, 12, 0.2), 0 10px 22px -10px rgba(169, 84, 47, 0.5); }
+html:has(.l27) :is(.l27, .sure) .btn--fill::after, .l27__go::after { content: ''; flex: none; width: 8px; height: 8px; border: solid; border-width: 1.8px 1.8px 0 0; transform: rotate(45deg); }
+html:has(.l27) .sure .sure__no { background: var(--sand); color: var(--ink); }
+@media (hover: hover) { html:has(.l27) :is(.l27, .sure) .btn--fill:hover { color: #fff; filter: brightness(1.07); } html:has(.l27) .sure .sure__no:hover { color: var(--ink); filter: brightness(0.97); } }
+.l27 :focus-visible, .l27__faq :focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+
+/* ---- the table ---- */
+.l27__stage { position: sticky; top: 0; height: 100vh; height: 100lvh; overflow: hidden; }
+.l27__stage { background: #d9cfc4 linear-gradient(#a9b6c4, #ecd9bd 52%, #6b4a33 56%); }
+.l27__svh { position: absolute; width: var(--g); height: 100svh; visibility: hidden; }
+.l27__after, .l27__gl { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; }
+.l27__after { object-fit: cover; opacity: 0; transition: opacity 0.5s linear; }
+.l27__after.is-on { opacity: 1; }
+/* The opening stands in the free part of the screen (--fx --fy --fw --fh): --s is one metre of the desk, in pixels. The
+   film covers 1.75 x 1 m around the tower (phones 0.9 x 1.7): same numbers as PLATE in scripts/learn27.ts, and the 3D
+   reads its frame from here, so the two are the same picture. */
+.l27 { --bar: 132px; --foot: clamp(18px, 3.2vh, 36px); --fx: 42vw; --fw: 56vw; --fy: calc(var(--hdr) + 6px); --fh: calc(100svh - var(--foot) - var(--bar) - var(--fy) - 14px); --s: min(var(--fh) / 0.49, var(--fw) / 0.56); }
+.l27__film { position: absolute; width: calc(1.75 * var(--s)); height: calc(var(--s)); left: calc(var(--fx) + var(--fw) / 2 - 1.2 * var(--s)); top: calc(var(--fy) + var(--fh) / 2 - 0.5 * var(--s)); }
+.l27__film[hidden] { display: block; visibility: hidden; }
+.l27__film img, .l27__film video { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; object-fit: fill; }
+.l27__gl { opacity: 0; transition: opacity 0.25s linear; touch-action: pan-y; cursor: grab; }
+.l27__gl.is-on { opacity: 1; }
+/* the sign that a book can be touched: the same round plus as in the list */
+.l27__sign { position: absolute; left: 0; top: 0; z-index: 1; width: 44px; height: 44px; margin: -22px 0 0 -22px; display: grid; place-items: center; opacity: 0; pointer-events: none; transition: opacity 0.35s ease; cursor: pointer; }
+.l27__sign.is-on { opacity: 1; pointer-events: auto; }
+.l27__sign i { position: relative; width: 34px; height: 34px; border-radius: 50%; background: #fff; color: var(--ink); box-shadow: 0 1px 2px rgba(40, 22, 10, 0.25), 0 10px 18px -6px rgba(40, 22, 10, 0.55); transition: transform 0.5s var(--ease), background-color 0.3s ease, color 0.3s ease; }
+.l27__sign i::before, .l27__sign i::after { content: ''; position: absolute; left: 50%; top: 50%; width: 13px; height: 1.6px; margin: -0.8px 0 0 -6.5px; background: currentColor; }
+.l27__sign i::after { transform: rotate(90deg); }
+.l27__sign.is-hot i { transform: scale(1.14) rotate(90deg); background: var(--ink); color: #fff; }
+.l27__gl.is-grab { cursor: grabbing; }
+.l27__gl.is-book { cursor: pointer; }
+.l27__gl.is-still { cursor: default; }
+
+.l27__in { position: relative; margin-top: -100vh; margin-top: -100lvh; pointer-events: none; }
+.l27__sec { height: 104vh; height: 104svh; outline: none; }
+/* the club: one more screen and a half, and the list on the phone runs down with the page */
+.l27__sec--club { height: calc(100vh + 165vh); height: calc(100lvh + 165svh); }
+
+/* ---- what stands still over the table ---- */
+.l27__ui { position: absolute; z-index: 2; inset: 0 0 auto; height: 100vh; height: 100svh; pointer-events: none; }
+.l27__head { position: absolute; left: var(--g); top: calc(var(--hdr) + 8px); transition: transform 0.8s var(--l1) 0.15s, opacity 0.45s ease 0.2s, visibility 0s; }
+.l27__head.is-away { transform: translateX(-90px); opacity: 0; visibility: hidden; transition: transform 0.5s var(--l1), opacity 0.2s ease, visibility 0s 0.5s; }
+
+/* ---- opening ---- */
+.l27__h1 { font-weight: 400; font-size: clamp(3.3rem, min(8vw, 15vh), 8.6rem); line-height: 0.92; letter-spacing: -0.05em; }
+.l27__h1 .mute, .l27__h2 .mute { color: var(--mute-lg); }
+/* over the table the grey needs to be a little darker than on paper */
+.l27 .l27__h1 .mute { color: #625d56; }
+html:has(.l27) .hdr:not(.is-light) .lang a:not([aria-current='true']), html:has(.l27) .hdr:not(.is-light) .lang__sep { color: #4b4741; }
+/* the words are there with the first picture, they do not wait for any script */
+@media (prefers-reduced-motion: no-preference) { .l27__up { animation: l27up 0.8s cubic-bezier(0.16, 1, 0.3, 1) both; } .l27__lead.l27__up { animation-delay: 0.06s; } .l27__sheet { animation: l27up 0.8s cubic-bezier(0.16, 1, 0.3, 1) 0.1s both; } }
+@keyframes l27up { from { opacity: 0; transform: translateY(26px); } }
+.l27__lead { margin-top: clamp(12px, 1.5vw, 22px); font-size: clamp(1.125rem, 1.45vw, 1.45rem); line-height: 1.3; letter-spacing: -0.022em; max-width: 25em; text-wrap: balance; }
+
+/* ---- the sheet: the bar with the three ways opens and is the card, always the same white piece ---- */
+.l27__sheet { --w: clamp(500px, 37.5vw, 640px); position: absolute; left: var(--g); right: auto; bottom: var(--foot); width: var(--w); overflow: hidden; border-radius: 34px; background: #fff; box-shadow: 0 40px 80px -40px rgba(50, 30, 8, 0.55); pointer-events: auto; }
+.l27__sheet[data-at='0'] { width: calc(100% - 2 * var(--g)); }
+.l27__sheet[data-at='2'] { left: auto; right: var(--g); }
+.l27__panel { width: var(--w); outline: none; }
+.js .l27__panel:not(.is-on) { position: absolute; left: 0; top: 0; visibility: hidden; }
+.l27__panel.is-new > *, .is-new .l27__fold > div > * { animation: l27su 0.7s var(--l1) 0.16s both; }
+.l27__panel.is-new > :nth-child(2), .is-new .l27__fold > div > :nth-child(2) { animation-delay: 0.21s; }
+.l27__panel.is-new > :nth-child(3), .is-new .l27__fold > div > :nth-child(3) { animation-delay: 0.26s; }
+.l27__panel.is-new > :nth-child(n + 4), .is-new .l27__fold > div > :nth-child(4) { animation-delay: 0.31s; }
+.l27__panel.is-new > .l27__fold { animation: none; }
+@keyframes l27su { from { opacity: 0; transform: translateY(22px); } }
+
+/* the bar: name and grey line, big price, a small point to the right */
+.l27__ways { width: calc(100vw - 2 * var(--g)); min-height: var(--bar); display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; padding: 14px; }
+.l27__ways a { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 18px; padding: 0 24px; border-radius: 24px; background: var(--tile); transition: background-color 0.4s var(--ease); }
+.l27__way { display: grid; gap: 2px; }
+.l27__way b { font-weight: 400; font-size: clamp(1.3rem, 1.95vw, 1.75rem); line-height: 1.1; letter-spacing: -0.045em; }
+.l27__way small, .l27__from small, .l27__price small { font-size: 1rem; line-height: 1.22; letter-spacing: -0.012em; color: var(--soft); }
+.l27__from { white-space: nowrap; font-weight: 400; font-size: clamp(1.9rem, 2.65vw, 2.6rem); line-height: 1; letter-spacing: -0.06em; }
+.l27__from small { margin-right: 4px; }
+.l27__go { flex: none; display: block; width: 12px; color: var(--brick); transition: transform 0.5s var(--l1); }
+.l27__go::after { display: block; width: 10px; height: 10px; border-width: 2.4px 2.4px 0 0; }
+@media (hover: hover) { .l27__ways a:hover { background: var(--sand); } .l27__ways a:hover .l27__go { transform: translateX(4px); } }
+
+/* the three names on top of the card: where you are, and the way to the other two */
+.l27__seg { position: absolute; z-index: 2; left: 14px; top: 14px; width: calc(var(--w) - 28px); height: 58px; padding: 5px; display: grid; grid-template-columns: repeat(3, 1fr); border-radius: 20px; background: #e9e1d4; transition: opacity 0.35s ease 0.16s, visibility 0s; }
+[data-at='0'] > .l27__seg { opacity: 0; visibility: hidden; transition: opacity 0.12s linear, visibility 0s 0.12s; }
+.l27__seg a { position: relative; display: grid; place-items: center; font-weight: 500; font-size: 1.0313rem; letter-spacing: -0.03em; white-space: nowrap; color: #56524b; transition: color 0.3s ease; }
+.l27__seg [aria-current] { color: var(--ink); }
+.l27__seg i { position: absolute; left: 5px; top: 5px; bottom: 5px; width: calc((100% - 10px) / 3); border-radius: 15px; background: #fff; box-shadow: 0 6px 14px -9px rgba(60, 40, 15, 0.6); transition: transform 0.8s var(--l1); }
+[data-at='2'] > .l27__seg i { transform: translateX(100%); }
+[data-at='3'] > .l27__seg i { transform: translateX(200%); }
+
+/* what the hand can do with the 3D, said once and only when the 3D is there */
+.l27__hint { position: absolute; right: calc(var(--g) + 14px); top: 47%; max-width: 7em; font-size: 1.0625rem; line-height: 1.2; letter-spacing: -0.02em; color: #fff; text-shadow: 0 1px 10px rgba(40, 20, 8, 0.55), 0 0 2px rgba(40, 20, 8, 0.3); opacity: 0; transition: opacity 0.6s ease; pointer-events: none; }
+.l27__hint.is-on { opacity: 1; }
+.l27__hint.is-far { opacity: 0; transition-duration: 0.25s; }
+.l27__hint--book { top: auto; right: auto; left: calc((100vw + var(--g) + clamp(500px, 37.5vw, 640px)) / 2); bottom: 9vh; max-width: none; white-space: nowrap; transform: translateX(-50%); }
+
+/* ---- cards ---- */
+.l27__card { padding: 98px 30px 28px; }
+.l27__h2 { font-weight: 400; font-size: clamp(1.9rem, 2.85vw, 2.8rem); line-height: 1.02; letter-spacing: -0.05em; text-wrap: balance; }
+.l27__h2 .mute { display: block; }
+.l27__deal { display: flex; align-items: center; justify-content: space-between; gap: 14px; }
+.l27__deal .btn { flex: none; }
+.l27__price { display: flex; align-items: center; gap: 12px; }
+.l27__price b { white-space: nowrap; font-weight: 500; font-size: clamp(2.7rem, 3.6vw, 3.5rem); line-height: 1; letter-spacing: -0.065em; }
+.l27__price span { display: grid; gap: 1px; }
+.l27__card--books .l27__price small { white-space: nowrap; }
+.l27__price s { font-size: 1.125rem; line-height: 1.2; letter-spacing: -0.02em; color: var(--soft); }
+.l27__plus { margin-top: 14px; font-size: 1rem; line-height: 1.38; letter-spacing: -0.012em; color: #3a3936; text-wrap: pretty; }
+.l27__or { padding: 18px 0 8px; font-size: 1rem; line-height: 1.3; letter-spacing: -0.012em; color: var(--soft); }
+.l27__h2 + .l27__deal { margin-top: clamp(16px, 2.4vh, 26px); }
+
+.l27__rows { display: grid; gap: 8px; transition: gap 0.6s var(--ease); }
+.js .l27__card.is-book .l27__rows { gap: 0; }
+.l27__rows details { border-radius: 20px; background: var(--tile); }
+.l27__rows summary { display: grid; grid-template-columns: 48px minmax(0, 1fr) auto 30px; align-items: center; gap: 14px; min-height: 72px; padding: 8px 14px 8px 8px; cursor: pointer; list-style: none; }
+.l27__rows summary::-webkit-details-marker { display: none; }
+.l27__rows img { justify-self: end; width: 42px; height: 56px; object-fit: cover; border-radius: 3px 6px 6px 3px; box-shadow: 0 8px 14px -8px rgba(30, 24, 16, 0.6); }
+.l27__name { font-weight: 500; font-size: 1.125rem; line-height: 1.14; letter-spacing: -0.028em; text-wrap: balance; }
+.l27__tag { white-space: nowrap; font-weight: 500; font-size: 1.625rem; letter-spacing: -0.06em; }
+.l27__x { position: relative; width: 30px; height: 30px; border-radius: 50%; background: #fff; transition: transform 0.6s var(--ease), background-color 0.4s var(--ease); }
+.l27__x::before, .l27__x::after { content: ''; position: absolute; left: 50%; top: 50%; width: 11px; height: 1.5px; margin: -0.75px 0 0 -5.5px; background: currentColor; }
+.l27__x::after { transform: rotate(90deg); }
+.l27__rows [open] .l27__x { transform: rotate(45deg); background: var(--ink); color: #fff; }
+@media (hover: hover) { .l27__rows summary:hover .l27__x { background: var(--ink); color: #fff; } }
+.l27__rows details::details-content { block-size: 0; overflow: clip; transition: block-size 0.7s var(--ease), content-visibility 0.7s allow-discrete; }
+.l27__rows details[open]::details-content { block-size: auto; }
+.l27, .l27__rows { interpolate-size: allow-keywords; }
+.l27__book { padding: 6px 0 20px; }
+.l27__book .l27__deal { margin-top: 20px; }
+.l27__for { font-size: 1rem; color: var(--soft); letter-spacing: -0.01em; }
+.l27__list { margin-top: 12px; display: grid; gap: 9px; }
+.l27__list li { position: relative; padding-left: 26px; font-size: 1.0625rem; line-height: 1.3; letter-spacing: -0.018em; text-wrap: pretty; }
+.l27__list li::before { content: ''; position: absolute; left: 2px; top: 0.26em; width: 5px; height: 10px; border: solid var(--brick); border-width: 0 1.8px 1.8px 0; transform: rotate(42deg); }
+.l27__back { min-height: 44px; margin: -6px 0 -8px; font-size: 1rem; letter-spacing: -0.012em; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; text-decoration-color: #b9afa0; }
+
+/* one book in hand: the pack and the other two fold away, the card becomes that book */
+.l27__fold { display: grid; grid-template-rows: 1fr; transition: grid-template-rows 0.7s var(--ease), opacity 0.35s ease; }
+.l27__fold > div { min-height: 0; overflow: clip; overflow-clip-margin: 4px; }
+.l27__rows details { max-height: 720px; transition: max-height 0.7s var(--ease), opacity 0.35s ease, background-color 0.4s ease; }
+.js .l27__card.is-book .l27__fold { grid-template-rows: 0fr; opacity: 0; visibility: hidden; transition: grid-template-rows 0.7s var(--ease), opacity 0.25s ease, visibility 0s 0.3s; }
+.js .l27__card.is-book details:not([open]) { max-height: 0; overflow: clip; opacity: 0; visibility: hidden; transition: max-height 0.6s var(--ease), opacity 0.2s ease, visibility 0s 0.25s; }
+.l27__rows details[open] { background: transparent; box-shadow: none; }
+.l27__rows details[open] summary { padding-inline: 0; }
+.l27__rows details[open] img { justify-self: start; }
+.l27__card.is-book [open] .l27__name { font-size: clamp(1.35rem, 1.8vw, 1.75rem); line-height: 1.04; letter-spacing: -0.04em; }
+.l27__card.is-book [open] summary .l27__tag { visibility: hidden; }
+
+/* lessons: two choices as in the price list, the one picked has the black line */
+.l27__note { font-size: 1rem; line-height: 1.25; letter-spacing: -0.012em; color: var(--soft); text-wrap: balance; }
+.l27__pick { margin: clamp(14px, 2vh, 22px) 0 18px; padding: 0; border: 0; min-width: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.l27__pick label { position: relative; display: grid; gap: 16px; align-content: space-between; padding: 18px 20px; border-radius: 24px; background: var(--tile); cursor: pointer; transition: background-color 0.4s var(--ease), box-shadow 0.4s var(--ease); }
+.l27__pick input { position: absolute; opacity: 0; inset: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; }
+.l27__pick b { display: block; font-weight: 500; font-size: 1.35rem; line-height: 1.1; letter-spacing: -0.035em; }
+.l27__pick small { text-wrap: balance; display: block; margin-top: 3px; font-size: 1rem; line-height: 1.25; letter-spacing: -0.012em; color: var(--soft); }
+.l27__pick .l27__tag { font-size: 2.5rem; letter-spacing: -0.065em; line-height: 1; }
+.l27__pick label:has(:checked) { box-shadow: 0 0 0 3px #fff, 0 0 0 6px var(--black); }
+.l27__pick label:has(:focus-visible) { outline: 2px solid var(--brick); outline-offset: 8px; }
+.l27__pick label::after { content: ''; position: absolute; top: 14px; right: 14px; width: 28px; height: 28px; border-radius: 50%; background: var(--black) no-repeat center / 13px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='%23fff' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m2.5 6.4 2.4 2.3 4.6-5.2'/%3E%3C/svg%3E"); transform: scale(0); transition: transform 0.45s var(--ease); }
+.l27__pick label:has(:checked)::after { transform: none; }
+.l27__card:has([value='session']:checked) [data-lesson='build'], .l27__card:has([value='build']:checked) [data-lesson='session'] { display: none; }
+.l27__lesson { animation: l27in 0.55s var(--ease); }
+.l27__lesson .l27__deal { margin-top: 20px; }
+@keyframes l27in { from { opacity: 0; transform: translateY(8px); } }
+
+.l27__card--club .btn { width: 100%; justify-content: center; }
+.l27__list--big { margin: 20px 0 24px; gap: 12px; }
+.l27__list--big li { font-size: 1.1875rem; }
+
+/* ---- questions: the paper slides over the table ---- */
+.l27__faq { position: relative; z-index: 2; margin-top: calc(-1 * clamp(28px, 3vw, 44px)); padding-block: clamp(64px, 8vw, 128px) clamp(72px, 9vw, 150px); border-radius: clamp(28px, 3vw, 44px) clamp(28px, 3vw, 44px) 0 0; background: var(--paper); display: grid; gap: 30px; }
+.l27__h1--s { font-size: clamp(2.6rem, 5.4vw, 5.4rem); }
+@media (min-width: 900px) { .l27__faq { grid-template-columns: 5fr 7fr; column-gap: var(--g); align-items: start; } }
+
+/* the fan of covers inside «Are you sure?» */
+.sure .n-fan { position: relative; display: block; height: 170px; margin-bottom: 10px; }
+.sure .n-fan img { position: absolute; left: 50%; top: 50%; width: auto; height: 82%; border-radius: 3px 8px 8px 3px; box-shadow: 0 26px 40px -20px rgba(30, 24, 16, 0.6); }
+.sure .n-fan img:nth-child(1) { transform: translate(-50%, -48%) translateX(-58%) rotate(-8deg); }
+.sure .n-fan img:nth-child(2) { transform: translate(-50%, -52%) scale(1.06); z-index: 2; }
+.sure .n-fan img:nth-child(3) { transform: translate(-50%, -48%) translateX(58%) rotate(8deg); }
+
+/* short desktop windows */
+@media (min-width: 900px) and (max-height: 780px) {
+  .l27__rows summary { min-height: 62px; padding: 5px 0; } .l27__rows img { width: 36px; height: 48px; } .l27__rows summary { grid-template-columns: 42px minmax(0, 1fr) auto 30px; }
+  .l27__or { padding: 12px 0 4px; } .l27__plus { margin-top: 8px; font-size: 0.9375rem; } .l27 { --bar: 108px; } .l27__card { padding: 84px 24px 20px; } .l27__seg { height: 52px; } .l27__pick { margin: 12px 0 12px; } .l27__pick label { padding: 13px 18px; gap: 8px; } .l27__lesson .l27__deal, .l27__book .l27__deal { margin-top: 12px; } .l27__list--big { margin: 14px 0 18px; } .l27__rows { gap: 6px; }
+  .l27__list { gap: 7px; } .l27__list li { font-size: 1rem; } .l27__list--big li { font-size: 1.125rem; }
+}
+@media (min-width: 900px) and (max-width: 1180px) {
+  .l27__sheet { --w: min(46vw, 500px); } .l27__card { padding-inline: 22px; } .l27__ways a { gap: 10px; padding-inline: 16px; } .l27__go { display: none; } .l27__seg a { font-size: 0.9375rem; }
+}
+
+/* ---- phone: the table on top, the card under the thumb ---- */
+@media (max-width: 899px) {
+  /* the three ways at the foot of the first screen, the tower has all the room in between */
+  .l27 { --bar: 232px; --foot: max(10px, env(safe-area-inset-bottom)); --h1: clamp(3.1rem, 15.4vw, 5rem); --fx: 0px; --fw: 100vw; --fy: calc(var(--hdr) + 1.84 * var(--h1) + 82px); --fh: calc(100svh - var(--foot) - var(--bar) - var(--fy) + 6px); --s: min(max(var(--fh) / 0.49, 76vw / 0.56), var(--fw) / 0.52, var(--fh) / 0.42); }
+  .l27__film { width: calc(0.9 * var(--s)); height: calc(1.7 * var(--s)); left: calc(50vw - 0.45 * var(--s)); top: calc(var(--fy) + var(--fh) / 2 - 0.95 * var(--s)); }
+  .l27__sec--club { height: calc(100vh + 130vh); height: calc(100lvh + 130svh); }
+  .l27__head { left: 18px; right: 18px; top: calc(var(--hdr) + 10px); }
+  .l27__h1 { font-size: clamp(3.1rem, 15.4vw, 5rem); }
+  .l27__lead { font-size: 1.0625rem; line-height: 1.28; margin-top: 10px; }
+  .l27__hint { right: 16px; top: 44%; font-size: 1rem; max-width: 4.4em; }
+  .l27__hint--book { right: auto; left: 50%; top: auto; bottom: calc(var(--foot) + var(--card, 420px) + 10px); max-width: none; }
+  .l27__sheet, .l27__sheet[data-at] { --w: calc(100vw - 20px); left: 10px; right: auto; width: var(--w); border-radius: 30px; }
+  .l27__ways { width: var(--w); min-height: 0; grid-template-columns: none; gap: 7px; padding: 9px; }
+  .l27__ways a { height: 66px; padding: 0 15px; gap: 10px; border-radius: 21px; }
+  .l27__way b { font-size: 1.25rem; } .l27__way small, .l27__from small { font-size: 0.875rem; } .l27__from { font-size: 1.6875rem; }
+  .l27__seg { left: 9px; top: 9px; width: calc(var(--w) - 18px); height: 54px; } .l27__seg a { font-size: 0.9375rem; }
+  .l27__card { padding: 78px 16px 14px; }
+  .l27__h2 { font-size: 1.75rem; }
+  .l27__h2 + .l27__deal { margin-top: 10px; }
+  .l27__plus { display: none; } .l27__note { font-size: 0.9375rem; }
+  .l27__or { padding: 12px 0 2px; }
+  .l27__rows summary { min-height: 62px; padding: 6px 10px 6px 6px; gap: 11px; grid-template-columns: 40px minmax(0, 1fr) auto 28px; }
+  .l27__rows img { width: 36px; height: 48px; } .l27__x { width: 28px; height: 28px; }
+  .l27__name { font-size: 1.0625rem; } .l27__tag { font-size: 1.3125rem; }
+  .l27__card.is-book .l27__name { font-size: 1.3rem; }
+  .l27__list { gap: 7px; margin-top: 10px; } .l27__list li { font-size: 1rem; }
+  .l27__list--big { margin: 14px 0 18px; } .l27__list--big li { font-size: 1.0625rem; }
+  .l27__book .l27__deal, .l27__lesson .l27__deal { margin-top: 14px; }
+  .l27__rows { gap: 6px; } .l27__rows details { border-radius: 18px; }
+  .l27__pick { margin: 18px 6px 18px; gap: 18px; } .l27__pick label { padding: 12px 14px; gap: 8px; border-radius: 20px; } .l27__pick .l27__tag { font-size: 1.875rem; }
+  html:has(.l27) .l27 .l27__deal .btn { padding: 0 16px; gap: 9px; } .l27__fold .l27__deal, .l27__fold .l27__price { gap: 9px; } .l27__fold .l27__price b { font-size: 2.55rem; }
+  html:has(.l27) .l27[data-lang='it'] .l27__fold .btn { padding: 0 12px; gap: 7px; font-size: 0.9375rem; } .l27[data-lang='it'] .l27__fold .l27__price b { font-size: 2.2rem; }
+  .l27__faq { gap: 20px; }
+}
+
+@media (max-width: 385px) {
+  .l27__fold .l27__price b { font-size: 2.05rem; } .l27__fold .l27__deal, .l27__fold .l27__price { gap: 7px; }
+  .l27__card--books .l27__price small { font-size: 0.8125rem; }
+  html:has(.l27) .l27 .l27__deal .btn { padding: 0 13px; gap: 8px; font-size: 0.9375rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .l27 *, .l27__rows details::details-content { transition: none !important; animation: none !important; }
+}
+/* short phones: everything a little closer, the thing on the table keeps its room */
+@media (max-width: 899px) and (max-height: 740px) {
+  .l27 { --bar: 190px; } .l27__ways { gap: 5px; padding: 8px; } .l27__ways a { height: 55px; }
+  .l27__seg { height: 46px; } .l27__card { padding-top: 66px; } .l27__h2 { font-size: 1.5rem; } .l27__rows summary { min-height: 54px; padding-block: 4px; } .l27__rows img { width: 33px; height: 44px; }
+  .l27__or { padding-top: 8px; } .l27__pick { margin: 12px 6px 12px; } .l27__list { gap: 5px; } .l27__list--big { margin: 10px 0 14px; }
+}
+/* no script: the same things one under the other */
+html:not(.js) .l27__stage { position: relative; height: auto; } html:not(.js) .l27__ui { position: relative; height: auto; padding-top: 110svh; } html:not(.js) .l27__sheet { position: relative; width: auto; margin: 0 var(--g) 40px; left: 0; } html:not(.js) .l27__in, html:not(.js) .l27__seg { display: none; } html:not(.js) .l27__card { padding-top: 30px; }

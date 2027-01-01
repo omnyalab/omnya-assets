@@ -61,7 +61,7 @@ export function deliverables(p: Project) {
 }
 
 // The interactive 3D demos that can sit in the work grids (I3dCard)
-export type I3Id = 'kilvan' | 'house' | 'tower' | 'towers' | 'stadium' | 'waha' | 'aether' | 'ballur' | 'altaselva' | 'marina' | 'cresta';
+export type I3Id = 'kilvan' | 'house' | 'tower' | 'towers' | 'stadium' | 'waha' | 'aether' | 'ballur' | 'altaselva' | 'marina' | 'cresta' | 'sixfisher' | 'yacht' | 'train';
 export type WorkItem = { p?: Project; i3?: I3Id };
 
 // 9/12 (Nico): the work is a mix, one interactive 3D then one project of images and films, so the first screens
@@ -93,7 +93,17 @@ export function workMix(onlyFeatured: boolean): WorkItem[] {
   return out;
 }
 
-/** On the home the selected works are seven cards, one full turn of the grid («sennò troppa roba», Nico 10/12). */
+/** DANA Maldives stays on /work, out of the pictures of the home too (Nico, 1/1/2027). */
+export const NOT_HOME = new Set(['24_dana']);
+/** The six works of the home, in the order Nico chose on 1/1/2027: the villa in Miami, the yacht, Burj Al Waha, The Townhall,
+    Penthouse Dubai, and the newest one, the train in the desert. */
+const HOME: (`3d:${I3Id}` | string)[] = ['3d:sixfisher', '3d:yacht', '3d:waha', '17_the_townhall', '01_penthouse_dubai', '3d:train'];
 export function homeMix(): WorkItem[] {
-  return workMix(true).slice(0, 7);
+  return HOME.map((k) => (k.startsWith('3d:') ? { i3: k.slice(3) as I3Id } : { p: projects.find((p) => p.id === k)! })).filter((it) => it.i3 || it.p);
 }
+
+/** The filters of /work (Nico, 1/1/2027): what we made, not the market. A work with both goes in both. */
+export type Kind = 'images' | 'interactive';
+// projects of images and films whose own page also opens an interactive 3D
+const ALSO_3D = new Set<string>([]);
+export const kinds = (p: Project): Kind[] => (ALSO_3D.has(p.id) ? ['images', 'interactive'] : ['images']);

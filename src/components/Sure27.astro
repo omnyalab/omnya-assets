@@ -1,0 +1,18 @@
+---
+// "Are you sure?" (7/11), the same box as before, for the new Learn
+import Arrow from './Arrow.astro';
+import { shelf } from './Shelf27';
+import { langFromPath } from '../i18n';
+const { L, books, bundle } = shelf(langFromPath(Astro.url.pathname));
+---
+<dialog class="buy sure" data-buy-box aria-labelledby="buy-title" data-same={L.sure.same} data-more={L.sure.more} data-one={L.sure.one}>
+  <button type="button" class="buy__x sure__x" data-close aria-label={L.sure.close}></button>
+  <div class="sure__in">
+    <span class="n-fan n-fan--s" aria-hidden="true">{books.map((b) => <img data-src={b.img} width="540" height="720" alt="" decoding="async" />)}</span>
+    <p class="t-small sure__k" data-name></p>
+    <p class="sure__t" id="buy-title">{L.sure.title}</p>
+    <p class="sure__p" data-text></p>
+    <a class="btn btn--fill sure__go" data-all href={bundle.href}>{L.sure.all} <Arrow /></a>
+    <a class="btn sure__no" data-pay href="#"></a>
+  </div>
+</dialog>

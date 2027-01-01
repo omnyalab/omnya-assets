@@ -9,7 +9,7 @@ import { onDestroy } from './anim';
 
 export function learn() {
   const box = document.querySelector<HTMLElement>('[data-cmp]');
-  if (!box) return;
+  if (!box) return buyBox(); // 1/1/2027: the new Learn can open without the comparison
   const range = box.querySelector<HTMLInputElement>('[data-cmp-range]')!;
   const white = box.querySelector<HTMLImageElement>('[data-cmp-white]')!;
   const real = box.querySelector<HTMLImageElement>('[data-cmp-real]')!;

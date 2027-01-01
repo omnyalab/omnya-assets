@@ -1,0 +1,8 @@
+---
+// Who we made a work with, under its card on /work (1/1/2027, Nico). Outside the card's own link, so a name can have its own.
+import { langFromPath } from '../i18n';
+import { insieme, conChi } from '../views/sito27/testi-lavori';
+const lang = langFromPath(Astro.url.pathname);
+const c = conChi[Astro.props.id as string];
+---
+{c && <p class="wcard__with">{insieme[lang]} {c.url ? <a href={c.url} target="_blank" rel="noopener">{c.name}</a> : <span>{lang === 'ar' && c.ar ? c.ar : c.name}</span>}</p>}

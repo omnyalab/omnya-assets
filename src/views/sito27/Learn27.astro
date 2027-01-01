@@ -1,0 +1,181 @@
+---
+// Learn, 2027: one real table in 3D behind the page. Four stops: the open book with our tower, the three playbooks
+// (touch one and you pick it up), the laptop for the lessons, the phone for the club. Every price and button is plain
+// HTML on top of it, so the page sells just the same without the 3D. Motion and 3D: scripts/learn27.ts, learn27-3d.ts
+import Base from '../../layouts/Base.astro';
+import Sure from '../../components/Sure27.astro';
+import { shelf, SKOOL } from '../../components/Shelf27';
+import { prices } from '../../lib/learn';
+import { t, langFromPath } from '../../i18n';
+import { testiLearn } from './testi-learn';
+import '../../styles/learn27.css';
+import '../../styles/learn27-g.css';
+
+const lang = langFromPath(Astro.url.pathname);
+const T = t(lang);
+const X = testiLearn(lang);
+const { L, N, books, bundle, lessons, faq } = shelf(lang);
+const low = books.find((b) => prices[b.id as 'reel'] === Math.min(...books.map((x) => prices[x.id as 'reel'])))!;
+const tags = [low.price, lessons[0].price, 'Skool'];
+// 1/1/2027 (Nico): lessons are not recorded, so that line stays out of this page
+const recorded = /recording|registrazion/i;
+const sk = { w: 2783, h: 905 };
+const lower = (s: string) => s.charAt(0).toLowerCase() + s.slice(1);
+---
+<Base page="learn" title={`${X.h[0]} ${X.h[1]}`} seoTitle={T.seo.learn.title} description={L.description} paper>
+  <Fragment slot="head">
+    {/* here the book that opens is the intro: the panel of the house with the three words does not cover it (it still plays
+        on the other pages for who starts from here) */}
+    <script is:inline>
+      try { if (!/[?&]intro\b/.test(location.search) && !sessionStorage.getItem('omSeenIntro')) { sessionStorage.setItem('omSeenIntro', '1'); document.addEventListener('DOMContentLoaded', function () { sessionStorage.removeItem('omSeenIntro'); }, { once: true }); } } catch (e) {}
+    </script>
+    <link rel="preload" as="image" href="/learn27/libro-m.webp" media="(max-width: 899px)" fetchpriority="high" />
+    <link rel="preload" as="image" href="/learn27/libro.webp" media="(min-width: 900px)" fetchpriority="high" />
+  </Fragment>
+  <div class="l27" data-l27 data-lang={lang}>
+    <div class="l27__stage" data-l27-stage>
+      <i class="l27__svh" data-l27-svh aria-hidden="true"></i>
+      <div class="l27__film" data-l27-film>
+        <picture>
+          <source media="(prefers-reduced-motion: reduce) and (max-width: 899px)" srcset="/learn27/torre-m.webp" />
+          <source media="(prefers-reduced-motion: reduce)" srcset="/learn27/torre.webp" />
+          <source media="(max-width: 899px)" srcset="/learn27/libro-m.webp" />
+          <img src="/learn27/libro.webp" alt={X.stage} width="1920" height="1097" fetchpriority="high" decoding="sync" />
+        </picture>
+        <video muted playsinline preload="auto" aria-hidden="true" tabindex="-1" disableremoteplayback></video>
+      </div>
+      <script is:inline>
+        // the film of the opening starts with the page, before any other script
+        window.__l27film = function (v) {
+          if (v.getAttribute('src')) return;
+          var c = navigator.connection;
+          if (matchMedia('(prefers-reduced-motion: reduce)').matches || (c && c.saveData)) return;
+          v.src = '/learn27/apre' + (innerWidth < 900 ? '-m' : '') + '.mp4';
+          v.muted = true;
+          // from another page of the site it waits for the curtain to lift (scripts/learn27.ts)
+          if (document.readyState === 'loading') v.play().catch(function () { v.dataset.no = '1'; v.dispatchEvent(new Event('no')); }); else v.dataset.late = '1';
+        };
+        __l27film(document.querySelector('[data-l27-film] video'));
+      </script>
+      <img class="l27__after" alt="" data-l27-after />
+      <canvas class="l27__gl" data-l27-gl aria-hidden="true"></canvas>
+      {books.map(() => <button type="button" class="l27__sign" data-l27-sign tabindex="-1" aria-hidden="true"><i></i></button>)}
+
+      {/* what stands still over the table while the page scrolls: the title, and one white sheet. The sheet is the bar with the
+          three ways, then it opens and it is the card of the one you are at: always the same piece (scripts/learn27.ts) */}
+      <div class="l27__ui" data-l27-ui>
+        <div class="l27__head" data-l27-head>
+          <h1 class="l27__h1 l27__up" id="learn-title">{X.h[0]}<br /><span class="mute">{X.h[1]}</span></h1>
+          <p class="l27__lead l27__up">{X.line}</p>
+        </div>
+        <p class="l27__hint" aria-hidden="true" data-l27-hint="turn">{X.turn}</p>
+        <p class="l27__hint l27__hint--book" aria-hidden="true" data-l27-hint="touch">{X.touch}</p>
+
+        <div class="l27__sheet" data-l27-sheet data-at="0">
+          <nav class="l27__seg" aria-label={X.line} data-l27-seg>
+            <i aria-hidden="true"></i>
+            {X.ways.map((w) => <a href={w.to} data-scroll-to>{w.name}</a>)}
+          </nav>
+          <nav class="l27__panel l27__ways is-on" aria-label={X.line} data-panel>
+            {X.ways.map((w, i) => (
+              <a href={w.to} data-scroll-to>
+                <span class="l27__way"><b>{w.name}</b><small>{w.what}</small></span>
+                {w.price ? (
+                  <span class="l27__from l27__from--club"><span>{w.price[0]} <small>{w.price[1]}</small></span><small>{w.from} <img class="l27__skool" src="/learn27/skool.svg" width={sk.w} height={sk.h} alt="Skool" /></small></span>
+                ) : <span class="l27__from"><small>{w.from}</small> {tags[i]}</span>}
+                <i class="l27__go" aria-hidden="true"></i>
+              </a>
+            ))}
+          </nav>
+          <section class="l27__panel l27__card" aria-labelledby="books-title" data-panel data-l27-books tabindex="-1">
+            <div class="l27__fold" data-l27-all>
+              <div>
+                <h2 class="l27__h2" id="books-title">{X.books[0]} <span class="mute">{X.books[1]}</span></h2>
+                <p class="l27__say">{X.say[0]}</p>
+                <div class="l27__deal">
+                  <p class="l27__price"><b>{bundle.price}</b> <span><s>{bundle.was}</s><small>{X.save} {bundle.save}</small></span></p>
+                  <a class="btn btn--fill" href={bundle.href}>{X.buyAll}</a>
+                </div>
+                <p class="l27__plus">{N.allText}</p>
+                <p class="l27__or">{X.one}</p>
+              </div>
+            </div>
+            <div class="l27__rows">
+              {books.map((b) => (
+                <details name="l27-book" data-book={b.id}>
+                  <summary>
+                    <img src={`/learn27/mini_${b.id}_${lang === 'it' ? 'it' : 'en'}.webp`} width="126" height="168" alt="" loading="lazy" decoding="async" />
+                    <span class="l27__name">{b.name}</span>
+                    <span class="l27__tag">{b.price}</span>
+                    <i class="l27__x" aria-hidden="true"></i>
+                  </summary>
+                  <div class="l27__book">
+                    <p class="l27__for">{X.for} {lower(b.for)}</p>
+                    <ul class="l27__list">{X.inside[b.id].map((x) => <li>{x}</li>)}</ul>
+                    <div class="l27__deal">
+                      <p class="l27__price"><b>{b.price}</b></p>
+                      <a class="btn btn--fill" href={b.href} {...b.buy}>{L.buy}<span class="sr-only"> {b.name}</span></a>
+                    </div>
+                  </div>
+                </details>
+              ))}
+            </div>
+            <button type="button" class="l27__back" data-l27-back hidden>{X.back} {bundle.price}</button>
+          </section>
+          <section class="l27__panel l27__card" aria-labelledby="lessons-title" data-panel tabindex="-1">
+            <h2 class="l27__h2" id="lessons-title">{X.lessons[0]} <span class="mute">{X.lessons[1]}</span></h2>
+            <p class="l27__say">{X.say[1]}</p>
+            <fieldset class="l27__pick">
+              <legend class="sr-only">{X.lessons[0]}</legend>
+              {lessons.map((l, i) => (
+                <label>
+                  <input type="radio" name="l27-lesson" value={l.id} checked={i === 0} />
+                  <span><b>{l.name}</b><small>{l.time}</small></span>
+                  <span class="l27__tag">{l.price}</span>
+                </label>
+              ))}
+            </fieldset>
+            {lessons.map((l) => (
+              <div class="l27__lesson" data-lesson={l.id}>
+                <p class="l27__for">{X.get}</p>
+                <ul class="l27__list">{l.items.filter((x) => !recorded.test(x)).map((x) => <li>{x}</li>)}</ul>
+                <div class="l27__deal">
+                  <p class="l27__note">{X.note}</p>
+                  <a class="btn btn--fill" href={l.href}>{L.book} {l.name}</a>
+                </div>
+              </div>
+            ))}
+          </section>
+          <section class="l27__panel l27__card l27__card--club" aria-labelledby="club-title" data-panel tabindex="-1">
+            <div class="l27__club"><h2 class="l27__h2" id="club-title">{X.club[0]} <span class="mute">{X.club[1]}</span></h2><span class="l27__from l27__from--club"><span>{X.ways[2].price![0]} <small>{X.ways[2].price![1]}</small></span><small>{X.ways[2].from} <img class="l27__skool" src="/learn27/skool.svg" width={sk.w} height={sk.h} alt="Skool" /></small></span></div>
+            <p class="l27__say">{X.say[2]}</p>
+            <ul class="l27__list l27__list--big">{X.clubItems.map((x) => <li>{x}</li>)}</ul>
+            <a class="btn btn--fill" href={SKOOL} rel="noopener">{X.join}</a>
+          </section>
+        </div>
+      </div>
+    </div>
+
+    {/* the length of the page: one screen for each stop, the last one as long as the list of the courses on the phone */}
+    <div class="l27__in">
+      <div class="l27__sec" data-stop="apertura"></div>
+      <div class="l27__sec" id="books" data-stop="libri"><i id="one"></i></div>
+      <div class="l27__sec" id="lessons" data-stop="lezioni"></div>
+      <div class="l27__sec l27__sec--club" id="club" data-stop="club"></div>
+      {/* the questions stay in the same room: the card leaves, the camera looks up at the city, and they come up as the white rows of the price list */}
+      <section class="l27__sec l27__ask" aria-labelledby="faq-title" data-stop="domande">
+        <h2 class="l27__h1 l27__h1--s" id="faq-title">{L.faqA}<br /><span class="mute">{L.faqB}</span></h2>
+        <div class="l27__qs">
+          {faq.map(([q, a]) => (
+            <details name="l27-ask"><summary><span>{q}</span><i class="l27__x" aria-hidden="true"></i></summary><p>{a}</p></details>
+          ))}
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <Sure />
+</Base>
+<script>
+  import '../../scripts/learn27';
+</script>

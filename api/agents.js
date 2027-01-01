@@ -3,6 +3,8 @@
 //   POST {action:'apply', name, email, wa, link, country, role, devs, launch, resell, free, privacy, web}  ← /agents
 //   GET  ?c=<agent code>                                                → {ok, name} for /agents/register
 //   POST {action:'register', c, company, contact, email, phone, site, how, intro, web}  ← /agents/register?c=…
+//   POST {action:'join', name, email, wa?, company, link, country, how, privacy, web}  ← the new /agents (1/1/2027): only about the agent
+//   POST {action:'bring', c, company, contact, site?}                     ← the kit, /agents/kit?c=…: the client stays the agent's
 //   POST ?act=app|reg&id=&t=&d=si|no|ok                                 ← the Sì / No buttons of Nico's ntfy
 // Nico and the Mac (key = IG_ADMIN_KEY, never in a link that leaves the Mac or Nico's phone):
 //   GET  ?key=…                 → the private page in Italian: applications, agents, registrations, what to pay
@@ -92,6 +94,57 @@ async function apply(req, b) {
   return json({ ok: true, first: app.name.split(' ')[0] });
 }
 
+// ---------- the new /agents (1/1/2027, Nico): the agent signs up alone, no client to name. The bot on the Mac hears the push,
+// writes within a minute and checks who they are before the agreement. Status 'in chat': giro.mjs leaves it alone until the contract.
+const BOT_ACCESO = true; // true solo insieme alla pagina «bot» o «tutto»: cambia l'avviso a Nico
+async function join(req, b) {
+  if (clean(b.web)) return json({ ok: true });
+  const a = {
+    name: clean(b.name, 120), email: clean(b.email, 160).toLowerCase(), wa: clean(b.wa, 40), role: clean(b.company, 120), link: clean(b.link, 300),
+    country: clean(b.country, 80), how: clean(b.how, 120),
+  };
+  const errors = {};
+  if (a.name.length < 2) errors.name = 'Add your name';
+  if (!isMail(a.email)) errors.email = 'That email looks wrong';
+  if (a.wa && (a.wa.replace(/\D/g, '').length < 8 || !/^\+|^00/.test(a.wa))) errors.wa = 'Add your number with the country code, like +971';
+  if (a.role.length < 2) errors.company = 'Tell us who you work for';
+  if (!isLink(a.link)) errors.link = 'Add your website or LinkedIn';
+  if (a.country.length < 2) errors.country = 'Add your country';
+  if (!a.how) errors.how = 'Tell us how you know developers';
+  if (b.privacy !== true) errors.privacy = 'Tick the box to go on';
+  if (Object.keys(errors).length) return json({ ok: false, errors }, 400);
+  const ip = ipOf(req), day = new Date().toISOString().slice(0, 10);
+  if ((await over(`omnya:agents:rl:ip:${ip}:${day}`, 3)) || (await over(`omnya:agents:rl:em:${a.email}:${day}`, 2))) return json({ ok: true });
+  // already on the list with this email: nothing new to write, the chat they have goes on
+  if ((await all(APPS)).some((x) => x.email === a.email && ['in chat', 'contratto', 'firmato'].includes(x.status))) return json({ ok: true });
+  const app = { id: id(), at: new Date().toISOString(), v: 2, ...a, devs: '', launch: '', resell: false, cc: req.headers.get('x-vercel-ip-country') || '', ip, status: 'in chat', tok: id(8) };
+  await put(APPS, app.id, app);
+  await push('Nuovo iscritto agenti', `${app.name} · ${app.role} · ${app.country}\n${app.link}\n${[app.wa, app.email].filter(Boolean).join(' · ')}\n${BOT_ACCESO ? 'Il bot gli scrive entro un minuto e intanto guarda chi è.' : `Lavora coi costruttori: ${app.how}\nIl bot è spento: scrivigli tu${app.wa ? ` su https://wa.me/${app.wa.replace(/\D/g, '').replace(/^00/, '')}` : ' via mail'}.`}`, { tags: ['wave'], priority: BOT_ACCESO ? 2 : 4 });
+  return json({ ok: true });
+}
+
+// ---------- a developer registered from the kit: the company and the person, never their email (we don't write first) ----------
+const same = (s) => clean(s, 160).toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '');
+async function bring(b) {
+  const c = clean(b.c, 20).toLowerCase(), agent = c ? await get(AGENTS, c) : null;
+  if (!agent || agent.status === 'chiuso') return json({ ok: false, errors: { c: 'This link isn’t active. Write to us at info@omnyalab.com' } }, 403);
+  const r = { company: clean(b.company, 160), contact: clean(b.contact, 160), site: clean(b.site, 200) }, errors = {};
+  if (r.company.length < 2) errors.company = 'Add the company name';
+  if (r.contact.length < 3) errors.contact = 'Add the person you know there';
+  if (r.site && !isLink(r.site)) errors.site = 'That website looks wrong, you can leave it empty';
+  if (Object.keys(errors).length) return json({ ok: false, errors }, 400);
+  if (await over(`omnya:agents:rl:reg:${c}:${new Date().toISOString().slice(0, 10)}`, 10)) return json({ ok: false, errors: { c: 'That’s a lot for one day, write to us at info@omnyalab.com' } }, 429);
+  const at = new Date().toISOString();
+  // email '-': there isn't one, and an empty string would match half-empty addresses in the check of the Mac
+  const reg = { id: id(), at, v: 2, agent: c, agentName: agent.name, ...r, email: '-', phone: '', how: '', intro: 'later', domain: domainOf('', r.site), deadline: addWorkingDays(at, 5), until: addMonths(at, 12), status: 'in controllo', tok: id(8) };
+  const old = (await all(REGS)).filter((x) => x.status !== 'rifiutata' && ((reg.domain && x.domain === reg.domain) || same(x.company) === same(reg.company)) && new Date(x.until) > new Date());
+  if (old.some((x) => x.agent === c)) return json({ ok: true, deadline: old.find((x) => x.agent === c).deadline }); // pressed twice
+  if (old[0]) reg.dupOf = { id: old[0].id, agentName: old[0].agentName, at: old[0].at };
+  await put(REGS, reg.id, reg);
+  await push(`Registrazione · ${agent.name} → ${reg.company}`, `${agent.name} registra ${reg.company} (${reg.contact}). Il cliente resta suo: non gli scriviamo noi per primi.\nTra pochi minuti arriva il controllo nelle chat e nelle mail. Per rifiutare con una prova hai tempo fino a ${dayOf(reg.deadline)}.`, { tags: ['clipboard'], priority: 2 });
+  return json({ ok: true, deadline: reg.deadline });
+}
+
 // ---------- a developer registered by an agent ----------
 async function register(req, b) {
   if (clean(b.web)) return json({ ok: true });
@@ -137,6 +190,11 @@ async function decide(q) {
   if (!row || !t || row.tok !== t) return text('Link non valido o già usato.', 404);
   if (kind === 'app') {
     if (!['si', 'no'].includes(d)) return text('Scelta non valida.', 400);
+    if (row.v === 2) { // the bot reads Nico's choice and goes on with the chat: no old emails from giro.mjs
+      if (row.status !== 'in chat') return text(`Già deciso: ${row.status}.`);
+      await put(APPS, key, { ...row, nico: d, decidedAt: new Date().toISOString() });
+      return text(d === 'si' ? `Ok: ${row.name} può firmare, il bot va avanti.` : `Ok: ${row.name} non firma e resta in lista.`);
+    }
     if (row.status !== 'nuova') return text(`Già deciso: ${row.status}.`);
     await put(APPS, key, { ...row, status: d === 'si' ? 'sì' : 'no', decidedAt: new Date().toISOString() });
     return text(d === 'si' ? `Ok: Aurora manda il contratto a ${row.name}.` : `Ok: Aurora scrive a ${row.name} che per ora non andiamo avanti.`);
@@ -165,7 +223,7 @@ async function adminPost(b) {
     };
     await put(AGENTS, ag.code, ag);
     if (app) await put(APPS, app.id, { ...app, agent: ag.code, status: 'firmato' });
-    return json({ ok: true, agent: ag, link: `${SITE}/agents/register?c=${ag.code}` });
+    return json({ ok: true, agent: ag, link: `${SITE}/agents/${app?.v === 2 ? 'kit/' : 'register'}?c=${ag.code}` });
   }
   const hash = hashes[b.op] || (b.op === 'del' ? hashes[b.kind] : '');
   if (!hash || !b.id) return json({ error: 'op, id' }, 400);
@@ -179,15 +237,15 @@ async function adminPost(b) {
 
 function page(d, key) {
   const now = Date.now();
-  const due = d.ledger.filter((l) => !l.paidOut && l.commission != null);
+  const due = d.ledger.filter((l) => !l.paidOut && (l.saldo || l.saldoMailed) && l.commission != null); // si paga solo a progetto saldato
   const byAgent = new Map();
   for (const l of due) byAgent.set(l.agentName, (byAgent.get(l.agentName) || 0) + l.commission);
   const tr = (cells) => `<tr>${cells.map((c) => `<td>${c}</td>`).join('')}</tr>`;
   const btn = (op, idv, set, label) => `<button data-op="${op}" data-id="${esc(idv)}" data-set='${esc(JSON.stringify(set))}'>${label}</button>`;
   const apps = d.apps.sort((a, b) => b.at.localeCompare(a.at)).map((a) => tr([
     when(a.at), `<b>${esc(a.name)}</b><small>${esc(a.country)} · ${esc(a.role)}</small>`, `<a href="${esc(/^https?:/.test(a.link) ? a.link : 'https://' + a.link)}">link</a>`,
-    `${esc(a.devs)}${a.launch ? `<small>Lancio: ${esc(a.launch)}</small>` : ''}`, `${a.score === 'forte' ? '★ forte' : 'da guardare'}`,
-    a.status === 'nuova' ? btn('app', a.id, { status: 'sì', decidedAt: new Date().toISOString() }, 'Sì') + btn('app', a.id, { status: 'no', decidedAt: new Date().toISOString() }, 'No') : esc(a.status),
+    `${esc(a.v === 2 ? a.how : a.devs)}${a.check ? `<small>${esc(a.check.esito)}: ${esc(a.check.perche)}</small>${(a.check.prove || []).slice(0, 3).filter((p) => /^https:/.test(p.link)).map((p) => `<small><a href="${esc(p.link)}" rel="noopener noreferrer" target="_blank">${esc(p.fatto)}</a></small>`).join('')}` : ''}${a.launch ? `<small>Lancio: ${esc(a.launch)}</small>` : ''}`, `${a.v === 2 ? esc(a.check?.esito || 'in controllo') : a.score === 'forte' ? '★ forte' : 'da guardare'}`,
+    a.status === 'nuova' ? btn('app', a.id, { status: 'sì', decidedAt: new Date().toISOString() }, 'Sì') + btn('app', a.id, { status: 'no', decidedAt: new Date().toISOString() }, 'No') : BOT_ACCESO && a.status === 'in chat' && !a.nico && a.check?.esito !== 'serio' ? btn('app', a.id, { nico: 'si' }, 'Può firmare') + btn('app', a.id, { nico: 'no' }, 'No') : esc(a.status),
   ])).join('');
   const agents = d.agents.sort((a, b) => b.at.localeCompare(a.at)).map((a) => tr([
     when(a.at), `<b>${esc(a.name)}</b><small>${esc(a.country)}</small>`, esc(a.email), esc(a.wa), `<code>${SITE}/agents/register?c=${esc(a.code)}</code>`, esc(a.status),
@@ -203,7 +261,7 @@ function page(d, key) {
   }).join('');
   const lines = d.ledger.sort((a, b) => b.at.localeCompare(a.at)).map((l) => tr([
     dayOf(l.at), esc(l.agentName), esc(l.company), l.euro != null ? eur(l.euro) : `${l.amount} ${esc(l.currency).toUpperCase()}`, l.commission != null ? `<b>${eur(l.commission)}</b>` : 'da calcolare',
-    esc(l.source), l.paidOut ? `pagato ${dayOf(l.paidOut)}` : btn('line', l.id, { paidOut: new Date().toISOString() }, 'Segna pagato'),
+    esc(l.source), l.paidOut ? `pagato ${dayOf(l.paidOut)}` : l.saldo || l.saldoMailed ? btn('line', l.id, { paidOut: new Date().toISOString() }, 'Segna pagato') : btn('line', l.id, { saldo: new Date().toISOString() }, 'Progetto saldato'),
   ])).join('');
   return `<!doctype html><html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Agenti</title>
 <style>body{margin:0;background:#edeae4;color:#111;font:15px/1.45 -apple-system,system-ui,sans-serif;padding:18px}h1{font-size:26px;margin:0 0 6px}h2{font-size:19px;margin:28px 0 6px}
@@ -213,7 +271,7 @@ button{font:inherit;min-height:40px;margin:2px 4px 2px 0;padding:0 14px;border-r
 code{font-size:12px;word-break:break-all}
 @media (max-width:700px){table{min-width:0}tr{display:block;padding:10px 12px;border-bottom:1px solid #e0dbd2}td{display:block;padding:2px 0;border:0}td:last-child{padding-top:6px}}</style></head><body>
 <h1>Agenti</h1><p>Candidature, agenti, registrazioni dei developer e il 20% da pagare. I soldi li muovi solo tu, col bonifico.</p>
-<div class="box"><b>Da pagare adesso: ${eur(due.reduce((s, l) => s + l.commission, 0))}</b>${[...byAgent].map(([n, v]) => `<br>${esc(n)}: ${eur(v)}`).join('')}<br><small>Si paga dopo la fattura dell'agente, entro 15 giorni.</small></div>
+<div class="box"><b>Da pagare adesso: ${eur(due.reduce((s, l) => s + l.commission, 0))}</b>${[...byAgent].map(([n, v]) => `<br>${esc(n)}: ${eur(v)}`).join('')}<br><small>Si paga quando il cliente ha saldato tutto il progetto: premi «Progetto saldato» sull'ultimo pagamento, parte la mail all'agente, poi la sua fattura e 15 giorni.</small></div>
 <h2>Provvigioni</h2><div class="scroll"><table>${lines || tr(['Ancora nessun pagamento'])}</table></div>
 <h2>Registrazioni</h2><p>Per rifiutare serve una prova datata entro la data in grassetto (5 giorni lavorativi).</p><div class="scroll"><table>${regs || tr(['Ancora nessuna registrazione'])}</table></div>
 <h2>Candidature</h2><div class="scroll"><table>${apps || tr(['Ancora nessuna candidatura'])}</table></div>
@@ -241,6 +299,8 @@ export async function POST(request) {
   const b = await body(request);
   if (admin(q)) return adminPost(b);
   if (b.action === 'apply') return apply(request, b);
+  if (b.action === 'join') return join(request, b);
+  if (b.action === 'bring') return bring(b);
   if (b.action === 'register') return register(request, b);
   return json({ error: 'action' }, 400);
 }

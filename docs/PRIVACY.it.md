@@ -14,6 +14,8 @@ Quando chiedi un blueprint gratuito raccogliamo il tuo nome e la tua email, la p
 
 Mentre navighi sul sito vengono raccolti in automatico alcuni dati tecnici, come il tipo di browser, il dispositivo e le pagine visitate, in forma anonima e aggregata.
 
+Quando ti iscrivi alla lista agenti raccogliamo quello che scrivi nel modulo e guardiamo la tua azienda e il tuo profilo di lavoro pubblico, per capire se possiamo lavorare insieme. Le prime risposte le scrive un assistente AI, che fa anche questo controllo. Puoi chiedere una persona in qualsiasi momento.
+
 ## 02 Come usiamo i tuoi dati
 Usiamo i dati raccolti per rispondere alle tue richieste, ai commenti e ai messaggi, fornirti i servizi che ci chiedi, organizzare le chiamate, migliorare il sito e capire come i visitatori usano i nostri contenuti.
 

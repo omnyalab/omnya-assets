@@ -4,11 +4,13 @@ import { contact, demoHref } from '../lib/contact';
 import { t, langFromPath, localize, langs, stripLang, AR_PAGES } from '../i18n';
 
 interface Props {
+  /** 1/1/2027: pages that open on paper, not on a photo, start with the dark header. */
+  paper?: boolean;
   page: string;
   /** A page that exists in one language only (Base.astro, onlyLang): the other language links to its home. */
   onlyLang?: string;
 }
-const { page, onlyLang } = Astro.props;
+const { page, onlyLang, paper = false } = Astro.props;
 const path = Astro.url.pathname;
 const lang = langFromPath(path);
 const T = t(lang);
@@ -22,7 +24,7 @@ const links = [
   { href: localize('/contact', lang), label: T.nav.contact, key: 'contact', note: T.navNotes.contact },
 ];
 const current = (key: string) => (page === key ? 'page' : undefined);
-const startsDark = page === 'home' || page === 'project' || page === 'studio' || page === 'learn';
+const startsDark = !paper && (page === 'home' || page === 'project' || page === 'studio' || page === 'learn');
 ---
 
 <!-- Pages that open over the reel or a cover start with the light header, no waiting for the script -->

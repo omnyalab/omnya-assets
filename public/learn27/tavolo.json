@@ -1,0 +1,266 @@
+{
+ "nota": [
+  "Tre immagini cotte: cotto.webp (colore gia finito degli oggetti), luce.webp (sola luce per tavolo, copertine, pagine) e luce-parete.webp (sola luce del muro, senza perdita, liscia).",
+  "Materiali: il glb non ha immagini, ogni mesh ha un materiale col nome. Tutto senza luci e senza toneMapping (MeshBasicMaterial). Texture con flipY=false, sRGB.",
+  "cotto / cotto_vetro: map = cotto.webp (uv). vertici: vertexColors = true, nessuna texture, DoubleSide.",
+  "pietra (tavolo): map = pietra.webp ripetuta ogni pietra_metri (repeat = 1/pietra_metri, uv in metri), lightMap = luce.webp con texture.channel = 1, lightMapIntensity = Math.PI * luce_scala.",
+  "parete: color = parete_colore, lightMap = luce-parete.webp (uv 0-1, channel = 0, ClampToEdge), stessa intensita. Su pietra e parete dithering = true.",
+  "cop_<id>: map = /studio/book_<id>_<lingua>.webp (uv 0-1), lightMap = luce.webp channel 1, stessa intensita.",
+  "pagina_<id>: come le copertine (uv 0-1 per la pagina vera, oppure color #f6f2ea), lightMap = luce.webp channel 1.",
+  "acqua (torre_acqua): map = acqua.webp RepeatWrapping repeat = acqua_ripeti, vertexColors, color = 1.5, transparent; map.offset.y che scorre fa cadere l'acqua.",
+  "ombra_torre, ombra_pagine: ombra-torre.webp e ombra-pagine.webp, transparent, depthWrite false, polygonOffset -2: opacita 0 senza torre, 1 con la torre finita, cosi la crescita e' giusta.",
+  "ombra_libro: un piano solo, da clonare per i tre libri; segue x e z del libro (spostamento rispetto a libri.reel) e svanisce quando il libro si alza.",
+  "Torre: per farla crescere usare la y nel mondo meno torre.pos.y, non position (le posizioni sono quantizzate): piano = floor((y - y0) / piano_h), da -2 (piedi, alberelli) a 42.",
+  "apertura-0.webp = tavolo e libro senza torre (primo fotogramma prima della crescita), apertura.webp = torre finita (senza WebGL o con movimento ridotto)."
+ ],
+ "camere": {
+  "apertura": {
+   "pos": [
+    -0.27,
+    0.5,
+    1.95
+   ],
+   "guarda": [
+    -0.165,
+    0.207,
+    0
+   ],
+   "fov": 19.6
+  },
+  "libri": {
+   "pos": [
+    1.245,
+    1.1,
+    1.02
+   ],
+   "guarda": [
+    1.235,
+    0.0,
+    0.11
+   ],
+   "fov": 27.5
+  },
+  "lezioni": {
+   "pos": [
+    1.64,
+    0.4,
+    1.25
+   ],
+   "guarda": [
+    1.89,
+    0.108,
+    0
+   ],
+   "fov": 17.5
+  },
+  "club": {
+   "pos": [
+    2.94,
+    0.25,
+    0.98
+   ],
+   "guarda": [
+    2.86,
+    0.085,
+    0
+   ],
+   "fov": 14.5
+  },
+  "apertura_m": {
+   "pos": [
+    -0.1,
+    0.66,
+    2.6
+   ],
+   "guarda": [
+    0.01,
+    0.255,
+    0
+   ],
+   "fov": 17.5
+  },
+  "libri_m": {
+   "pos": [
+    1.02,
+    1.5,
+    1.1
+   ],
+   "guarda": [
+    1.02,
+    0,
+    0.25
+   ],
+   "fov": 29
+  },
+  "lezioni_m": {
+   "pos": [
+    1.92,
+    0.62,
+    1.7
+   ],
+   "guarda": [
+    2.02,
+    -0.04,
+    0
+   ],
+   "fov": 22
+  },
+  "club_m": {
+   "pos": [
+    2.97,
+    0.33,
+    1.2
+   ],
+   "guarda": [
+    2.92,
+    0.02,
+    0
+   ],
+   "fov": 20
+  }
+ },
+ "inquadratura": "fov verticale; per ogni rapporto largo/alto si tiene lo stesso fov verticale, quindi apertura.webp va messa alta 100% e centrata",
+ "libri": {
+  "white-to-real": {
+   "pos": [
+    0.675,
+    0,
+    0.13
+   ],
+   "gira_y": 0.03
+  },
+  "reel": {
+   "pos": [
+    0.912,
+    0,
+    0.112
+   ],
+   "gira_y": -0.022
+  },
+  "before-it-exists": {
+   "pos": [
+    1.142,
+    0,
+    0.128
+   ],
+   "gira_y": -0.045
+  }
+ },
+ "pila": {
+  "white-to-real": {
+   "pos": [
+    0.92,
+    0.04,
+    0.12
+   ],
+   "gira_y": 0.1
+  },
+  "reel": {
+   "pos": [
+    0.908,
+    0.02,
+    0.125
+   ],
+   "gira_y": -0.05
+  },
+  "before-it-exists": {
+   "pos": [
+    0.915,
+    0,
+    0.13
+   ],
+   "gira_y": 0.03
+  }
+ },
+ "libro": {
+  "w": 0.21,
+  "h": 0.28,
+  "spessore": 0.02,
+  "perno": "nodo perno_<id>, rotation.z da 0 a PI circa 2.9 apre la copertina verso sinistra"
+ },
+ "torre": {
+  "nodo": "torre",
+  "pos": [
+   0,
+   0.0261,
+   -0.0256
+  ],
+  "piani": 43,
+  "piano_h": 0.0093,
+  "y0": 0.02233,
+  "alta": 0.4326
+ },
+ "luce": "luce.webp",
+ "luce_parete": "luce-parete.webp",
+ "luce_scala": 2.0,
+ "pietra_metri": 1.2,
+ "parete_colore": "#ead9c2",
+ "parete_z": -0.6,
+ "parete_x": [
+  -2.9,
+  5.0
+ ],
+ "filo": [
+  0.46,
+  -0.5
+ ],
+ "citta": {
+  "x0": -4.6,
+  "w": 7.9,
+  "giu": -2.856,
+  "z": -3.2
+ },
+ "lucido": 0.88,
+ "tela": "#a44f2c",
+ "fondo": "#98aec2",
+ "acqua_ripeti": [
+  0.09090909090909091,
+  0.02631578947368421
+ ],
+ "soggetti": {
+  "apertura": {
+   "centro": [
+    0,
+    0.212,
+    0
+   ],
+   "w": 0.5,
+   "h": 0.46,
+   "az": -0.055,
+   "el": 0.165
+  },
+  "libri": {
+   "centro": [
+    1.0150000000000001,
+    0.01,
+    0.122
+   ],
+   "w": 0.7,
+   "h": 0.33,
+   "az": 0,
+   "el": 0.87
+  },
+  "lezioni": {
+   "centro": [
+    2.02,
+    0.11,
+    0
+   ],
+   "w": 0.37,
+   "h": 0.25,
+   "az": -0.16,
+   "el": 0.23
+  },
+  "club": {
+   "centro": [
+    2.92,
+    0.085,
+    0
+   ],
+   "w": 0.11,
+   "h": 0.18,
+   "az": 0.08,
+   "el": 0.18
+  }
+ }
+}

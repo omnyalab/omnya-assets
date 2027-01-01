@@ -14,6 +14,8 @@ When you ask for a free blueprint, we collect your first name and email address,
 
 When you browse our website, limited technical data is collected automatically, such as browser type, device information and pages visited, in anonymous and aggregated form.
 
+When you join our agent list we collect what you write in the form and look at your company and your public work profile, to see if we can work together. Our first replies are written by an AI assistant, which also does this check. You can ask for a person at any time.
+
 ## 02 How we use your information
 We use the information we collect to respond to your inquiries, comments and messages, deliver the services you request, schedule calls, improve our website and user experience, and understand how visitors interact with our content.
 

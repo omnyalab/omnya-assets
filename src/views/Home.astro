@@ -4,7 +4,7 @@ import Duo from '../components/Duo.astro';
 import ProjectCard from '../components/ProjectCard.astro';
 import Arrow from '../components/Arrow.astro';
 import I3dCard from '../components/I3dCard.astro';
-import { projects, pad, homeMix } from '../lib/data';
+import { projects, homeMix, NOT_HOME } from '../lib/data';
 import { sizes as dims } from '../lib/media';
 import { t, langFromPath, localize } from '../i18n';
 import { demoHref } from '../lib/contact';
@@ -35,9 +35,10 @@ const items = homeMix();
 const books = ['white-to-real', 'reel', 'before-it-exists'].map((id) => `/studio/book_${id}_${lang === 'ar' ? 'en' : lang}_mobile.webp`);
 // "See all the work": gallery shots from every project. Each row has its own
 // pictures (first and second shot of each project), never repeated across rows.
+const shown = projects.filter((p) => !NOT_HOME.has(p.id));
 const rows = [
-  projects.map((p) => p.gallery[0]).filter(Boolean),
-  projects.map((p) => p.gallery[1]).filter(Boolean),
+  shown.map((p) => p.gallery[0]).filter(Boolean),
+  shown.map((p) => p.gallery[1]).filter(Boolean),
 ];
 ---
 

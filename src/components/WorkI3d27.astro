@@ -1,0 +1,45 @@
+---
+// An interactive 3D on /work (1/1/2027, Nico): the look of I3dCard, which stays as it is for the home. Here it also holds the
+// 2034 stadium, the yacht and Marina Wave, and its line has no full stop like the other lines of the page.
+import Arrow from './Arrow.astro';
+import { t, langFromPath } from '../i18n';
+import { tre3d } from '../views/sito27/testi-lavori';
+import WorkWith27 from './WorkWith27.astro';
+interface Props { id: string; slot: number; eager?: boolean }
+const { id, slot, eager = false } = Astro.props;
+const lang = langFromPath(Astro.url.pathname);
+const I = t(lang).i3d;
+const X = tre3d[id];
+const it = X?.[lang] ?? (I.items as Record<string, { name: string; text: string; alt: string }>)[id];
+const sub = lang === 'it' ? '/it' : '';
+const href = X?.href ?? { sixfisher: `/demo/six-fisher-island/${sub ? 'it/' : ''}`, waha: `${sub}/demo/burj-al-waha/`, cresta: `${sub}/demo/casa-cresta/`, marina: `${sub}/demo/marina-wave/` }[id];
+const pic = `/interactive/${id}`;
+---
+<article class="pcard wcard i3card" data-id={id} data-slot={slot} data-o="horizontal" data-cat="interactive">
+<a class="wcard__open" href={href} data-astro-reload data-cursor={I.try}>
+  <div class="pcard__media">
+    <div class="frame pcard__frame">
+      <div class="frame__in">
+        <img class="i3card__pic" src={`${pic}-1600.webp`} srcset={`${pic}-800.webp 800w, ${pic}-1600.webp 1600w`} sizes="(min-width: 900px) 72vw, 100vw" width="1600" height="900" alt={it.alt} loading={eager ? 'eager' : 'lazy'} decoding="async" />
+        <video class="i3card__vid" muted playsinline loop preload="none" aria-hidden="true" data-lazyvideo>
+          <source src={`${pic}-m.mp4`} type="video/mp4" media="(max-width: 899px)" />
+          <source src={`${pic}.mp4`} type="video/mp4" />
+        </video>
+      </div>
+    </div>
+    <span class="i3badge i3badge--round" aria-label={I.badge}>
+      <svg viewBox="0 0 100 100" aria-hidden="true">
+        <defs><path id={`i3w-${id}`} d="M50,50 m-38,0 a38,38 0 1,1 76,0 a38,38 0 1,1 -76,0" /></defs>
+        <text><textPath href={`#i3w-${id}`} textLength="236" lengthAdjust="spacing">{I.ring}</textPath></text>
+      </svg>
+      <b>3D</b>
+    </span>
+    <span class="pcard__view i3card__view" aria-hidden="true"><span>{I.try}</span></span>
+  </div>
+  <div class="pcard__cap">
+    <span class="pcard__title">{it.name}<Arrow diag class="pcard__arrow" /></span>
+    <span class="i3card__text">{it.text.replace(/\.$/, '')}</span>
+  </div>
+</a>
+<WorkWith27 id={id} />
+</article>

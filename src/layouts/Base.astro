@@ -30,6 +30,8 @@ interface Props {
   /** 6/12 (Nico, ID): pages written for one market only (the Dubai search pages) exist in English alone: no Italian
       alternate in the head, and the IT link in the header goes to the Italian home instead of a missing page. */
   onlyLang?: 'en' | 'it';
+  /** 1/1/2027: the page opens on paper, not on a photo: dark header from the start. */
+  paper?: boolean;
 }
 const lang = langFromPath(Astro.url.pathname);
 const T = t(lang);
@@ -39,7 +41,7 @@ const sectionOg = (() => {
   const m = Astro.url.pathname.replace(/\/$/, '').match(/^(?:\/it)?\/(work|pricing|studio|learn|contact)$/);
   return m ? `/og/page-${m[1]}${lang === 'it' ? '-it' : ''}.jpg` : '/og/omnya-lab.jpg';
 })();
-const { page, title, seoTitle, description = T.siteDescription, og = sectionOg, ogAlt = defaultOgAlt, footer = true, header = true, noindex = false, wa, onlyLang } = Astro.props;
+const { page, title, seoTitle, description = T.siteDescription, og = sectionOg, ogAlt = defaultOgAlt, footer = true, header = true, noindex = false, wa, onlyLang, paper = false } = Astro.props;
 const fullTitle = seoTitle ?? (title ? `${title} | Omnya Lab` : T.siteTitle);
 const path = Astro.url.pathname;
 const canonical = new URL(localize(path, lang), Astro.site);
@@ -161,7 +163,7 @@ const schema = {
     {header && <Preloader />}
     <div class="grain" aria-hidden="true" transition:persist="grain"></div>
 
-    {header && <Header page={page} onlyLang={onlyLang} />}
+    {header && <Header page={page} onlyLang={onlyLang} paper={paper} />}
     <main id="main">
       <slot />
     </main>

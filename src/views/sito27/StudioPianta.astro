@@ -1,0 +1,71 @@
+---
+// Studio (1/1/2027, third round, Nico): it starts from the 2D floor plan. While you scroll, the same room becomes the rough 3D,
+// takes the client's note, then photos, film and, at the end, the interactive 3D you walk into. Nothing to choose: reading and
+// scrolling is enough. Motion and 3D: scripts/studio-pianta.ts. Without it every step stays there, with its picture.
+import fs from 'node:fs';
+import Base from '../../layouts/Base.astro';
+import { t, langFromPath, localize } from '../../i18n';
+import { demoHref, sampleLinks } from '../../lib/contact';
+import { testiPianta } from './testi-pianta';
+import '../../styles/studio-pianta.css';
+const lang = langFromPath(Astro.url.pathname);
+const T = t(lang), S = T.studio, X = testiPianta(lang);
+const dir = '/studio27/pianta/';
+// the plan is in the page, so it is there with the first paint; its own style goes, ours is in studio-pianta.css
+const svg = fs.readFileSync('public/studio27/pianta/pianta.svg', 'utf8').replace(/<style>[\s\S]*?<\/style>/, '').replace(/ role="img"/, ' aria-hidden="true"');
+const pics = ['salotto', 'pranzo', 'cucina']; // the last one is the big one, and it is where the film starts
+const { whatsapp: wa, email: mail } = sampleLinks(lang);
+const chev = '<svg class="sp-chev" viewBox="0 0 10 16" fill="none" aria-hidden="true"><path d="m2 2 6 6-6 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const still = ['bozza', 'bozza', 'casa', 'salotto', 'cucina'];
+---
+<Base page="studio" title={S.title} seoTitle={T.seo.studio.title} description={T.seo.studio.description} paper>
+  <div class="sp" data-sp data-dir={dir} data-at="0">
+    <script is:inline>(function () { var s = document.currentScript, e = s && s.parentElement || document.querySelector('[data-sp]'); if (!matchMedia('(prefers-reduced-motion: reduce)').matches) e.classList.add('is-live'); })();</script>
+    {/* phones: one screen for each step, the page stops on every one of them (scripts/studio-pianta.ts, STOP) */}
+    {Array.from({ length: 9 }, (_, i) => <i class="sp-snap" style={`--i:${i}`} aria-hidden="true"></i>)}
+    <div class="sp-air" aria-hidden="true">
+      <div class="sp-scene" data-sp-scene>
+        <div class="sp-view" data-sp-view>
+          <div class="sp-plan" data-sp-plan role="img" aria-label={X.plan} set:html={svg} />
+          <canvas data-sp-canvas></canvas>
+        </div>
+        {pics.map((p, i) => <img class="sp-ph" data-sp-ph src={`${dir}f-${p}.webp`} width="1120" height="700" alt={X.alts[2 - i]} decoding="async" />)}
+        <div class="sp-time" data-sp-time><i></i><b>0:00</b></div>
+        <div class="sp-note" data-sp-note><span>{X.note}</span><em><svg viewBox="0 0 16 16" fill="none"><path d="m3.500 8.400 3 3 6-6.400" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>{X.done}</em></div>
+      </div>
+    </div>
+    <div class="sp-layer" data-sp-layer>
+      <i class="sp-room" data-sp-room></i>
+      <header class="sp-open" data-sp-open>
+        <h1 class="sp-h1">{S.introA} <span class="mute">{S.introB}</span></h1>
+        <p class="sp-lead">{X.lead}</p>
+        <div class="sp-who"><img src="/studio27/pagina/nico-m.webp" width="112" height="112" alt={X.nicoAlt} /><p><b>{X.who}</b>{X.whoText}</p></div>
+      </header>
+      {/* no cards: title and description sit in the corner the room leaves free, a different one at every step */}
+      <div class="sp-says" data-sp-says>
+        {X.say.map((s, i) => (
+          <section class="sp-say" data-sp-say={i + 1}>
+            <img class="sp-flat" src={`${dir}s-${still[i]}.webp`} width="1120" height="700" alt="" loading="lazy" decoding="async" />
+            <h2 class="sp-h2">{s[0]} <span class="mute">{s[1]}</span></h2>
+            <p>{s[2]}</p>
+            {i === 4 && <div class="sp-rooms" data-sp-rooms>{X.rooms.map((r, k) => <button type="button" data-sp-room={[0.327, 0.3745, 0.4849, 0.7797][k]}>{r}</button>)}</div>}
+          </section>
+        ))}
+      </div>
+      {pics.map((_, i) => <i class="sp-cell" data-sp-cell={i}></i>)}
+      <p class="sp-cue" data-sp-cue aria-hidden="true">{X.cue}<i></i></p>
+      <img class="sp-logo" data-sp-logo src="/brand/OmnyaLab_Logo_White.svg" width="831" height="175" alt="Omnya Lab" />
+      <p class="sp-drag" data-sp-drag aria-hidden="true">{X.drag}</p>
+      <section class="sp-end" data-sp-end>
+        <h2 class="sp-num">{X.numA} <span>{X.numB}</span></h2>
+        <div class="sp-btns"><button type="button" class="btn btn--fill" data-sp-open-sheet>{X.start} <Fragment set:html={chev} /></button><a class="btn sp-plain" href={demoHref(lang)} data-astro-reload>{X.demo}</a></div>
+      </section>
+    </div>
+  </div>
+  <dialog class="sp-dia" data-sp-dialog aria-labelledby="sp-dia-t" data-lenis-prevent>
+    <button type="button" class="sp-dia__x" data-sp-close aria-label={X.send.close}><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="m3 3 10 10M13 3 3 13" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" /></svg></button>
+    <h2 class="sp-h2" id="sp-dia-t">{X.send.t}</h2><p>{X.send.p}</p><blockquote>{T.messages.whatsapp}</blockquote>
+    <div class="sp-btns"><a class="btn btn--fill" href={wa} target="_blank" rel="noopener" autofocus>WhatsApp <Fragment set:html={chev} /></a><a class="btn sp-plain" href={mail}>{X.send.mail}</a></div>
+  </dialog>
+  <script>import '../../scripts/studio-pianta';</script>
+</Base>

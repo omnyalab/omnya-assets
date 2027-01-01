@@ -1,0 +1,81 @@
+// Italiano: come lo direbbe Nico a voce, con il tu, senza punto alla fine. {e} è un importo, {n} un numero.
+const uguali = Object.fromEntries(['Kilvan', 'The Townhall', 'Burj Al Waha', 'WhatsApp', 'Email', 'omnya', 'lab', 'Hosting', 'Essential', 'Signature', 'Flagship', 'No'].map((x) => [x, x]));
+export default {
+  ...uguali,
+  // prima pagina
+  'Our': 'I nostri', 'prices': 'prezzi',
+  'Choose what you need and see the price straight away, the more you commission the less you pay': 'Scegli quello che ti serve e vedi subito il prezzo, più cose ci affidi e meno paghi',
+  '{n} launch': 'Lancio {n}', 'off everything for the new year': 'su tutto, per iniziare l’anno',
+  'Interactive 3D': '3D interattivo', 'Buyers pick their floor and walk inside': 'Chi compra sceglie il piano e ci entra',
+  'Images and film': 'Immagini e video', 'Renders, videos and reels for your launch': 'Render, video e reel per il tuo lancio',
+  'Website': 'Sito web', 'A site for your project that opens in 3D': 'Il sito del tuo progetto, che si apre in 3D',
+  'Complete 3D pack': 'Pacchetto completo', 'Interactive 3D, renders and films in a single pack': '3D interattivo, render e video in un pacchetto solo',
+  'All in one': 'Tutto insieme', 'from': 'da',
+  'Our projects': 'I nostri progetti', 'see them now': 'guardali adesso', 'Renders and film': 'Render e video', 'Dubai Penthouse': 'Penthouse a Dubai',
+  'More than': 'Più di', 'customers': 'clienti', 'in over {n} countries': 'in oltre {n} paesi', 'Between projects, lessons, playbooks and our 3D club': 'Tra progetti, lezioni, playbook e il nostro club del 3D',
+  'Our prices': 'I nostri prezzi',
+  'Clear prices for interactive 3D, photorealistic renderings, films and launch packages, and a {e} demo to start: your building with one floor to click, in as little as {n} days.': 'Prezzi chiari per 3D interattivi, render fotorealistici, video e pacchetti di lancio, e una demo da {e} per iniziare: il tuo edificio con un piano cliccabile, anche in {n} giorni.',
+  // valuta
+  'Prices in {cur} at today’s rate, you pay in euro': 'Prezzi in {cur} al cambio di oggi, si paga in euro', 'Show in euro': 'Mostra in euro', 'Prices in euro': 'Prezzi in euro', 'Show in {cur}': 'Mostra in {cur}',
+  'You pay in euro, here the prices are at today’s exchange rate': 'Si paga in euro, qui i prezzi sono al cambio di oggi',
+  // dentro: titoli
+  'Prices': 'Prezzi', 'What’s included': 'Cosa è compreso',
+  'What do you': 'Cosa hai', 'already have?': 'già?', 'What are you': 'Cosa stai', 'building?': 'costruendo?', 'Which': 'Quale', 'website?': 'sito?', 'pack?': 'pacchetto?', 'How many': 'Quante', 'images?': 'immagini?', 'How long': 'Quanto dura', 'is the film?': 'il video?',
+  'The more you have, the less you pay': 'Più cose hai già, meno paghi',
+  'Interactive 3D, a film, {n} images and {n} reels, all together': '3D interattivo, un video, {n} immagini e {n} reel, tutto insieme',
+  'Your texts and photos, our design, ready within a week': 'I tuoi testi e le tue foto, il nostro design, pronto entro una settimana',
+  'The more you take, the less each one costs': 'Più ne prendi, meno costa ognuna',
+  'Music, editing and colour are always in the price': 'Musica, montaggio e colore sono sempre nel prezzo',
+  'Images, a film and vertical reels for one launch': 'Immagini, un video e reel verticali per il tuo lancio',
+  'Every project is different, we price it on your plans': 'Ogni progetto è diverso, il prezzo lo facciamo sulle tue piante',
+  // dentro: schede
+  'A tower': 'Una torre', 'A house': 'Una casa', 'Other': 'Altro',
+  'Floor plans only': 'Solo le piante', 'PDF or DWG files': 'File PDF o DWG', 'Plans and photos': 'Piante e foto', 'Photos of your style': 'Foto dello stile che vuoi', 'A 3D model': 'Un modello 3D', 'Revit, IFC, FBX or GLB': 'Revit, IFC, FBX o GLB', '3D and renders': '3D e render', 'The 3D file and images': 'Il file 3D e le immagini',
+  'Hotel or resort': 'Hotel o resort', 'Guests choose their room or villa': 'L’ospite sceglie la camera o la villa', 'Villas and masterplan': 'Ville e masterplan', 'Buyers choose street and home': 'Chi compra sceglie la via e la casa', 'Stadium or arena': 'Stadio o arena', 'Fans choose their seat': 'Il tifoso sceglie il suo posto', 'Something else': 'Qualcos’altro', 'A yacht, a jet, a train, tell us': 'Uno yacht, un jet, un treno, raccontaci',
+  'your-project.com': 'il-tuo-progetto.it',
+  'Around our interactive 3D': 'Intorno al nostro 3D', 'First the interactive 3D, then the whole site around it': 'Prima il 3D interattivo, poi tutto il sito intorno', 'A site that starts in 3D': 'Un sito che parte in 3D', '3D on top, then a normal page with photos and text': 'Il 3D in alto, poi una pagina normale con foto e testi', 'The whole site in 3D': 'Tutto il sito in 3D', '3D from top to bottom, you fly through every room': '3D dall’inizio alla fine, voli dentro ogni stanza',
+  'Only images': 'Solo immagini', 'Only a film': 'Solo video',
+  '{n} image': '{n} immagine', '{n} images': '{n} immagini', 'One view of your project': 'Una vista del tuo progetto', '{e} each': '{e} l’una', '{n} every month': '{n} ogni mese', 'For at least {n} months': 'Per almeno {n} mesi', 'a month': 'al mese', 'In 4K, every format': 'In 4K, in ogni formato',
+  '{n} seconds': '{n} secondi', '{n} to {n} seconds': 'Da {n} a {n} secondi', 'Reels and pitches': 'Per reel e presentazioni', 'The launch film': 'Il video di lancio', 'The full launch film': 'Il video di lancio completo',
+  '{n} images, {n}-second film, {n} reels': '{n} immagini, video di {n} secondi, {n} reel', '{n} images, {n}-minute film, {n} reels': '{n} immagini, video di {n} minuti, {n} reel', '{n} reels': '{n} reel',
+  // dentro: barra in basso
+  'Apartments': 'Appartamenti', 'Rooms': 'Stanze', 'Towers': 'Torri', 'Twin towers': 'Torri gemelle', 'Different towers': 'Torri diverse', 'One less': 'Una in meno', 'One more': 'Una in più', 'One tower': 'Una torre', 'Two twin towers': 'Due torri gemelle', 'Three different towers': 'Tre torri diverse', 'Add the website': 'Aggiungi il sito',
+  'you save {e}': 'risparmi {e}', 'Price on your plans': 'Prezzo su misura', 'Send them and we write back with it': 'Mandaci le piante e ti scriviamo il prezzo', 'Send us your plans': 'Mandaci le piante',
+  // cosa è compreso: nomi
+  'Choose your floor': 'Scegli il piano', 'Walk-through house': 'Casa da esplorare', 'Website around our 3D': 'Sito intorno al nostro 3D', 'Website that starts in 3D': 'Sito che parte in 3D', 'Website all in 3D': 'Sito tutto in 3D', '{n} images every month': '{n} immagini ogni mese', '{n} seconds film': 'Video di {n} secondi', '{n} to {n} seconds film': 'Video da {n} a {n} secondi',
+  // cosa è compreso: elenco
+  'You get': 'Cosa ricevi', 'You get, for each tower': 'Cosa ricevi per ogni torre',
+  'One house, outside and inside': 'Una casa, fuori e dentro', 'The walk-through house, outside and inside': 'La casa da esplorare, fuori e dentro', 'Up to {n} furnished rooms to walk through': 'Fino a {n} stanze arredate in cui camminare', '{n} furnished rooms to walk through': '{n} stanze arredate in cui camminare', 'One link for phone, tablet and computer': 'Un link per telefono, tablet e computer',
+  'One tower, buyers pick the floor and the apartment': 'Una torre, chi compra sceglie il piano e l’appartamento', 'The interactive tower, buyers pick the floor': 'La torre interattiva, chi compra sceglie il piano', 'Up to {n} furnished apartments to walk through': 'Fino a {n} appartamenti arredati in cui camminare', '{n} furnished apartments to walk through': '{n} appartamenti arredati in cui camminare', 'The view from every floor': 'La vista da ogni piano', 'Available, reserved or sold, you change it yourself': 'Libero, prenotato o venduto, lo cambi tu',
+  'A {n}-second film with music': 'Un video di {n} secondi con la musica', '{n} images in 4K': '{n} immagini in 4K', '{n} vertical reels for social media': '{n} reel verticali per i social', 'The website around the 3D': 'Il sito intorno al 3D',
+  'The interactive 3D made around your project': 'Il 3D interattivo fatto sul tuo progetto', 'A link for your site and for WhatsApp': 'Un link per il tuo sito e per WhatsApp', 'Phone, tablet and computer': 'Telefono, tablet e computer',
+  'Your texts and photos, our design': 'I tuoi testi e le tue foto, il nostro design', 'Your own domain': 'Il tuo dominio', 'Our interactive 3D inside the site, which has its own price': 'Il nostro 3D interattivo dentro il sito, che ha il suo prezzo a parte', 'Your building in 3D on the first screen': 'Il tuo edificio in 3D nella prima schermata', 'Photos, text and contacts below, like a normal site': 'Sotto foto, testi e contatti, come in un sito normale', 'The whole project in 3D, from the first screen to the last': 'Tutto il progetto in 3D, dalla prima schermata all’ultima', 'Photos, text and contacts that appear along the way': 'Foto, testi e contatti che compaiono lungo il percorso',
+  '{n}-second film': 'Video di {n} secondi', '{n}-minute film': 'Video di {n} minuti', 'The presentation': 'La presentazione', 'Images in 4K, every format': 'Immagini in 4K, in ogni formato', 'Music, editing and colour': 'Musica, montaggio e colore', '4K, in every format you need': '4K, in tutti i formati che ti servono', 'A free {n}-second clip of the best view': 'Una clip di {n} secondi della vista più bella, in regalo', 'A place kept for you, delivered in {n} hours': 'Un posto riservato a te, con consegna in {n} ore', 'The reels for social media': 'I reel per i social', 'Made from your renders or from our images': 'Fatto dai tuoi render o dalle nostre immagini',
+  // cosa è compreso: tempi e pagamenti
+  'Ready in': 'Tempi', 'About {n} weeks': 'Circa {n} settimane', 'About {n} weeks each': 'Circa {n} settimane l’una', 'Within a week': 'Entro una settimana', 'A week after the 3D': 'Una settimana dopo il 3D', '{n} days': '{n} giorni', '{n} week': '{n} settimana', '{n} weeks': '{n} settimane', 'Date agreed first': 'Data decisa prima insieme', 'Date with the price': 'Data insieme al prezzo',
+  'Changes': 'Modifiche', '{n} rounds': '{n} giri', '{e} a month': '{e} al mese', '{e} a month each': '{e} al mese l’una', 'VAT': 'IVA', 'Not added': 'Non si aggiunge',
+  'How you pay': 'Come paghi', 'How you pay the first tower': 'Come paghi la prima torre', 'To start': 'Per partire', 'When you see it in 3D': 'Quando lo vedi in 3D', 'When you see the first version': 'Quando vedi la prima versione', 'On delivery': 'Alla consegna',
+  // cosa è compreso: cosa serve
+  'What we need from you': 'Cosa ci serve da te', 'The floor plans, PDF or DWG': 'Le piante, in PDF o DWG', 'Photos of the look you want': 'Le foto dello stile che vuoi', 'Your 3D file: Revit, IFC, FBX or GLB': 'Il tuo file 3D: Revit, IFC, FBX o GLB', 'The floor plans, if they are not in it': 'Le piante, se nel file non ci sono', 'The renders, and the plans if they are not in the 3D': 'I render, e le piante se nel 3D non ci sono', 'Logo and location': 'Il logo e la posizione', 'The list of homes with prices, for a tower': 'L’elenco degli appartamenti con i prezzi, per una torre',
+  'The plans, or a 3D model': 'Le piante, o un modello 3D', 'Photos or renders, if you have them': 'Foto o render, se ne hai', 'Texts, photos and logo': 'Testi, foto e logo', 'The 3D or the plans of the building': 'Il 3D o le piante dell’edificio', 'Floor plans, a 3D model or renders': 'Le piante, un modello 3D o dei render', 'The look you want, with reference photos': 'Lo stile che vuoi, con qualche foto di esempio',
+  // cosa è compreso: come nasce il prezzo
+  'How the price is made': 'Come nasce il prezzo', 'The 3D model of the house': 'Il modello 3D della casa', 'The 3D model of the building': 'Il modello 3D dell’edificio', 'Style and materials': 'Stile e materiali', 'First realistic views': 'Prime viste realistiche', 'The interactive house, online': 'La casa interattiva, online', 'The interactive tower, online': 'La torre interattiva, online', 'The interactive house, film, images and reels': 'La casa interattiva, il video, le immagini e i reel', 'The interactive tower, film, images and reels': 'La torre interattiva, il video, le immagini e i reel',
+  '{n} more room': '{n} stanza in più', '{n} more rooms': '{n} stanze in più', '{n} more apartment': '{n} appartamento in più', '{n} more apartments': '{n} appartamenti in più', 'The twin tower': 'La torre gemella', 'Second tower, {n}% less': 'Seconda torre, {n}% in meno', 'Third tower, {n}% less': 'Terza torre, {n}% in meno', 'The website': 'Il sito', '{n}% off': '{n}% di sconto', '{e}, you have it': '{e}, ce l’hai già',
+  // cosa è compreso: buono a sapersi
+  'Good to know': 'Buono a sapersi',
+  'A round means you send us all your notes together, and you can do it twice': 'Un giro vuol dire che ci mandi tutte le tue note insieme, e puoi farlo due volte',
+  'Hosting keeps your link online and fast, with technical support, and changes to the 3D are quoted apart': 'Con l’hosting il tuo link resta online e veloce, con l’assistenza tecnica, e le modifiche al 3D hanno un prezzo a parte',
+  'To run it offline or on your own server it is {e} once': 'Per usarlo senza internet o sul tuo server sono {e} una volta sola',
+  'You can try one floor first for {e}, ready in as little as {n} days, and it comes off the final price': 'Puoi provare prima un piano con {e}, pronto anche in {n} giorni, e li togliamo dal prezzo finale',
+  'The other two are {e} each. You choose when each one starts and pay it only then': 'Le altre due sono {e} l’una, decidi tu quando parte ognuna e la paghi solo allora',
+  'The week starts when your texts and photos are with us': 'La settimana parte quando abbiamo i tuoi testi e le tue foto', 'The week starts when the interactive 3D is ready and your texts are with us': 'La settimana parte quando il 3D interattivo è pronto e abbiamo i tuoi testi',
+  'We confirm the date before you pay': 'La data te la confermiamo prima che paghi',
+  // il messaggio
+  'The message is already written, just send it': 'Il messaggio è già scritto, devi solo mandarlo', 'Close': 'Chiudi',
+  'A new project': 'Un nuovo progetto', 'Hi! I’d like a price for my project': 'Ciao! Vorrei un prezzo per il mio progetto', 'Here are my plans': 'Ecco le mie piante', 'Hi! I’d like': 'Ciao! Vorrei',
+  'the complete 3D pack': 'il pacchetto 3D completo', 'an interactive 3D': 'un 3D interattivo', 'for a tower': 'per una torre', 'for two twin towers': 'per due torri gemelle', 'for three different towers': 'per tre torri diverse', 'for a house': 'per una casa', 'for a hotel or resort': 'per un hotel o un resort', 'for villas and a masterplan': 'per un complesso di ville', 'for a stadium or arena': 'per uno stadio o un’arena', 'for something different': 'per qualcosa di diverso',
+  'a website around my interactive 3D': 'un sito intorno al mio 3D interattivo', 'a website that starts in 3D': 'un sito che parte in 3D', 'a website all in 3D': 'un sito tutto in 3D',
+  'one image': 'un’immagine', 'a {n}-second film': 'un video di {n} secondi', 'a {n} to {n} second film': 'un video da {n} a {n} secondi', 'the Essential pack, images and film,': 'il pacchetto Essential, immagini e video,', 'the Signature pack, images and film,': 'il pacchetto Signature, immagini e video,', 'the Flagship pack, images and film,': 'il pacchetto Flagship, immagini e video,', 'for my project': 'per il mio progetto',
+  'What I have': 'Cosa ho già', 'Floor plans and photos of the style I like': 'Le piante e le foto dello stile che mi piace', 'A 3D model and renders': 'Un modello 3D e i render', 'Rooms to walk through': 'Stanze in cui camminare', 'Apartments to walk through': 'Appartamenti in cui camminare', 'Yes': 'Sì', 'Inside': 'Dentro', 'Price on your page': 'Prezzo sul vostro sito', 'from {e}': 'da {e}',
+  'Here are my floor plans': 'Ecco le mie piante', 'Here are my floor plans and the photos': 'Ecco le mie piante e le foto', 'Here is my 3D file': 'Ecco il mio file 3D', 'Here are my 3D file and the renders': 'Ecco il mio file 3D e i render', 'Here are my texts and photos': 'Ecco i miei testi e le foto', 'Here are my plans and photos': 'Ecco le mie piante e le foto', 'Here are my plans, can you send me the price?': 'Ecco le mie piante, mi mandate il prezzo?',
+};

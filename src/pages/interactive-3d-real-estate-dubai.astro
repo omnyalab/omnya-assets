@@ -9,6 +9,7 @@ import Arrow from '../components/Arrow.astro';
 import EndCta from '../components/EndCta.astro';
 import I3dCard from '../components/I3dCard.astro';
 import { t } from '../i18n';
+import { SCONTO } from '../listino/conti.js';
 import { demoHref, contact, sampleLinks } from '../lib/contact';
 
 const lang = 'en' as const;
@@ -17,12 +18,10 @@ const links = sampleLinks(lang);
 const P = T.pricing;
 const num = (v: string) => Number(v.replace(/[^\d]/g, ''));
 const money = (n: number) => `€${String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ',')}`;
-// the same December rule as views/Pricing.astro: 30% off, rounded down to the euro under €200 and to the €10 above
-const XM_PCT = 30;
-const xmN = (n: number) => (n < 200 ? Math.floor((n * (100 - XM_PCT)) / 100) : Math.floor((n * (100 - XM_PCT)) / 1000) * 10);
-const xmS = (v: string) => v.replace(/\d[\d.,]*/, (m) => String(xmN(num(m))).replace(/\B(?=(\d{3})+(?!\d))/g, ','));
-const xmL = `${P.xm.tag} −${XM_PCT}%`;
+// 1/1/2027: the 20% of the 2027 launch, the same number as on /pricing (listino/conti.js)
+const sale = (v: string) => money(Math.floor((num(v) * (100 - SCONTO)) / 1000) * 10);
 const gulfRows = [1, 2]; // Choose your floor, Full tower launch: full price in the Gulf, as on /pricing
+const gulf = (i: number) => (gulfRows.includes(i) ? P.i3Rows[i][1] : undefined);
 const rowNote = ['A house that builds itself as you scroll, and you walk inside. Up to three rooms.', 'Clickable floors, the view from every floor, and which apartments are free or sold.', 'Choose your floor with a 60-second film, 15 images and the reels, from the same work.'];
 
 const steps = [
@@ -37,8 +36,8 @@ const uses = [
   ['Before it is built', 'We make it from your plans, so you can sell before construction starts.'],
 ];
 const faq = [
-  ['How much does an interactive 3D website cost?', `You can start with Try one floor: your building with one floor you can click, online in 7 days, and if you go ahead within 30 days what you paid counts towards the full project. Every price, with any current offer, is written in the table on this page. Hosting and support are ${P.i3Extras[0][1]}.`],
-  ['How long does it take?', 'It depends on the package. Try one floor is online in 7 days, and every full project is delivered within 3 weeks of the first payment. Before you pay, we confirm the dates with you: if our calendar is full in that period, we tell you then.'],
+  ['How much does an interactive 3D website cost?', `You can start with Try one floor: your building with one floor you can click, online in as little as 2 days, and if you go ahead what you paid counts towards the full project. Every price, with any current offer, is written in the table on this page. Hosting and support are ${P.i3Extras[0][1]}.`],
+  ['How long does it take?', 'It depends on the package. Try one floor can be online in as little as 2 days, and every full project is delivered within 3 weeks of the first payment. Before you pay, we confirm the dates with you: if our calendar is full in that period, we tell you then.'],
   ['Do buyers need an app or a powerful computer?', 'No. It opens from a link in the browser, on iPhone, Android and desktop.'],
   ['What do you need from us?', 'Floor plans, sections and elevations, the finishes or a mood board, your logo, and the list of units with sizes and prices if you want them on the floors.'],
   ['Can it run in our sales gallery?', `Yes. It runs on the big screen with internet, and the offline version (${P.i3Extras[1][1]}) runs on the sales office screen without it.`],
@@ -80,7 +79,7 @@ const schema = {
       <a class="btn" href="#prices">See prices <Arrow /></a>
     </div>
     <ul class="dxb-facts" data-fade>
-      <li>Try one floor online in 7 days</li>
+      <li>Try one floor online in as little as 2 days</li>
       <li>Works on any phone, no app</li>
       <li>Made from your floor plans</li>
     </ul>
@@ -119,26 +118,21 @@ const schema = {
 
   <section class="wrap dxb-sec" id="prices" aria-labelledby="dxb-prices">
     <h2 class="t-h2" id="dxb-prices" data-split>Prices <span class="mute">written down</span></h2>
-    <p class="dxb-xm bf-on" data-fade>{P.xm.tag}: {P.xm.line}</p>
     <table class="dxb-table" data-fade>
       <caption class="sr-only">Interactive 3D prices</caption>
       <tbody>
         <tr>
-          <th scope="row">{P.i3Pilot[0]}<small>Your building with one floor you can click, in 7 days. It counts towards the full project if you go ahead within 30 days.</small></th>
+          <th scope="row">{P.i3Pilot[0]}<small>Your building with one floor you can click, in as little as 2 days. It counts towards the full project if you go ahead.</small></th>
           <td>
-            <s class="bf-on">{P.i3Pilot[1]}</s>
-            <span class="bf-off">{P.i3Pilot[1]}</span>
-            <span class="bf-on">{xmS(P.i3Pilot[1])}</span>
+            <span>{P.i3Pilot[1]}</span>
           </td>
         </tr>
         {P.i3Rows.map(([name, was, price], i) => (
           <tr>
             <th scope="row">{name}<small>{rowNote[i]}</small></th>
             <td>
-              <s class="bf-off" data-geo-off={gulfRows.includes(i) ? 'gulf' : undefined}>{was}</s>
-              <span class="bf-off" data-geo-gulf={gulfRows.includes(i) ? was : undefined}>{price}</span>
-              <s class="bf-on" data-geo-gulf={gulfRows.includes(i) ? was : undefined}>{price}</s>
-              <span class="bf-on" data-geo-gulf={gulfRows.includes(i) ? xmS(was) : undefined}>{xmS(price)}</span>
+              <s data-geo-gulf={gulf(i)}>{price}</s>
+              <span data-geo-gulf={gulf(i) && sale(gulf(i)!)}>{sale(price)}</span>
             </td>
           </tr>
         ))}
@@ -147,7 +141,7 @@ const schema = {
         ))}
       </tbody>
     </table>
-    <p class="dxb-star" data-fade>{P.i3Star} <span class="bf-on">{xmL} until 31 December.</span></p>
+    <p class="dxb-star" data-fade>{P.i3Star}</p>
     <p class="dxb-star fx-note" data-fx-note hidden></p>
     <div class="dxb-btns" data-fade>
       <a class="btn btn--sm" href="/pricing">All prices, images and films <Arrow /></a>

@@ -17,7 +17,7 @@ const T = t(lang);
 // Project pages use three more pictures of the same project.
 const pic = (id: string, i: number) => projects.find((p) => p.id === id)?.gallery[i]?.mobile;
 const sets: Record<string, Array<string | undefined>> = {
-  '/': [pic('24_dana', 1), pic('17_the_townhall', 2), pic('25_casa_cresta', 1)],
+  '/': [pic('16_samar', 3), pic('17_the_townhall', 2), pic('25_casa_cresta', 1)],
   '/work': [pic('16_samar', 4), pic('25_casa_cresta', 6), pic('01_penthouse_dubai', 2)],
   '/studio': [pic('05_corfu_resort', 5), pic('17_the_townhall', 3), pic('24_dana', 3)],
   '/pricing': [pic('17_the_townhall', 5), pic('01_penthouse_dubai', 1), pic('05_corfu_resort', 1)],

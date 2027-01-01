@@ -1,0 +1,26 @@
+---
+// The ProjectCard of /work with one plain line under the name (1/1/2027, Nico). Same look, same scripts; the home keeps its own.
+import Frame from './Frame.astro';
+import Arrow from './Arrow.astro';
+import { href, kinds, type Project } from '../lib/data';
+import { t, langFromPath, localize } from '../i18n';
+import { alt } from '../lib/alts';
+import WorkWith27 from './WorkWith27.astro';
+interface Props { project: Project; slot: number; sizes: string; line: string }
+const { project: p, slot, sizes, line } = Astro.props;
+const lang = langFromPath(Astro.url.pathname);
+const view = t(lang).cursor.view;
+---
+<article class="pcard wcard" data-slot={slot} data-o={p.cover.orientation} data-cat={kinds(p).join(' ')}>
+<a class="wcard__open" href={localize(href(p), lang)} data-plink data-cursor={view}>
+  <div class="pcard__media">
+    <Frame still={p.cover} alt={alt(p, lang)} sizes={sizes} class="pcard__frame" cover />
+    <span class="pcard__view" aria-hidden="true"><span>{view}</span></span>
+  </div>
+  <div class="pcard__cap">
+    <span class="pcard__title">{p.title}<Arrow diag class="pcard__arrow" /></span>
+    {line && <span class="i3card__text">{line}</span>}
+  </div>
+</a>
+<WorkWith27 id={p.id} />
+</article>

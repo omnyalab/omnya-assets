@@ -766,6 +766,8 @@ html.menu-open .wa-fab, html.sheet-open .wa-fab, html.fab-away .wa-fab { opacity
   .plist .pcard[data-slot='4'] { grid-column: 3 / span 8; }
   .plist .pcard[data-slot='5'] { grid-column: 1 / span 5; }
   .plist .pcard[data-slot='6'] { grid-column: 7 / span 6; margin-top: 24vh; }
+  /* 1/1/2027: six works on the home, the last one closes the page big and on the right */
+  .plist .pcard[data-slot='5']:last-child { grid-column: 5 / span 8; }
 }
 
 /* "See all the work": edge to edge, two rows of pictures moving behind the
@@ -3281,3 +3283,6 @@ html[dir='rtl'] :is(.ptable__was, .ptable__now, .ptable__save, .xmtop__pct, [dat
 /* the client names are links to their own sites: always underlined, the line gets darker on hover */
 .st-clients__say a { color: inherit; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.14em; text-decoration-color: var(--mute-lg); transition: text-decoration-color 0.2s; }
 .st-clients__say a:hover, .st-clients__say a:focus-visible { text-decoration-color: currentColor; }
+
+/* 1/1/2027 (Nico): the line on the right never goes over cards, pills or words. On small screens it stays inside the margin of the page */
+@media (max-width: 899px) { .has-sbar .sbar { right: 0; width: 11px; } .sbar::before { right: 5px; } .sbar__thumb { right: 2px; } .sbar:hover .sbar__thumb, .sbar.is-drag .sbar__thumb { scale: 1.2; } }

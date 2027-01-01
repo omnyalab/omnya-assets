@@ -1,4 +1,4 @@
-import { gsap, ScrollTrigger, Flip, reduced, fine, isMobile, lenis } from './core';
+import { gsap, ScrollTrigger, reduced, fine, isMobile, lenis } from './core';
 import { onDestroy, inPage } from './anim';
 import { hero } from './hero';
 
@@ -132,7 +132,7 @@ function seeAll() {
   });
 }
 
-/* ---------- Work: category filter with Flip ---------- */
+/* ---------- Work: the filters ---------- */
 export function work() {
   cardHints();
   const grid = document.querySelector<HTMLElement>('[data-wgrid]');
@@ -152,29 +152,35 @@ export function work() {
     });
   };
 
+  // 1/1/2027 (Nico: «si caricano tutte sopra»): Flip took the cards out of the grid while they moved, so going back to
+  // "All" they piled up at the top for two seconds. Now they never leave their place: the wall fades out, changes, comes back.
+  let turn: gsap.core.Timeline | null = null;
+  let now = 'all';
+  const frames = grid.querySelectorAll<HTMLElement>('[data-reveal]');
+  const swap = (f: string) => {
+    cards.forEach((c) => c.classList.toggle('is-hidden', f !== 'all' && !c.dataset.cat!.split(' ').includes(f)));
+    relayout();
+    // pictures are simply there after a choice: the opening mask of the first visit must not start again on top of it
+    ScrollTrigger.getAll().filter((t) => t.trigger && grid.contains(t.trigger)).forEach((t) => t.kill());
+    gsap.killTweensOf(frames);
+    gsap.set(frames, { clipPath: 'inset(0% 0% 0% 0%)' });
+    ScrollTrigger.refresh();
+  };
   buttons.forEach((b) =>
     b.addEventListener('click', () => {
       const f = b.dataset.filter!;
+      if (f === now) return;
+      now = f;
       buttons.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
-      const state = Flip.getState(cards);
-      grid.style.minHeight = `${grid.offsetHeight}px`;
-      cards.forEach((c) => c.classList.toggle('is-hidden', f !== 'all' && c.dataset.cat !== f));
-      relayout();
-      // Revealed already: keep frames open after a filter change
-      cards.forEach((c) => c.querySelectorAll<HTMLElement>('[data-reveal]').forEach((r) => gsap.set(r, { clipPath: 'inset(0% 0% 0% 0%)' })));
-      const done = () => { grid.style.minHeight = ''; ScrollTrigger.refresh(); };
-      if (reduced) { done(); return; }
-      Flip.from(state, {
-        duration: 0.8,
-        ease: 'expo.out',
-        absolute: true,
-        nested: true,
-        onEnter: (els) => gsap.fromTo(els, { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 0.8, ease: 'expo.out', delay: 0.15, stagger: 0.08 }),
-        onLeave: (els) => gsap.to(els, { opacity: 0, duration: 0.3 }),
-        onComplete: done,
-      });
+      turn?.kill();
+      if (reduced) { swap(f); return; }
+      turn = gsap.timeline()
+        .to(grid, { opacity: 0, duration: 0.16, ease: 'power1.out' })
+        .add(() => swap(f))
+        .fromTo(grid, { y: 18 }, { opacity: 1, y: 0, duration: 0.6, ease: 'expo.out', clearProps: 'opacity,transform', immediateRender: false });
     })
   );
+  onDestroy(() => turn?.kill());
 }
 
 /* ---------- Project ---------- */
