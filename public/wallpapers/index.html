@@ -42,7 +42,7 @@ dialog{border:0;padding:0;margin:auto;background:none;color:#fff;max-width:none;
 <section class="mid r" style="padding-bottom:0"><h2>A new one every day</h2><p class="lead">Each one is up for a day, until the end of January</p><div class="days" id="days"></div></section>
 <section class="mid r"><h2>Want to make these yourself?</h2><p class="lead">Photos, films and interactive 3D this real. We teach all of it, step by step, in our community on Skool</p>
 <div class="make"><figure class="w"><video muted loop playsinline preload="none" poster="/wallpapers/c/3d.jpg" data-src="/wallpapers/c/3d.mp4"></video><figcaption>Interactive 3D</figcaption></figure><figure><img src="/wallpapers/w/15-m.webp" alt="Living room in Dubai at sunset" loading="lazy" style="object-position:50% 62%"><figcaption>Photos</figcaption></figure><figure><video muted loop playsinline preload="none" poster="/wallpapers/c/film.jpg" data-src="/wallpapers/c/film.mp4"></video><figcaption>Films</figcaption></figure></div>
-<div class="join"><a class="btn" href="https://www.skool.com/the-3d-future/about" target="_blank" rel="noopener">Join the community</a><p>Missed a day? Every wallpaper is inside too</p></div></section></main>
+<div class="join"><a class="btn" href="https://www.skool.com/the-3d-future/about" target="_blank" rel="noopener">Join the community</a><p>And come back tomorrow, there is a new one</p></div></section></main>
 <footer><a href="/"><img src="/wallpapers/c/OmnyaLab_Logo_Black.svg" alt="Omnya Lab" width="831" height="175"></a><span class="hide">Made by us, free for your phone</span><a href="https://www.instagram.com/omnyalab/" target="_blank" rel="noopener">@omnyalab</a></footer>
 <dialog id="hold"><p>Press and hold the picture, then save it</p><img alt="Today’s wallpaper in 4K"><button>Done</button></dialog>
 <script>
@@ -53,7 +53,7 @@ document.documentElement.classList.add('js');
 var q=loc&&new URLSearchParams(location.search).get('day'),n=q?+q-1:Math.floor((Date.now()-START)/DAY),prima=n<0&&!loc,fine=n>=W.length;if(n<0)n=0;if(fine)n=W.length-1;
 var id=String(n+1).padStart(2,'0'),F='/wallpapers/w/'+id+'.jpg',NOME=W[n][0],blob=null;
 $('amb').style.backgroundImage='url(/wallpapers/w/'+id+'-b.webp)';$('im').src='/wallpapers/w/'+id+'-m.webp';$('im').alt=NOME;$('nm').textContent=NOME;$('big').src=F;$('big').style.setProperty('--x',W[n][1]);$('big').style.setProperty('--y',W[n][2]);
-if(fine){$('h').textContent='That was the last one';$('sub').textContent='You can find them all in our community';$('dl').textContent='Join the community'}
+if(fine){$('h').textContent='That was the last one';$('sub').textContent='Come and make the next ones with us';$('dl').textContent='Join the community'}
 if(prima){$('h').textContent='The first one is almost here';$('dl').disabled=true;$('im').style.filter='blur(22px)'}
 function due(x){return String(x).padStart(2,'0')}
 function ora(){var d=new Date();$('ck').textContent=(d.getHours()%12||12)+':'+due(d.getMinutes());$('dt').textContent=d.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'});
