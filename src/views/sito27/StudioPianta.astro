@@ -29,7 +29,7 @@ const still = ['bozza', 'bozza', 'casa', 'salotto', 'cucina'];
           <div class="sp-plan" data-sp-plan role="img" aria-label={X.plan} set:html={svg} />
           <canvas data-sp-canvas></canvas>
         </div>
-        {pics.map((p, i) => <img class="sp-ph" data-sp-ph src={`${dir}f-${p}.webp`} width="1120" height="700" alt={X.alts[2 - i]} decoding="async" />)}
+        {pics.map((p, i) => <img class="sp-ph" data-sp-ph data-f={`${dir}f-${p}`} width="1120" height="700" alt={X.alts[2 - i]} decoding="async" />)}
         <div class="sp-time" data-sp-time><i></i><b>0:00</b></div>
         <div class="sp-note" data-sp-note><span>{X.note}</span><em><svg viewBox="0 0 16 16" fill="none"><path d="m3.500 8.400 3 3 6-6.400" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>{X.done}</em></div>
       </div>
@@ -59,7 +59,7 @@ const still = ['bozza', 'bozza', 'casa', 'salotto', 'cucina'];
         <button type="button" class="sp-prev" data-sp-prev aria-label={X.back}><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M10 3 5 8l5 5" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" /></svg></button>
         <button type="button" class="sp-next" data-sp-next><span data-sp-words={JSON.stringify(X.next)}>{X.next[0]}</span><Fragment set:html={chev} /></button>
       </nav>
-      <p class="sp-cue" data-sp-cue aria-hidden="true">{X.cue}<i></i></p>
+      <p class="sp-cue is-on" data-sp-cue aria-hidden="true">{X.cue}<i></i></p>
       <img class="sp-logo" data-sp-logo src="/brand/OmnyaLab_Logo_White.svg" width="831" height="175" alt="Omnya Lab" />
       <p class="sp-drag" data-sp-drag aria-hidden="true">{X.drag}</p>
       <section class="sp-end" data-sp-end>

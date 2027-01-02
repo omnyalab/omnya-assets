@@ -1,7 +1,7 @@
 // @ts-check
 import { defineConfig } from 'astro/config';
 import { loadEnv } from 'vite';
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 
 /** Local preview only: serves the Vercel functions in /api (slots, book) from the dev server. */
 const devApi = () => ({
@@ -39,7 +39,35 @@ const devApi = () => ({
   },
 });
 
+/** 2/1/2027 (Nico: nobody waits): on the Studio pages the scripts and the rough 3D start to download together, as soon as
+ * the style is there (a script after the style waits for it), so they never slow down the first picture. */
+const scriptsAtOnce = () => ({
+  name: 'omnya-scripts-at-once',
+  hooks: {
+    /** @param {{ dir: URL }} o */
+    'astro:build:done': ({ dir }) => {
+      for (const p of ['studio', 'it/studio', 'ar/studio']) {
+        const f = new URL(`${p}/index.html`, dir);
+        if (!existsSync(f)) continue;
+        const html = readFileSync(f, 'utf8'), seen = new Set();
+        const walk = (/** @type {string} */ name) => {
+          if (seen.has(name)) return;
+          const js = new URL(`_astro/${name}`, dir);
+          if (!existsSync(js)) return;
+          seen.add(name);
+          for (const m of readFileSync(js, 'utf8').matchAll(/(?:^|[;}\s])(?:import|export)\s*(?:[\w$*{][^"'()]*?from\s*)?["']\.\/([\w.-]+\.js)["']/g)) walk(m[1]);
+        };
+        const own = [...html.matchAll(/<script type="module" src="\/_astro\/([\w.-]+\.js)"/g)].map((m) => m[1]);
+        own.forEach(walk);
+        const mods = [...seen].filter((n) => !own.includes(n)).map((n) => `/_astro/${n}`);
+        writeFileSync(f, html.replace('</head>', () => `<script>(function(){${JSON.stringify(mods)}.forEach(function(h){var l=document.createElement('link');l.rel='modulepreload';l.href=h;document.head.appendChild(l)});if(!matchMedia('(prefers-reduced-motion: reduce)').matches){var q=window.__spq={};['stanza.json','stanza.glb'].forEach(function(h){q[h]=fetch('/studio27/pianta/'+h).catch(function(){})})}})()</script></head>`));
+      }
+    },
+  },
+});
+
 export default defineConfig({
+  integrations: [scriptsAtOnce()],
   site: 'https://www.omnyalab.com',
   server: { port: 5173, host: true },
   devToolbar: { enabled: false },

@@ -11,7 +11,7 @@ type R4 = { x: number; y: number; w: number; h: number };
 const clamp = (x: number, a = 0, b = 1) => Math.min(b, Math.max(a, x)), mix = (a: number, b: number, t: number) => a + (b - a) * t;
 const sm = (a: number, b: number, x: number) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); }, out = (a: number, b: number, x: number) => 1 - Math.pow(1 - clamp((x - a) / (b - a)), 3);
 const mixR = (a: R4, b: R4, t: number): R4 => ({ x: mix(a.x, b.x, t), y: mix(a.y, b.y, t), w: mix(a.w, b.w, t), h: mix(a.h, b.h, t) });
-const LEN = [1.35, 1.7, 1.55, 1.75, 1.7, 4.6]; // screens of scroll for each step
+const LEN = [1.15, 1.42, 1.3, 1.45, 1.42, 3.9]; // screens of scroll for each step
 const VERT = /* glsl */ `varying vec2 vUv; varying vec3 vW;
 void main(){ vUv = uv; vec4 w = modelMatrix * vec4(position, 1.); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }`;
 const FRAG = /* glsl */ `precision highp float; uniform sampler2D tA, tFine; uniform float uW, uD, uFine, uNear, uAlpha; varying vec2 vUv; varying vec3 vW;
@@ -36,7 +36,7 @@ void main(){
 const PIC = /* glsl */ `precision highp float; uniform sampler2D tA, tB; uniform float uD; varying vec2 vUv; void main(){ gl_FragColor = vec4(mix(texture2D(tA, vUv).rgb, texture2D(tB, vUv).rgb, uD), 1.); }`;
 
 class House {
-  scene = new Scene(); cam = new PerspectiveCamera(40, 1, 0.05, 400); gl: WebGLRenderer; path: any[] = []; ready = false; skin = false;
+  scene = new Scene(); cam = new PerspectiveCamera(40, 1, 0.05, 400); gl: WebGLRenderer; path: any[] = []; ready = false; skin = false; onready?: () => void;
   U = { uW: { value: -30 }, uD: { value: 0 }, uNear: { value: 0 } }; items: { g: Group; lay: string; o: number }[] = []; walls: Group[] = []; floors: ShaderMaterial[] = []; inner: Object3D[] = []; edges = new LineBasicMaterial({ color: new Color(0x2b2824), transparent: true, opacity: 0.42, depthWrite: false }); glass: Object3D[] = []; shade?: Mesh; tv?: HTMLVideoElement; screen?: ShaderMaterial;
   constructor(public canvas: HTMLCanvasElement, public dir: string, public small: boolean, public kick: () => void) {
     this.gl = new WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' }); this.gl.setClearAlpha(0);
@@ -47,7 +47,12 @@ class House {
     t.flipY = false; t.colorSpace = NoColorSpace; t.anisotropy = 8; t.minFilter = LinearMipmapLinearFilter; if (tile) t.wrapS = t.wrapT = RepeatWrapping; t.needsUpdate = true; this.gl.initTexture(t); return t;
   }
   async load() {
-    const [g, j] = await Promise.all([new GLTFLoader().setMeshoptDecoder(MeshoptDecoder as any).loadAsync(`${this.dir}stanza.glb`), fetch(`${this.dir}stanza.json`).then((r) => r.json())]);
+    const early = (window as any).__spq as Record<string, Promise<Response | undefined>> | undefined; // already on their way since the top of the page (astro.config, scriptsAtOnce): a link preload is downloaded twice by Safari
+    const get = async (f: string) => { let r = await early?.[f]; if (early) delete early[f]; if (!r?.ok || r.bodyUsed) r = await fetch(this.dir + f); if (!r.ok) throw new Error(f); return r; };
+    const [b, j] = await Promise.all([get('stanza.glb').then((r) => r.arrayBuffer()), get('stanza.json').then((r) => r.json())]);
+    // the light of the rooms downloads while the model is being read
+    const skins: Record<string, Promise<Texture>> = {}; new Set<string>(Object.values(j.zone)).forEach((z) => { (skins[z] = this.tex(`z-${z}-A-rovere-sera${this.small ? '-m' : ''}`)).catch(() => {}); });
+    const g = await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder as any).parseAsync(b, this.dir);
     this.path = j.giro.A; const grey = new Texture(); const maps: Record<string, { value: Texture }> = {}, fine: Record<string, { value: Texture }> = {}; const order: string[] = j.ordine_arrivo;
     const mat = (name: string, parent: string) => {
       const z = j.zone[name] || j.zone[parent] || 'salotto', d: any = Object.values(j.dettagli).find((q: any) => q.nodi.includes(name) || q.nodi.includes(parent)), file = d?.file.replace('{materiale}', 'rovere').replace('.webp', ''); maps[z] ||= { value: grey };
@@ -75,8 +80,8 @@ class House {
     }
     (['A', 'B'] as const).forEach((l) => { const q = this.items.filter((i) => l === 'A' ? i.lay !== 'B' : i.lay === 'B').sort((a, b) => a.o - b.o); q.forEach((i, k) => (i.o = l === 'A' ? k / q.length : 0.62 + 0.38 * (k / q.length))); });
     this.tex('ombra').then((t) => { const p = (this.shade = new Mesh(new PlaneGeometry(20, 14).rotateX(-Math.PI / 2), new MeshBasicMaterial({ map: t, transparent: true, depthWrite: false, opacity: 0 }))); p.position.y = -0.252; p.renderOrder = -2; t.flipY = true; this.scene.add(p); this.kick(); }).catch(() => {});
-    this.ready = true; this.kick();
-    await Promise.all(Object.keys(maps).map(async (z) => { maps[z].value = await this.tex(`z-${z}-A-rovere-sera${this.small ? '-m' : ''}`); }));
+    this.ready = true; this.onready?.(); this.kick();
+    await Promise.all(Object.keys(maps).map(async (z) => { maps[z].value = await (skins[z] ||= this.tex(`z-${z}-A-rovere-sera${this.small ? '-m' : ''}`)); }));
     this.skin = true; this.gl.compile(this.scene, this.cam); this.kick(); // the shaders of the rooms are ready before you get there
     await Promise.all([this.tex('mare-sera').then((t) => (sea.uniforms.tA.value = t)), this.tex('mare-giorno').then((t) => (sea.uniforms.tB.value = t)), this.tex('tv').then((t) => (tv.uniforms.tA.value = t)), ...Object.keys(fine).map((f) => this.tex(f, true).then((t) => (fine[f].value = t)))]);
     this.U.uNear.value = 1; this.kick();
@@ -92,7 +97,7 @@ const OFF = [[1.24, 1.5], [2.5, 2.7], [3.98, 4.16], [4.94, 5.1]]; // the room is
 const FILM = [0.327, 0.6], DUR = 13, END = 0.7797, morning = (t: number) => 1 - sm(0.38, 0.7, t);
 // phones: one swipe is one step, and the animation runs by itself at its own pace up to the next stop. So it never depends on
 // how long the swipe is or how often the phone tells us it scrolled. WAIT: what has to be loaded before going further
-const STOP = [0, 1.2, 2.47, 3.85, 4.6, 5.14, 5.52, 5.92, 6], TIME = [2.5, 3.8, 3.2, 1.8, 1.5, 2.7, 2.7, 0.9];
+const STOP = [0, 1.2, 2.47, 3.85, 4.6, 5.14, 5.52, 5.92, 6], TIME = [1.8, 2.7, 2.3, 1.4, 1.2, 2, 2, 0.8];
 // one tap, one step on phones: on with ?tocca in the address. When Nico says yes this becomes «true»
 const TAP = () => /[?&]tocca\b/.test(location.search);
 const DOLL = { p: new Vector3(10.868, 16.201, 23.306), l: new Vector3(0, 0.75, 0), f: 20 }, TOP = { p: new Vector3(0, 34, 0.3), l: new Vector3(0, 0, 0), f: 18 };
@@ -105,10 +110,12 @@ function init() {
   onDestroy(() => ac.abort());
   const flat = () => { root.classList.remove('is-live'); root.style.height = ''; };
   if (reduced) return flat();
+  root.classList.add('is-live'); // coming back to this page the small script inside it does not run again
   const scene = $('[data-sp-scene]'), view = $('[data-sp-view]'), plan = $('[data-sp-plan]').firstElementChild as SVGElement, layer = $('[data-sp-layer]'), room = $('[data-sp-room]'), phs = $$('[data-sp-ph]'), note = $('[data-sp-note]'), time = $('[data-sp-time]'), says = $$('[data-sp-say]'), cellE = $$('[data-sp-cell]'), drag = $('[data-sp-drag]'), logo = $('[data-sp-logo]'), cue = $('[data-sp-cue]'), rooms = $$('[data-sp-rooms] button'), openH = $('[data-sp-open]'), end = $('[data-sp-end]');
   const phone = () => innerWidth < 900; let raf = 0, dead = false, W = 0, H = 0, V = 0, T: number[] = [], top0 = 0, x = -1, seen = true, last = 0, film = 0, play = false, from = FILM[0], pt = FILM[0], was = 0; let Q: R4 = { x: 0, y: 0, w: 1, h: 1 }, RQ: R4[] = [Q, Q, Q, Q, Q], F = Q, cells: R4[] = [];
   let ratio = 2, slow = 16, cut = 0, prev = 0; let house: House; const kick = () => { if (!raf && !dead) raf = requestAnimationFrame(frame); };
   try { house = new House($('[data-sp-canvas]'), root.dataset.dir!, phone(), kick); } catch { return flat(); }
+  house.onready = () => phs.forEach((e) => { (e as HTMLImageElement).src = `${e.dataset.f}${phone() ? '-m' : ''}.webp`; }); // the three photos come after the model, they are three steps away
   let cur = 0, s = 0, sv = 0, lastRaw = 0, roam: number | null = null;
   const along = (q: number) => { const i = Math.min(STOP.length - 2, Math.max(0, Math.floor(q))); return mix(STOP[i], STOP[i + 1], q - i); }, back = (k: number) => { let i = 0; while (i < STOP.length - 2 && k >= STOP[i + 1]) i++; return i + (k - STOP[i]) / (STOP[i + 1] - STOP[i]); };
   const step = () => { // the stop this swipe asks for: it answers as soon as the finger has moved a little
@@ -136,16 +143,16 @@ function init() {
   let y0 = scrollY;
   const v3 = new Vector3(), v4 = new Vector3(), px = (p: number[]) => { v3.fromArray(p).project(house.cam); return [(v3.x * 0.5 + 0.5) * W, (-v3.y * 0.5 + 0.5) * H]; };
   const frame = (now: number) => {
-    raf = 0; if (dead) return; const dt = Math.min(0.05, (now - last) / 1000 || 0.016); last = now; const steps = phone(); let g: number;
-    if (steps) { if (x < 0) { cur = Math.round(clamp((scrollY - top0) / V, 0, STOP.length - 1)); s = cur; lastRaw = cur; x = along(s); } step(); tell(); x = run(dt); g = s === Math.min(cur, 9) ? x : x + 1; }
-    else { g = want(); if (x < 0) x = g; x += (g - x) * (1 - Math.exp(-dt * 9)); if (Math.abs(g - x) < 0.0004) x = g; }
+    raf = 0; if (dead || V < 2 || W < 2) return; /* the page is still behind the curtain: size() calls back */ const dt = Math.min(0.05, (now - last) / 1000 || 0.016); last = now; const steps = phone(); let g: number;
+    if (steps) { if (!(x >= 0)) { sv = 0; cur = Math.round(clamp((scrollY - top0) / V, 0, STOP.length - 1)); s = cur; lastRaw = cur; x = along(s); } step(); tell(); x = run(dt); g = s === Math.min(cur, 9) ? x : x + 1; }
+    else { g = want(); if (!(x >= 0)) x = g; x += (g - x) * (1 - Math.exp(-dt * 9)); if (Math.abs(g - x) < 0.0004) x = g; }
     // a phone that cannot keep up gets a slightly lighter picture, never a slower one
     if (steps && (g !== x || play)) { const ms = now - prev; if (ms < 120) { slow += (ms - slow) * 0.06; if (slow > 21 && ratio > 1.2 && now - cut > 900) { ratio -= 0.25; cut = now; slow = 16; house.gl.setPixelRatio(Math.min(devicePixelRatio, ratio)); house.gl.setSize(W, H, false); } } } prev = now;
     const ins = x > 4.3, small = phone(), h = house; put(x < 0.45 ? 0 : x < 1.45 ? 1 : x < 2.6 ? 2 : x < 4.1 ? 3 : x < 5.08 ? 4 : x < 5.965 ? 5 : 6);
     says.forEach((e) => e.classList.toggle('is-on', e.dataset.spSay === root.dataset.at && !OFF.some((o) => x > o[0] && x < o[1])));
-    openH.style.setProperty('--o', String(1 - sm(0.12, 0.4, x))); openH.style.setProperty('--y', `${-sm(0.05, 0.45, x) * 70}px`); openH.classList.toggle('is-away', x > 0.41); cueAt(Math.abs(g - x) > 0.002 || moving0); end.classList.toggle('is-on', x > 5.965);
+    openH.style.setProperty('--o', String(1 - sm(0.12, 0.4, x))); openH.style.setProperty('--y', `${-sm(0.05, 0.45, x) * 70}px`); openH.classList.toggle('is-away', x > 0.41); cueAt(steps ? Math.abs(cur - s) > 0.25 || drift : Math.abs(g - x) > 0.02 || drift); end.classList.toggle('is-on', x > 5.965);
     /* where the camera is, and which part of the screen it looks through */
-    const full: R4 = { x: 0, y: 0, w: W, h: H }, opened = sm(4.93, 5.14, x), q = ins ? mixR(F, full, opened) : mixR(mixR(mixR(RQ[0], RQ[1], sm(0.1, 0.7, x)), RQ[2], sm(1.24, 1.54, x)), RQ[3], sm(2.48, 2.76, x)), a = q.w / q.h; let half: number, day = 0, moving = false;
+    const full: R4 = { x: 0, y: 0, w: W, h: H }, opened = sm(4.93, 5.14, x), q = ins ? mixR(F, full, opened) : mixR(mixR(mixR(RQ[0], RQ[1], sm(0.1, 0.7, x)), RQ[2], sm(1.24, 1.54, x)), RQ[3], sm(2.48, 2.76, x)), a = q.w / q.h; let half: number, day = 0, moving = false, drift0 = false;
     playing(x > 4.34 && x < 5.0);
     if (!ins) {
       const u = sm(0.38, 1.12, x), turn = sm(1.0, 3.3, x) * 0.16 - 0.1 * u; const p = v3.copy(DOLL.p).applyAxisAngle(UP, turn); h.cam.position.copy(TOP.p).lerp(p, u); const r = mix(34, 30.2, u); h.cam.position.setLength(r + Math.sin(u * Math.PI) * 1.5); h.cam.up.set(0, 1 - (1 - u) * 0.999, -(1 - u)).normalize(); h.cam.lookAt(v4.copy(TOP.l).lerp(DOLL.l, u)); half = Math.tan((mix(TOP.f, DOLL.f, u) * Math.PI) / 360) * (small ? 1.02 : 1) * Math.max(1, mix(1.72, 1.5, u) / a) * (small ? mix(0.94, 0.86, u) : mix(0.84, 0.78, u));
@@ -153,11 +160,11 @@ function init() {
       const walk = x >= 4.93;
       if (walk && was < 4.93) { from = pt; } // the film stops here, and from here you walk
       if (!walk && was >= 4.93) film = clamp((pt - FILM[0]) / (FILM[1] - FILM[0])) * DUR;
-      if (walk) { const to = roam ?? mix(from, END, clamp((x - 5.12) / 0.8)); pt += (to - pt) * (1 - Math.exp(-dt * 5)); if (Math.abs(to - pt) < 0.0001) pt = to; else moving = true; } else { if (play) film = (film + dt) % DUR; pt = mix(FILM[0], FILM[1], film / DUR); }
+      if (walk) { const to = roam ?? mix(from, END, clamp((x - 5.12) / 0.8)); pt += (to - pt) * (1 - Math.exp(-dt * 5)); drift0 = Math.abs(to - pt) > 0.02; if (Math.abs(to - pt) < 0.0001) pt = to; else moving = true; } else { if (play) film = (film + dt) % DUR; pt = mix(FILM[0], FILM[1], film / DUR); }
       const o = h.at(pt); h.cam.up.copy(UP); h.cam.position.copy(o.p); if (walk) { if (scrollY !== y0) { vy *= Math.exp(-dt * 2.2); vp *= Math.exp(-dt * 2.2); } yaw += (vy - yaw) * (1 - Math.exp(-dt * 12)); pit += (vp - pit) * (1 - Math.exp(-dt * 12)); const d = v4.copy(o.l).sub(o.p).normalize(), yy = Math.atan2(d.x, d.z) + yaw - sm(5.86, 5.99, x) * (small ? 0.1 : 0.26), pp = clamp(Math.asin(d.y) + pit + (small ? sm(0.72, 0.776, pt) * 0.1 : 0) + sm(5.86, 5.99, x) * 0.05, -0.9, 0.9); h.cam.lookAt(v4.set(Math.sin(yy) * Math.cos(pp), Math.sin(pp), Math.cos(yy) * Math.cos(pp)).add(o.p)); } else { yaw = pit = vy = vp = 0; h.cam.lookAt(o.l); }
       half = Math.tan(((W / H < 1 ? mix(50, o.m, opened) : 50) * Math.PI) / 360) * mix(Math.min(1, 1.6 / a), 1, opened); day = morning(pt); if (h.screen) h.screen.uniforms.uA.value = sm(5.06, 5.22, x);
     }
-    moving0 = moving; was = x; y0 = scrollY; h.U.uD.value = day; h.cam.fov = (Math.atan((half * H) / q.h) * 360) / Math.PI; h.cam.aspect = W / H; h.cam.setViewOffset(W, H, W / 2 - (q.x + q.w / 2), H / 2 - (q.y + q.h / 2), W, H); h.cam.updateProjectionMatrix(); h.cam.updateMatrixWorld();
+    drift = drift0; was = x; y0 = scrollY; h.U.uD.value = day; h.cam.fov = (Math.atan((half * H) / q.h) * 360) / Math.PI; h.cam.aspect = W / H; h.cam.setViewOffset(W, H, W / 2 - (q.x + q.w / 2), H / 2 - (q.y + q.h / 2), W, H); h.cam.updateProjectionMatrix(); h.cam.updateMatrixWorld();
     /* the plan, drawn on the same floor the 3D stands on */
     const M = v5.multiplyMatrices(h.cam.projectionMatrix, h.cam.matrixWorldInverse).elements, col = (i: number) => { const X = M[i * 4], Y = M[i * 4 + 1], w = M[i * 4 + 3]; return [(X + w) * 0.5 * W, (w - Y) * 0.5 * H, w]; }, cx = col(0), cz = col(2), c0 = col(3), o = [0, 1, 2].map((k) => c0[k] - 7.2 * cx[k] - 4.5 * cz[k]); // plan units are centimetres from the corner (-7.2, -4.5)
     plan.style.transform = `matrix3d(${[cx[0] / 100, cx[1] / 100, 0, cx[2] / 100, cz[0] / 100, cz[1] / 100, 0, cz[2] / 100, 0, 0, 1, 0, o[0], o[1], 0, o[2]].map((n) => n.toFixed(7)).join()})`; plan.style.opacity = String(1 - sm(0.95, 1.25, x)); plan.style.visibility = x > 1.25 ? 'hidden' : 'visible';
@@ -182,14 +189,14 @@ function init() {
     h.gl.render(h.scene, h.cam); root.classList.add('is-3d');
     if (seen && (Math.abs(g - x) > 0 || play || moving || tvOn || Math.abs(vy - yaw) + Math.abs(vp - pit) > 0.0005 || held)) kick();
   };
-  // the scroll line comes back every time the movement stops, and goes away while something moves, up to the last screen
-  let cueT = 0, cueOn = false, moving0 = false;
+  // the scroll line is there from the first paint; it goes away while something moves and comes back as the movement is
+  // about to end, up to the last screen: nobody waits to know that there is more (Nico, 2/1/2027)
+  let cueT = 0, cueOn = true, drift = false;
   function cueAt(busy: boolean) {
     const ok = !busy && !held && x < 5.9;
-    cue.dataset.tone = x > 5.02 ? 'light' : '';
+    cue.dataset.tone = x > 5.1 ? 'light' : '';
     if (!ok) { clearTimeout(cueT); cueT = 0; if (cueOn) { cueOn = false; cue.classList.remove('is-on'); } }
-    else if (!cueOn && !cueT) cueT = window.setTimeout(() => { cueT = 0; cueOn = true; cue.classList.add('is-on'); }, x < 0.02 && !cue.dataset.seen ? 1500 : 420);
-    if (cueOn) cue.dataset.seen = '1';
+    else if (!cueOn && !cueT) cueT = window.setTimeout(() => { cueT = 0; cueOn = true; cue.classList.add('is-on'); }, 60);
   }
   /* ---- phones: one tap, one step. The page is already at the next stop, the animation gets there by itself (run) ---- */
   const bar = $('[data-sp-tap]'), ago = $('[data-sp-prev]'), next = $('[data-sp-next]'), word = next.querySelector('span')!, WORDS: string[] = JSON.parse(word.dataset.spWords!), dots = [...bar.querySelectorAll('i')];
