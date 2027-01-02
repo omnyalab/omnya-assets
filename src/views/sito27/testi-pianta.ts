@@ -2,15 +2,16 @@
 // for a client, one step after the other: rough 3D, notes, photos, film, interactive 3D. Every word of it, in three languages.
 import type { Lang } from '../../i18n';
 const en = {
-  lead: 'You send a floor plan, we turn it into photos, films and interactive 3D',
-  who: 'Nico, founder', whoText: 'Nothing leaves the studio until he and his team of five say yes', cue: 'Scroll to see it all', nicoAlt: 'Nicola Ghizzo, founder of Omnya Lab',
+  hA: 'Step by step', hB: 'together with you',
+  lead: 'From your 2D plan to photos, films and interactive 3D. You approve each step before we start the next',
+  who: 'Nico, founder', whoText: 'Nothing leaves the studio in Venice until he and his team of five say yes', cue: 'Scroll to see it all', nicoAlt: 'Nicola Ghizzo, founder of Omnya Lab',
   plan: 'The floor plan of a penthouse: kitchen, dining table, living room and terrace',
   say: [
-    ['First, a rough 3D', 'from your floor plan', 'Plans, a model or a few photos are enough to start'],
-    ['You tell us what to change', 'and we change it', 'Changes are ready in a couple of hours, and nothing moves on until you say yes'],
-    ['Then the photos', 'with your materials', 'Every room looks finished before a single tile is laid'],
-    ['Then the film', 'from morning to sunset', 'For your launch, your website and your socials'],
-    ['And the interactive 3D', 'your buyers walk in', 'This is only the 3D, the final version is ultra-realistic and opens from a link on any phone'],
+    ['First, the 3D', 'around your 2D plan', 'We build it from your plan and send it to you. You tell us what works and what doesn’t'],
+    ['You change it', 'until it is perfect', 'Changes are ready in a couple of hours. Then your materials go on the 3D, and we go on when you approve it'],
+    ['Then the photos', 'ultra-realistic', 'Same way: we send them, you change what you want, until you approve them all'],
+    ['Then the films', 'from those photos', 'The 3D already moves, so you choose every view before we make the film'],
+    ['The interactive 3D', 'with the films inside', 'This is only the basic 3D. The final one is ultra-realistic, with the photos and films you approved'],
   ],
   note: 'Can the sofa face the sea?', done: 'Done',
   rooms: ['Kitchen', 'Dining', 'Living room', 'Terrace'], drag: 'Drag to look around',
@@ -21,15 +22,16 @@ const en = {
 };
 type Testi = typeof en;
 const it: Testi = {
-  lead: 'Ci mandi una pianta, la trasformiamo in foto, video e 3D interattivi',
-  who: 'Nico, fondatore', whoText: 'Niente esce dallo studio finché lui e il suo team di cinque non dicono sì', cue: 'Scorri per vedere tutto', nicoAlt: 'Nicola Ghizzo, fondatore di Omnya Lab',
+  hA: 'Passo dopo passo', hB: 'insieme a te',
+  lead: 'Dalla tua pianta 2D a foto, video e 3D interattivo. Approvi ogni passo prima che iniziamo il prossimo',
+  who: 'Nico, fondatore', whoText: 'Niente esce dallo studio a Venezia finché lui e il suo team di cinque non dicono sì', cue: 'Scorri per vedere tutto', nicoAlt: 'Nicola Ghizzo, fondatore di Omnya Lab',
   plan: 'La pianta di un attico: cucina, tavolo da pranzo, salotto e terrazza',
   say: [
-    ['Prima un 3D grezzo', 'dalla tua pianta', 'Per partire bastano le piante, un modello o qualche foto'],
-    ['Ci dici cosa cambiare', 'e lo cambiamo', 'Le modifiche sono pronte in un paio d’ore, e si va avanti solo quando dici di sì'],
-    ['Poi le foto', 'con i tuoi materiali', 'Ogni stanza sembra finita prima di posare una sola piastrella'],
-    ['Poi il video', 'dal mattino al tramonto', 'Per il lancio, per il sito e per i tuoi social'],
-    ['E il 3D interattivo', 'chi compra ci entra', 'Questo è solo il 3D, la versione finale è ultra realistica e si apre da un link sul telefono'],
+    ['Prima il 3D', 'attorno alla tua pianta', 'Lo costruiamo dalla pianta 2D e te lo mandiamo. Ci dici cosa va bene e cosa no'],
+    ['Lo cambi tu', 'finché è perfetto', 'Le modifiche sono pronte in un paio d’ore. Poi mettiamo i tuoi materiali nel 3D, e andiamo avanti quando lo approvi'],
+    ['Poi le foto', 'ultra realistiche', 'Stesso modo: te le mandiamo e cambi quello che vuoi, finché le approvi tutte'],
+    ['Poi i video', 'fatti dalle tue foto', 'Il 3D si muove già, così scegli ogni vista prima che facciamo il video'],
+    ['E il 3D interattivo', 'con dentro i video', 'Questo è solo il 3D di base. Quello finale è ultra realistico, con le foto e i video che hai approvato'],
   ],
   note: 'Il divano può guardare il mare?', done: 'Fatto',
   rooms: ['Cucina', 'Pranzo', 'Salotto', 'Terrazza'], drag: 'Trascina per guardarti attorno',
@@ -39,15 +41,16 @@ const it: Testi = {
   alts: ['La cucina, con ante in rovere e isola in travertino', 'Il tavolo da pranzo, con la cucina dietro', 'Il salotto al tramonto'],
 };
 const ar: Testi = {
-  lead: 'ترسل لنا مخططًا، فنحوّله إلى صور وأفلام وتجارب ثلاثية الأبعاد تفاعلية',
-  who: 'نيكو، المؤسس', whoText: 'لا يخرج أي عمل من الاستوديو قبل أن يوافق عليه هو وفريقه المكوّن من خمسة أشخاص', cue: 'مرّر لرؤية كل شيء', nicoAlt: 'نيكولا غيتسو، مؤسس أومنيا لاب',
+  hA: 'خطوة بخطوة', hB: 'معك',
+  lead: 'من مخططك ثنائي الأبعاد إلى الصور والأفلام والتجربة التفاعلية. توافق على كل خطوة قبل أن نبدأ التالية',
+  who: 'نيكو، المؤسس', whoText: 'لا يخرج أي عمل من الاستوديو في البندقية قبل أن يوافق عليه هو وفريقه المكوّن من خمسة أشخاص', cue: 'مرّر لرؤية كل شيء', nicoAlt: 'نيكولا غيتسو، مؤسس أومنيا لاب',
   plan: 'مخطط بنتهاوس: مطبخ وطاولة طعام وغرفة معيشة وشرفة',
   say: [
-    ['أولًا نموذج بسيط', 'من مخططك', 'تكفي المخططات أو نموذج أو بعض الصور لنبدأ'],
-    ['تخبرنا بما تريد تغييره', 'ونحن نغيّره', 'التعديلات جاهزة خلال ساعتين تقريبًا، ولا ننتقل إلى ما بعدها إلا بعد موافقتك'],
-    ['ثم الصور', 'بالمواد التي اخترتها', 'تبدو كل غرفة جاهزة قبل تركيب أول بلاطة'],
-    ['ثم الفيلم', 'من الصباح إلى الغروب', 'لإطلاق مشروعك ولموقعك ولحساباتك'],
-    ['ثم التجربة التفاعلية', 'ويدخلها المشترون', 'هذا هو النموذج ثلاثي الأبعاد فقط، أما النسخة النهائية فواقعية للغاية وتُفتح برابط من الهاتف'],
+    ['أولًا النموذج', 'حول مخططك', 'نبنيه من مخططك ثنائي الأبعاد ونرسله إليك، وتخبرنا بما يعجبك وما لا يعجبك'],
+    ['تغيّره كما تريد', 'حتى يصبح مثاليًا', 'التعديلات جاهزة خلال ساعتين تقريبًا. ثم نضع موادك على النموذج، وننتقل إلى التالي عندما توافق'],
+    ['ثم الصور', 'فائقة الواقعية', 'نرسلها وتغيّر ما تريد حتى توافق عليها'],
+    ['ثم الأفلام', 'من صورك', 'تختار كل زاوية في النموذج قبل الفيلم'],
+    ['ثم التجربة التفاعلية', 'والأفلام بداخلها', 'هذا هو النموذج الأساسي فقط، أما النسخة النهائية فواقعية للغاية، بالصور والأفلام التي وافقت عليها'],
   ],
   note: 'هل يمكن أن تواجه الأريكة البحر؟', done: 'تم',
   rooms: ['المطبخ', 'الطعام', 'المعيشة', 'الشرفة'], drag: 'اسحب لتنظر من حولك',

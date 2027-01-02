@@ -97,7 +97,7 @@ class House {
   destroy() { this.tv?.pause(); this.gl.dispose(); this.scene.traverse((o) => { (o as Mesh).geometry?.dispose?.(); }); }
 }
 
-const OFF = [[1.24, 1.5], [2.5, 2.7], [3.98, 4.16], [4.94, 5.1]]; // the room is changing side: the words leave, and come back in the other corner
+const OFF = [[1.24, 1.5], [3.19, 3.34], [3.98, 4.16], [4.94, 5.1]]; // the room is changing side: the words leave, and come back in the other corner
 // the film is one walk along the same line as the interactive 3D, so the 3D starts from the very frame the film has reached
 const OLIVE = 0.662; // from here on, where the olive tree shows up, nobody scrolls any more: it walks out to the terrace and the contacts come (Nico, 2/1/2027)
 const TV = 0.592, PACE = 4; // where you stand in front of the tv, and the fastest you ever walk or turn (House.far)
@@ -105,7 +105,8 @@ const FILM = [0.327, 0.6], DUR = 13, END = 0.7797, morning = (t: number) => 1 - 
 // phones: one swipe is one step, and the animation runs by itself at its own pace up to the next stop. So it never depends on
 // how long the swipe is or how often the phone tells us it scrolled. WAIT: what has to be loaded before going further
 // The last one goes from the living room out to the terrace and, there, the way to contact us comes by itself (Nico, 2/1/2027)
-const STOP = [0, 1.2, 2.47, 3.85, 4.6, 5.14, 5.52, 6], TIME = [1.8, 2.7, 2.3, 1.4, 1.2, 2, 5.4];
+// The second one waits for the materials on the 3D (x 2.78 to 3.16), before the photos (Nico: «nel 3D ci saranno già tutte le texture»)
+const STOP = [0, 1.2, 3.17, 3.85, 4.6, 5.14, 5.52, 6], TIME = [1.8, 3.9, 1.9, 1.4, 1.2, 2, 5.4];
 const DOLL = { p: new Vector3(10.868, 16.201, 23.306), l: new Vector3(0, 0.75, 0), f: 20 }, TOP = { p: new Vector3(0, 34, 0.3), l: new Vector3(0, 0, 0), f: 18 };
 
 function init() {
@@ -132,7 +133,7 @@ function init() {
     lastRaw = raw; if (cur !== was) { roam = null; aim = -1; }
   };
   const run = (dt: number) => {
-    const max = !house.ready ? 0.16 : !house.skin ? 2 : 9, to = Math.min(cur, max), d = to - s, ad = Math.abs(d), v0 = 1.3 / TIME[Math.min(TIME.length - 1, Math.max(0, Math.floor(d > 0 ? s : s - 0.0001)))], vm = v0 * (1 + Math.max(0, ad - 1) * 1.5);
+    const max = !house.ready ? 0.16 : !house.skin ? back(2.66) : 9, to = Math.min(cur, max), d = to - s, ad = Math.abs(d), v0 = 1.3 / TIME[Math.min(TIME.length - 1, Math.max(0, Math.floor(d > 0 ? s : s - 0.0001)))], vm = v0 * (1 + Math.max(0, ad - 1) * 1.5);
     const tv = Math.sign(d) * Math.min(vm, Math.sqrt(3.4 * v0 * ad)); sv += (tv - sv) * (1 - Math.exp(-dt * 8)); s += sv * dt; if (ad < 0.0015 && Math.abs(sv) < 0.02) { s = to; sv = 0; }
     return along(s);
   };
@@ -156,11 +157,11 @@ function init() {
     else { g = want(); if (!(x >= 0)) x = g; x += (g - x) * (1 - Math.exp(-dt * 9)); if (Math.abs(g - x) < 0.0004) x = g; }
     // a phone that cannot keep up gets a slightly lighter picture, never a slower one
     if (steps && (g !== x || play)) { const ms = now - prev; if (ms < 120) { slow += (ms - slow) * 0.06; if (slow > 21 && ratio > 1.2 && now - cut > 900) { ratio -= 0.25; cut = now; slow = 16; house.gl.setPixelRatio(Math.min(devicePixelRatio, ratio)); house.gl.setSize(W, H, false); } } } prev = now;
-    const ins = x > 4.3, small = phone(), h = house; if (scrollY > y0 + 0.5) dir = 1; else if (scrollY < y0 - 0.5) { dir = -1; auto = false; } if (holdY >= 0) { if (now > holdT) holdY = -1; else if (Math.abs(scrollY - holdY) > 2) scrollTo({ top: holdY, behavior: 'instant' }); } const fine = (x > 5.87 || auto) && Math.abs(pt - END) < 0.02; put(x < 0.45 ? 0 : x < 1.45 ? 1 : x < 2.6 ? 2 : x < 4.1 ? 3 : x < 5.08 ? 4 : !fine ? 5 : 6);
+    const ins = x > 4.3, small = phone(), h = house; if (scrollY > y0 + 0.5) dir = 1; else if (scrollY < y0 - 0.5) { dir = -1; auto = false; } if (holdY >= 0) { if (now > holdT) holdY = -1; else if (Math.abs(scrollY - holdY) > 2) scrollTo({ top: holdY, behavior: 'instant' }); } const fine = (x > 5.87 || auto) && Math.abs(pt - END) < 0.02; put(x < 0.45 ? 0 : x < 1.45 ? 1 : x < 3.26 ? 2 : x < 4.1 ? 3 : x < 5.08 ? 4 : !fine ? 5 : 6);
     says.forEach((e) => e.classList.toggle('is-on', e.dataset.spSay === root.dataset.at && !OFF.some((o) => x > o[0] && x < o[1])));
     openH.style.setProperty('--o', String(1 - sm(0.12, 0.4, x))); openH.style.setProperty('--y', `${-sm(0.05, 0.45, x) * 70}px`); openH.classList.toggle('is-away', x > 0.41); cueAt(auto || (steps ? Math.abs(cur - s) > 0.25 || drift : Math.abs(g - x) > 0.02 || drift)); end.classList.toggle('is-on', fine); if (fine === dusk.hasAttribute('data-header-off')) { dusk.toggleAttribute('data-header-off', !fine); dispatchEvent(new Event('om:header')); }
     /* where the camera is, and which part of the screen it looks through */
-    const full: R4 = { x: 0, y: 0, w: W, h: H }, opened = sm(4.93, 5.14, x), q = ins ? mixR(F, full, opened) : mixR(mixR(mixR(RQ[0], RQ[1], sm(0.1, 0.7, x)), RQ[2], sm(1.24, 1.54, x)), RQ[3], sm(2.48, 2.76, x)), a = q.w / q.h; let half: number, day = 0, moving = false, drift0 = false;
+    const full: R4 = { x: 0, y: 0, w: W, h: H }, opened = sm(4.93, 5.14, x), q = ins ? mixR(F, full, opened) : mixR(mixR(mixR(RQ[0], RQ[1], sm(0.1, 0.7, x)), RQ[2], sm(1.24, 1.54, x)), RQ[3], sm(3.12, 3.38, x)), a = q.w / q.h; let half: number, day = 0, moving = false, drift0 = false;
     playing(x > 4.34 && x < 5.0);
     if (!ins) {
       const u = sm(0.38, 1.12, x), turn = sm(1.0, 3.3, x) * 0.16 - 0.1 * u; const p = v3.copy(DOLL.p).applyAxisAngle(UP, turn); h.cam.position.copy(TOP.p).lerp(p, u); const r = mix(34, 30.2, u); h.cam.position.setLength(r + Math.sin(u * Math.PI) * 1.5); h.cam.up.set(0, 1 - (1 - u) * 0.999, -(1 - u)).normalize(); h.cam.lookAt(v4.copy(TOP.l).lerp(DOLL.l, u)); half = Math.tan((mix(TOP.f, DOLL.f, u) * Math.PI) / 360) * (small ? 1.02 : 1) * Math.max(1, mix(1.72, 1.5, u) / a) * (small ? mix(0.94, 0.86, u) : mix(0.84, 0.78, u));

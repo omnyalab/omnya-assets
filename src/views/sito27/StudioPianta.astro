@@ -1,6 +1,7 @@
 ---
 // Studio (1/1/2027, third round, Nico): it starts from the 2D floor plan. While you scroll, the same room becomes the rough 3D,
-// takes the client's note, then photos, film and, at the end, the interactive 3D you walk into. Nothing to choose: reading and
+// takes the client's note, then photos, film and, at the end, the interactive 3D you walk into. The words answer «How do we
+// work?»: step by step, and the client approves each one before the next (Nico, 2/1/2027). Nothing to choose: reading and
 // scrolling is enough. Motion and 3D: scripts/studio-pianta.ts. Without it every step stays there, with its picture.
 import fs from 'node:fs';
 import Base from '../../layouts/Base.astro';
@@ -37,7 +38,7 @@ const still = ['bozza', 'bozza', 'casa', 'salotto', 'cucina'];
     <div class="sp-layer" data-sp-layer>
       <i class="sp-room" data-sp-room></i>
       <header class="sp-open" data-sp-open>
-        <h1 class="sp-h1">{S.introA} <span class="mute">{S.introB}</span></h1>
+        <h1 class="sp-h1">{X.hA} <span class="mute">{X.hB}</span></h1>
         <p class="sp-lead">{X.lead}</p>
         <div class="sp-who"><img src="/studio27/pagina/nico-m.webp" width="112" height="112" alt={X.nicoAlt} /><p><b>{X.who}</b>{X.whoText}</p></div>
       </header>
@@ -46,7 +47,7 @@ const still = ['bozza', 'bozza', 'casa', 'salotto', 'cucina'];
         {X.say.map((s, i) => (
           <section class="sp-say" data-sp-say={i + 1}>
             <img class="sp-flat" src={`${dir}s-${still[i]}.webp`} width="1120" height="700" alt="" loading="lazy" decoding="async" />
-            <h2 class="sp-h2">{s[0]} <span class="mute">{s[1]}</span></h2>
+            <h2 class="sp-h2"><i class="sp-n">{i + 1}</i>{s[0]} <span class="mute">{s[1]}</span></h2>
             <p>{s[2]}</p>
             {i === 4 && <div class="sp-rooms" data-sp-rooms>{X.rooms.map((r, k) => <button type="button" data-sp-room={[0.327, 0.3745, 0.4849, 0.7797][k]}>{r}</button>)}</div>}
           </section>
