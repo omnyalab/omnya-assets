@@ -18,7 +18,8 @@ export const APPS = 'omnya:agents:apps';
 export const AGENTS = 'omnya:agents:list';
 export const REGS = 'omnya:agents:regs';
 export const LEDGER = 'omnya:agents:ledger';
-export const RATE = 0.2;
+// Le fasce di Nico, 2/1/2027: la percentuale dipende dal totale del progetto e vale su tutto il progetto. Chi ha firmato prima ha il 20% del suo contratto.
+export const quota = (totale) => (totale >= 5000 ? 0.2 : totale >= 1000 ? 0.15 : 0.1);
 export const SITE = 'https://www.omnyalab.com';
 
 export const id = (n = 6) => randomBytes(n).toString('hex');
@@ -133,15 +134,15 @@ export async function notePayment({ ref, email = '', name = '', amount, currency
   const line = {
     id: id(), reg: reg.id, agent: reg.agent, agentName: reg.agentName, company: reg.company, at, ref, source,
     payer: clean(name || email, 120), euro: cur === 'eur' ? Math.round(amount * 100) / 100 : null, currency: cur, amount,
-    commission: cur === 'eur' ? Math.round(amount * RATE * 100) / 100 : null, notified: false, paidOut: null,
+    commission: null, notified: false, paidOut: null,
   };
   await put(LEDGER, line.id, line);
   if (!reg.firstPay) await put(REGS, reg.id, { ...reg, firstPay: at, payUntil: addMonths(at, 12) });
   await push(
     `Pagamento con agente · ${reg.company}`,
     line.euro != null
-      ? `${reg.company} ha pagato ${eur(line.euro)} (${source}). A ${reg.agentName} va il 20%: ${eur(line.commission)}, da pagare dopo la sua fattura.`
-      : `${reg.company} ha pagato ${amount} ${cur.toUpperCase()} (${source}): valuta da convertire a mano, il 20% va calcolato in euro.`,
+      ? `${reg.company} ha pagato ${eur(line.euro)} (${source}). La parte di ${reg.agentName} si calcola sul totale: quando il progetto è pagato tutto premi «Progetto saldato» nella pagina Agenti.`
+      : `${reg.company} ha pagato ${amount} ${cur.toUpperCase()} (${source}): valuta da convertire a mano, la parte dell’agente va calcolata in euro.`,
     { tags: ['moneybag'] },
   );
   return line;

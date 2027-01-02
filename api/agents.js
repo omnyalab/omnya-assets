@@ -260,7 +260,7 @@ function page(d, key) {
     ]);
   }).join('');
   const lines = d.ledger.sort((a, b) => b.at.localeCompare(a.at)).map((l) => tr([
-    dayOf(l.at), esc(l.agentName), esc(l.company), l.euro != null ? eur(l.euro) : `${l.amount} ${esc(l.currency).toUpperCase()}`, l.commission != null ? `<b>${eur(l.commission)}</b>` : 'da calcolare',
+    dayOf(l.at), esc(l.agentName), esc(l.company), l.euro != null ? eur(l.euro) : `${l.amount} ${esc(l.currency).toUpperCase()}`, l.commission != null ? `<b>${eur(l.commission)}</b>` : l.saldo ? 'si calcola entro 5 minuti' : 'a progetto saldato',
     esc(l.source), l.paidOut ? `pagato ${dayOf(l.paidOut)}` : l.saldo || l.saldoMailed ? btn('line', l.id, { paidOut: new Date().toISOString() }, 'Segna pagato') : btn('line', l.id, { saldo: new Date().toISOString() }, 'Progetto saldato'),
   ])).join('');
   return `<!doctype html><html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Agenti</title>
@@ -270,7 +270,7 @@ table{border-collapse:collapse;width:100%;min-width:720px;background:#f7f5f1;bor
 button{font:inherit;min-height:40px;margin:2px 4px 2px 0;padding:0 14px;border-radius:999px;border:1px solid #111;background:#111;color:#fff;cursor:pointer}button+button{background:transparent;color:#111}
 code{font-size:12px;word-break:break-all}
 @media (max-width:700px){table{min-width:0}tr{display:block;padding:10px 12px;border-bottom:1px solid #e0dbd2}td{display:block;padding:2px 0;border:0}td:last-child{padding-top:6px}}</style></head><body>
-<h1>Agenti</h1><p>Candidature, agenti, registrazioni dei developer e il 20% da pagare. I soldi li muovi solo tu, col bonifico.</p>
+<h1>Agenti</h1><p>Candidature, agenti, registrazioni dei developer e la parte da pagare: 10% sotto i 1.000 €, 15% da 1.000 €, 20% da 5.000 €, sul totale del progetto. I soldi li muovi solo tu, col bonifico.</p>
 <div class="box"><b>Da pagare adesso: ${eur(due.reduce((s, l) => s + l.commission, 0))}</b>${[...byAgent].map(([n, v]) => `<br>${esc(n)}: ${eur(v)}`).join('')}<br><small>Si paga quando il cliente ha saldato tutto il progetto: premi «Progetto saldato» sull'ultimo pagamento, parte la mail all'agente, poi la sua fattura e 15 giorni.</small></div>
 <h2>Provvigioni</h2><div class="scroll"><table>${lines || tr(['Ancora nessun pagamento'])}</table></div>
 <h2>Registrazioni</h2><p>Per rifiutare serve una prova datata entro la data in grassetto (5 giorni lavorativi).</p><div class="scroll"><table>${regs || tr(['Ancora nessuna registrazione'])}</table></div>
