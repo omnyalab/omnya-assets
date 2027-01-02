@@ -3,7 +3,7 @@ import type { Lang } from '../../i18n';
 
 const en = {
   h: ['Learn how', 'we do it'],
-  line: 'We make interactive 3D, photos and films that sell buildings. Learn to make them in three ways',
+  line: 'In three ways, to make the interactive 3D, photos and films that sell buildings',
   ways: [
     { to: '#books', go: 'See them', name: 'Playbooks', what: 'Our steps and prompts in three PDFs', from: 'from' },
     { to: '#lessons', go: 'See how', name: 'Private lessons', what: 'One to one with us, on your own project', from: 'from' },
@@ -27,9 +27,9 @@ const en = {
   get: 'You leave with',
   note: 'Online, in English or Italian',
   say: [
-    'The steps, prompts and prices we use on our own projects, written so you can follow them by yourself',
-    'One to one with us, online. Bring your project and we work on it together',
-    'Our group on Skool, where you learn to make towers, villas and films like ours, one course at a time',
+    'With the steps, prompts and prices we use on our own projects, written so you can follow them by yourself',
+    'One to one with us, online, so you bring your project and we work on it together',
+    'On Skool, where you learn to make towers, villas and films like ours, one course at a time',
   ],
   join: 'Join the community',
   club: ['Our community', 'The 3D Future'],
@@ -39,7 +39,7 @@ const en = {
 
 const it: typeof en = {
   h: ['Impara come', 'lo facciamo'],
-  line: 'Facciamo 3D interattivi, foto e video che vendono edifici. Impari a farli in tre modi',
+  line: 'In tre modi, per fare 3D interattivi, foto e video che vendono edifici',
   ways: [
     { to: '#books', go: 'Guardali', name: 'Playbook', what: 'I nostri passaggi e prompt in tre PDF', from: 'da' },
     { to: '#lessons', go: 'Vedi come', name: 'Lezioni private', what: 'Tu e noi, sul tuo progetto', from: 'da' },
@@ -62,9 +62,9 @@ const it: typeof en = {
   get: 'Ti porti a casa',
   note: 'Online, in italiano o in inglese',
   say: [
-    'I passaggi, i prompt e i prezzi che usiamo nei nostri progetti, scritti per seguirli da solo',
-    'Una lezione solo per te, online. Porti il tuo progetto e ci lavoriamo insieme',
-    'Il nostro gruppo su Skool, dove impari a fare torri, ville e video come i nostri, un corso alla volta',
+    'Con i passaggi, i prompt e i prezzi che usiamo nei nostri progetti, scritti per seguirli da solo',
+    'Una lezione solo per te, online, dove porti il tuo progetto e ci lavoriamo insieme',
+    'Su Skool, dove impari a fare torri, ville e video come i nostri, un corso alla volta',
   ],
   join: 'Entra nella community',
   club: ['La nostra community', 'The 3D Future'],
