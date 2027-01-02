@@ -125,7 +125,7 @@
     document.body.appendChild(hint);
 
     var hintDone = false, hintT = 0, hintOff = 0, locked = false;
-    var stop = function (e) { e.preventDefault(); };
+    var stop = function (e) { if (e.target.closest && e.target.closest('[data-ofs-scroll]')) return; e.preventDefault(); };
     var lock = function (v) {
       if (pageScrolls || v === locked) return;
       locked = v;

@@ -2,7 +2,6 @@
 // for a client, one step after the other: rough 3D, notes, photos, film, interactive 3D. Every word of it, in three languages.
 import type { Lang } from '../../i18n';
 const en = {
-  next: ['See it in 3D', 'Ask for a change', 'See the photos', 'Play the film', 'Walk inside', 'Go to the living room', 'Go to the terrace', 'Start your project'], back: 'Back',
   lead: 'You send a floor plan, we turn it into photos, films and interactive 3D',
   who: 'Nico, founder', whoText: 'Nothing leaves the studio until he and his team of five say yes', cue: 'Scroll to see it all', nicoAlt: 'Nicola Ghizzo, founder of Omnya Lab',
   plan: 'The floor plan of a penthouse: kitchen, dining table, living room and terrace',
@@ -21,7 +20,6 @@ const en = {
 };
 type Testi = typeof en;
 const it: Testi = {
-  next: ['Guardalo in 3D', 'Chiedi una modifica', 'Guarda le foto', 'Fai partire il video', 'Entra dentro', 'Vai in salotto', 'Vai in terrazza', 'Inizia il tuo progetto'], back: 'Indietro',
   lead: 'Ci mandi una pianta, la trasformiamo in foto, video e 3D interattivi',
   who: 'Nico, fondatore', whoText: 'Niente esce dallo studio finché lui e il suo team di cinque non dicono sì', cue: 'Scorri per vedere tutto', nicoAlt: 'Nicola Ghizzo, fondatore di Omnya Lab',
   plan: 'La pianta di un attico: cucina, tavolo da pranzo, salotto e terrazza',
@@ -39,7 +37,6 @@ const it: Testi = {
   alts: ['La cucina, con ante in rovere e isola in travertino', 'Il tavolo da pranzo, con la cucina dietro', 'Il salotto al tramonto'],
 };
 const ar: Testi = {
-  next: ['شاهده بتقنية 3D', 'اطلب تعديلًا', 'شاهد الصور', 'شغّل الفيلم', 'ادخل المنزل', 'إلى غرفة المعيشة', 'إلى التراس', 'ابدأ مشروعك'], back: 'رجوع',
   lead: 'ترسل لنا مخططًا، فنحوّله إلى صور وأفلام وتجارب ثلاثية الأبعاد تفاعلية',
   who: 'نيكو، المؤسس', whoText: 'لا يخرج أي عمل من الاستوديو قبل أن يوافق عليه هو وفريقه المكوّن من خمسة أشخاص', cue: 'مرّر لرؤية كل شيء', nicoAlt: 'نيكولا غيتسو، مؤسس أومنيا لاب',
   plan: 'مخطط بنتهاوس: مطبخ وطاولة طعام وغرفة معيشة وشرفة',

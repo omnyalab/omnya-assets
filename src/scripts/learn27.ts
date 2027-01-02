@@ -18,6 +18,8 @@ function init() {
   const root = document.querySelector<HTMLElement>('[data-l27]');
   if (!root || root.dataset.on) return;
   root.dataset.on = '1';
+  // it always starts from the book that opens, also coming back with the arrow of the browser (Nico, 2/1/2027)
+  if (!location.hash) { if (lenis) lenis.scrollTo(0, { immediate: true, force: true }); scrollTo({ top: 0, behavior: 'instant' }); }
   const ac = new AbortController();
   const opt = { signal: ac.signal };
   let dead = false;
@@ -39,6 +41,7 @@ function init() {
   const touchHint = q('[data-l27-hint="touch"]');
   const turnHint = q('[data-l27-hint="turn"]');
   const ask = q('#faq-title');
+  turnHint.addEventListener('click', () => table?.turn(), opt);
   const secs = STOPS.map((s) => q(`[data-stop="${s}"]`));
   const books = Array.from(root.querySelectorAll<HTMLDetailsElement>('[data-book]'));
   const wide = () => innerWidth >= 900;
@@ -218,7 +221,7 @@ function init() {
     else if (now - lastT < 90 && Math.abs(vy) > 0.15) go(scrollY - vy * 260 * rate, true);
   };
 
-  /* ---- two short hints, gone for good after the first time ---- */
+  /* ---- the button that turns the tower, and a short hint for the books, gone for good after the first time ---- */
   const hint = (k: 'turn' | 'touch', on: boolean) => {
     const h = root.querySelector<HTMLElement>(`[data-l27-hint="${k}"]`);
     h?.classList.toggle('is-on', on);
@@ -238,7 +241,7 @@ function init() {
     try {
       const m = await code();
       if (dead) return;
-      const made = await m.makeTable(canvas, { lang: root.dataset.lang === 'it' ? 'it' : 'en', reduced, badges: signs, onPick: fromTable, onHand: hint, onPhone, onLost: fallback });
+      const made = await m.makeTable(canvas, { lang: root.dataset.lang === 'it' ? 'it' : 'en', reduced, badges: signs, onPick: fromTable, onHand: (k, on) => { if (k === 'touch' || on) hint(k, on); /* the button that turns the tower stays */ }, onPhone, onLost: fallback });
       if (dead) return made.destroy();
       table = made;
       if (import.meta.env.DEV) (window as any).__l27 = made; // for the film and the still pictures

@@ -68,7 +68,7 @@ const lower = (s: string) => s.charAt(0).toLowerCase() + s.slice(1);
           <h1 class="l27__h1 l27__up" id="learn-title">{X.h[0]}<br /><span class="mute">{X.h[1]}</span></h1>
           <p class="l27__lead l27__up">{X.line}</p>
         </div>
-        <p class="l27__hint" aria-hidden="true" data-l27-hint="turn">{X.turn}</p>
+        <button type="button" class="l27__hint l27__turn" data-l27-hint="turn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.500-5.800M20 3.500v4.300h-4.300" /></svg>{X.turn}</button>
         <p class="l27__hint l27__hint--book" aria-hidden="true" data-l27-hint="touch">{X.touch}</p>
 
         <div class="l27__sheet" data-l27-sheet data-at="0">
@@ -83,7 +83,7 @@ const lower = (s: string) => s.charAt(0).toLowerCase() + s.slice(1);
                 {w.price ? (
                   <span class="l27__from l27__from--club"><span>{w.price[0]} <small>{w.price[1]}</small></span><small>{w.from} <img class="l27__skool" src="/learn27/skool.svg" width={sk.w} height={sk.h} alt="Skool" /></small></span>
                 ) : <span class="l27__from"><small>{w.from}</small> {tags[i]}</span>}
-                <i class="l27__go" aria-hidden="true"></i>
+                <span class="l27__go"><b>{w.go}</b></span>
               </a>
             ))}
           </nav>

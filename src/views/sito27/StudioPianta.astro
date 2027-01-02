@@ -22,7 +22,7 @@ const still = ['bozza', 'bozza', 'casa', 'salotto', 'cucina'];
   <div class="sp" data-sp data-dir={dir} data-at="0">
     <script is:inline>(function () { var s = document.currentScript, e = s && s.parentElement || document.querySelector('[data-sp]'); if (!matchMedia('(prefers-reduced-motion: reduce)').matches) e.classList.add('is-live'); })();</script>
     {/* phones: one screen for each step, the page stops on every one of them (scripts/studio-pianta.ts, STOP) */}
-    {Array.from({ length: 9 }, (_, i) => <i class="sp-snap" style={`--i:${i}`} aria-hidden="true"></i>)}
+    {Array.from({ length: 8 }, (_, i) => <i class="sp-snap" style={`--i:${i}`} aria-hidden="true"></i>)}
     <div class="sp-air" aria-hidden="true">
       <div class="sp-scene" data-sp-scene>
         <div class="sp-view" data-sp-view>
@@ -53,12 +53,6 @@ const still = ['bozza', 'bozza', 'casa', 'salotto', 'cucina'];
         ))}
       </div>
       {pics.map((_, i) => <i class="sp-cell" data-sp-cell={i}></i>)}
-      {/* phones, one tap one step (Nico, 1/1/2027): for now only with ?tocca in the address, until he says yes (studio-pianta.ts, TAP) */}
-      <nav class="sp-tap" data-sp-tap aria-label={X.cue}>
-        <p class="sp-dots" aria-hidden="true">{X.next.map(() => <i></i>)}</p>
-        <button type="button" class="sp-prev" data-sp-prev aria-label={X.back}><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M10 3 5 8l5 5" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" /></svg></button>
-        <button type="button" class="sp-next" data-sp-next><span data-sp-words={JSON.stringify(X.next)}>{X.next[0]}</span><Fragment set:html={chev} /></button>
-      </nav>
       <p class="sp-cue is-on" data-sp-cue aria-hidden="true">{X.cue}<i></i></p>
       <img class="sp-logo" data-sp-logo src="/brand/OmnyaLab_Logo_White.svg" width="831" height="175" alt="Omnya Lab" />
       <p class="sp-drag" data-sp-drag aria-hidden="true">{X.drag}</p>

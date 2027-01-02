@@ -14,6 +14,7 @@ export type Table = {
   list(): number;
   pick(id: string | null): void;
   /** Ready and drawn. `at` tells how far the film of the opening has got, in seconds. */
+  turn(): void;
   show(at: () => number): Promise<void>;
   plate(w: number, h: number, t: number): string;
   still(t: number): void;
@@ -297,11 +298,14 @@ export async function makeTable(canvas: HTMLCanvasElement, o: Opt): Promise<Tabl
     lx = e.clientX; lt = e.timeStamp;
     wake();
   }, opt);
+  /** A quarter of a turn, slowing down by itself: another touch while it turns adds to it. */
+  const quarter = () => { spinV = Math.min(9, Math.max(0, spinV) + (Math.PI / 2) * 2.6); wake(); };
   const up = (e: PointerEvent) => {
     if (tug) { tug = down = false; canvas.classList.remove('is-grab'); o.onPhone('up', 0); return; }
     if (down && !moved && e.type === 'pointerup') {
       const id = zone() === 1 ? hit(e) : null;
       if (picked) { if (id !== picked) o.onPick(id); } else if (id) o.onPick(id);
+      else if (zone() === 0) quarter(); // a touch on the tower turns it, no dragging needed (Nico, 2/1/2027)
     }
     if (drag && e.timeStamp - lt > 90) spinV = 0;
     down = drag = false;
@@ -357,6 +361,7 @@ export async function makeTable(canvas: HTMLCanvasElement, o: Opt): Promise<Tabl
       else for (const e of ['scroll', 'pointermove', 'pointerdown', 'keydown']) addEventListener(e, () => world.rest(wake), { ...opt, once: true, passive: true });
       if (t >= TIME.end) o.onHand('turn', true);
     },
+    turn: () => quarter(),
     still(s) { t = s; draw(); },
     // one frame of the film of the opening, framed like its plate (only used to make the film)
     plate(w, h, s) {

@@ -59,10 +59,11 @@ const ar: Testi = {
 export const testiLavori = (lang: Lang): Testi => ({ en, it, ar })[lang];
 /** Who we made some of the works with (1/1/2027, Nico's words). Keys: project id, or the id of the 3D. */
 export const insieme: Record<Lang, string> = { en: 'In collaboration with', it: 'In collaborazione con', ar: 'بالتعاون مع' };
-const algranti = { name: 'Davide Algranti', ar: 'دافيدي ألغرانتي' };
+const algranti = { name: 'Davide Algranti', ar: 'دافيدي ألغرانتي', url: 'https://davidealgranti.com/' };
 export const conChi: Record<string, { name: string; ar?: string; url?: string }> = {
   waha: { name: 'Modus Interiors', url: 'https://www.modusinteriors.com/' },
   '01_penthouse_dubai': algranti, '07_elvira_dubai': algranti, '05_corfu_resort': algranti, '08_cavista_dubai': algranti,
+  '09_alma_residence': { name: 'Alma Studio' },
 };
 /** The 3Ds that are only on /work (1/1/2027, Nico): the yacht you cross while you scroll, the train in the desert and the 2034 stadium. */
 type Voce = { name: string; text: string; alt: string };

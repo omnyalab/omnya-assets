@@ -2,8 +2,8 @@
 // - Project links: the clicked image grows to full screen and becomes the cover.
 // - Everything else: a paper curtain (with the site grain) rises from the bottom,
 //   the destination name enters word by word, the page swaps, the curtain lifts.
-//   The words enter slowly (0.9s each, 0.12s apart), hold 0.6s, leave in 0.7s,
-//   and only then the curtain lifts. All on cubic-bezier(0.16, 1, 0.3, 1).
+//   Nobody waits (Nico, 2/1/2027: from 3 seconds to about 1): the words come with the curtain, stay as long as it takes
+//   to read a short question, and leave with it. All on cubic-bezier(0.16, 1, 0.3, 1).
 import { gsap, SplitText, reduced, stopScroll, wait } from './core';
 import { projects, slug } from '../lib/data';
 import { t, langFromPath, stripLang } from '../i18n';
@@ -68,14 +68,13 @@ function curtainIn([ink, grey]: [string, string]) {
   t.innerHTML = `${esc(ink)} <span class="mute">${esc(grey)}</span>`;
   labelSplit = SplitText.create(t, { type: 'words', mask: 'words', wordsClass: 'cw' });
   gsap.set([t, line], { yPercent: 0, opacity: 1 });
-  // The words take their time: 0.9s each, 0.12s apart, then the name holds
-  // still for 0.6s. The curtain only leaves after the text has gone (see out).
+  // a short question: in with the curtain, still for a moment, then the page that answers it
   const tl = gsap.timeline();
-  tl.fromTo(c, { y: 0, yPercent: 100 }, { y: 0, yPercent: 0, duration: 0.6, ease: 'om' }, 0)
-    .to('#main', { y: -40, duration: 0.6, ease: 'om' }, 0)
-    .fromTo(line, { scaleX: 0 }, { scaleX: 1, duration: 0.9, ease: 'om' }, 0.15)
-    .fromTo(labelSplit.words, { yPercent: 140 }, { yPercent: 0, duration: 0.9, stagger: 0.12, ease: 'om' }, 0.2)
-    .to({}, { duration: 0.6 }); // hold: readable, nothing moves
+  tl.fromTo(c, { y: 0, yPercent: 100 }, { y: 0, yPercent: 0, duration: 0.42, ease: 'om' }, 0)
+    .to('#main', { y: -30, duration: 0.42, ease: 'om' }, 0)
+    .fromTo(line, { scaleX: 0 }, { scaleX: 1, duration: 0.6, ease: 'om' }, 0.06)
+    .fromTo(labelSplit.words, { yPercent: 140 }, { yPercent: 0, duration: 0.45, stagger: 0.035, ease: 'om' }, 0.1)
+    .to({}, { duration: 0.12 }); // hold: readable, nothing moves
   return tl.then(() => undefined);
 }
 
@@ -93,13 +92,12 @@ function curtainOut() {
   const c = curtain();
   const t = c.querySelector<HTMLElement>('[data-curtain-label]')!;
   const line = c.querySelector<HTMLElement>('[data-curtain-line]')!;
-  // Text leaves softly in 0.7s; the curtain lifts as it finishes
   gsap.timeline({ onComplete: () => gsap.set(c, { yPercent: 100 }) })
-    .to([t, line], { yPercent: -20, opacity: 0, duration: 0.7, ease: 'om' }, 0)
-    .to(c, { yPercent: -100, duration: 0.7, ease: 'om' }, 0.5);
-  setTimeout(() => document.documentElement.classList.remove('is-veiled'), 420);
+    .to([t, line], { yPercent: -20, opacity: 0, duration: 0.34, ease: 'om' }, 0.06)
+    .to(c, { yPercent: -100, duration: 0.5, ease: 'om' }, 0.2);
+  setTimeout(() => document.documentElement.classList.remove('is-veiled'), 170);
   // The new page starts its own entrance while the curtain is lifting
-  return wait(650);
+  return wait(280);
 }
 
 async function dropClone() {

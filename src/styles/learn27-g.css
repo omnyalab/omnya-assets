@@ -35,3 +35,21 @@ html:not(.js) .l27 .l27__in { display: block; margin-top: 0; } html:not(.js) .l2
 @media (max-width: 899px) { .l27__ways { align-items: stretch; } .l27__ways a { height: 88px; justify-content: flex-start; padding-top: 13px; } .l27__ways .l27__from--club { justify-items: start; gap: 5px; } .l27__ways .l27__from--club .l27__skool { height: 15px; } .l27__club .l27__from--club .l27__skool { height: 17px; } }
 
 .l27__seg a, .l27__ways a { touch-action: manipulation; -webkit-tap-highlight-color: transparent; -webkit-user-select: none; user-select: none; }
+
+/* 2/1/2027 (Nico): the three ways must look like something you press: each one is a white tile with its own full button. And a
+   round button turns the tower, a touch on the tower does the same: no dragging needed */
+.l27__ways a { background: #fff; box-shadow: inset 0 0 0 1px rgba(84, 58, 24, .11), 0 14px 22px -18px rgba(84, 58, 24, .55); transition: background-color .4s var(--ease), transform .35s cubic-bezier(.2, .9, .2, 1); } .l27__ways a:active { transform: scale(.97); }
+.l27__ways .l27__go { width: auto; height: 46px; display: flex; align-items: center; gap: 10px; padding: 0 17px 0 19px; border-radius: 16px; background: #b8613c; color: #fff; font-size: 1.0625rem; letter-spacing: -.025em; white-space: nowrap; transition: background-color .3s; } .l27__go b { font-weight: 500; } .l27__ways .l27__go::after { width: 8px; height: 8px; border-width: 2px 2px 0 0; }
+[dir='rtl'] .l27__ways .l27__go::after { transform: rotate(-135deg); }
+@media (hover: hover) { .l27__ways a:hover { background: #fff; } .l27__ways a:hover .l27__go { transform: none; background: #a4522f; } }
+.l27__turn { max-width: none; display: inline-flex; align-items: center; gap: 8px; height: 46px; padding: 0 17px 0 13px; border-radius: 16px; background: rgba(255, 255, 255, .94); color: #14110c; text-shadow: none; font-weight: 500; letter-spacing: -.025em; cursor: pointer; visibility: hidden; transition: opacity .4s ease, visibility 0s .4s, transform .35s cubic-bezier(.2, .9, .2, 1); box-shadow: 0 16px 30px -16px rgba(40, 20, 8, .6); touch-action: manipulation; -webkit-tap-highlight-color: transparent; } .l27__turn svg { width: 21px; height: 21px; } .l27__turn.is-on:not(.is-far) { visibility: visible; pointer-events: auto; transition-delay: 0s; } .l27__turn:active { transform: scale(.94); } .l27__turn:active svg { transform: rotate(60deg); } .l27__turn svg { transition: transform .5s cubic-bezier(.2, .9, .2, 1); } .l27__turn::after { content: ''; position: absolute; inset: -6px; }
+@media (min-width: 900px) and (max-width: 1799px) { .l27 { --bar: 168px; } .l27__ways { padding: 10px; } .l27__ways a { grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: 1fr auto; row-gap: 11px; padding: 14px 10px 10px 20px; } .l27__ways .l27__from { padding-right: 10px; } .l27__ways .l27__go { margin-left: -10px; } .l27__ways .l27__go { grid-column: 1 / -1; justify-content: space-between; } }
+@media (max-width: 899px) {
+  .l27 { --bar: 136px; } .l27__ways a { height: 122px; padding: 12px 7px 7px; gap: 4px; justify-content: space-between; border-radius: 23px; } .l27__ways :is(.l27__way, .l27__from) { padding-inline: 6px; } .l27__ways .l27__from--club { gap: 3px; } .l27__ways .l27__from--club .l27__skool { height: 12px; }
+  .l27__ways .l27__go { align-self: stretch; height: 38px; padding: 0 10px 0 12px; justify-content: space-between; gap: 4px; border-radius: 16px; font-size: 1rem; } .l27__ways .l27__go::after { width: 7px; height: 7px; }
+  .l27__turn { right: 12px; top: auto; bottom: calc(var(--foot) + var(--bar) + 14px); font-size: 1rem; height: 44px; max-width: none; }
+}
+@media (max-width: 374px) { .l27__ways .l27__go { font-size: .9375rem; padding-inline: 9px; } }
+@media (max-width: 899px) { .l27__ways a { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr 38px; gap: 0; align-items: center; } .l27__way b { font-size: 1rem; letter-spacing: -.045em; } .l27__ways .l27__from--club { gap: 2px; line-height: 1; } .l27__ways .l27__go { align-self: end; width: 100%; } }
+@media (max-width: 374px) { .l27__way b { font-size: .9375rem; } .l27__ways :is(.l27__way, .l27__from) { padding-inline: 4px 0; } }
+[dir='rtl'] .l27__ways .l27__go { margin-left: 0; }

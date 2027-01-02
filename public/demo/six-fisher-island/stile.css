@@ -70,3 +70,7 @@ body:not(.carica):not(.muto) #capo{opacity:1!important;pointer-events:auto!impor
 @media(max-height:520px)and (pointer:fine){#omnya{height:40px}}
 @media(prefers-reduced-motion:reduce){#finale,#carico,.segno,#palco,.fr,.lato svg{transition:none!important}#palco>img{transition-duration:.01s!important}}
 .via span:before{content:"";position:absolute;inset:-50px -8px -8px;border-radius:12px}
+
+/* 2/1/2027 (Nico): our logo in the middle of every room, like the other 3Ds, so light it never gets in the way; not on the door, the plan and the last page */
+#palco>#centro{z-index:5;display:grid;place-items:center;pointer-events:none;opacity:1;transition:opacity .5s}#centro img{width:clamp(190px,27vw,520px);height:auto;opacity:.34;filter:drop-shadow(0 0 14px rgba(24,16,8,.5))}.inizio #palco>#centro,.fine #palco>#centro,.carica #palco>#centro{opacity:0}
+html.ofs-on #capo{margin-left:var(--ofs-x)}html.ofs-on #omnya{display:none}

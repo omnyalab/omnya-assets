@@ -66,6 +66,7 @@ button:focus-visible{outline:1px solid var(--gold);outline-offset:4px}
 @keyframes dida{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:none}}
 #stanze em,#stanze i{display:none}
 @media (max-width:700px){ #dida span{font-size:18px;letter-spacing:.1em} #dida small{padding-left:0} }
+html.ofs-on #top{padding-left:calc(var(--ofs-x) + 8px)}
 #linea{position:fixed;left:0;bottom:0;height:1px;width:100%;z-index:5;background:rgba(251,244,246,.8);transform-origin:left;transform:scaleX(0)}
 /* i punti d'oro per scegliere dove andare: cerchio sottile, un filo d'oro e il nome scritto pulito */
 #punti{position:fixed;inset:0;z-index:4;pointer-events:none}
@@ -448,5 +449,6 @@ Promise.all(pronte).then(() => {
 // in locale la pagina si ricarica da sola quando il sito viene aggiornato (così vedi sempre l'ultima versione)
 if (!REC && /^(localhost|127\.0\.0\.1)$/.test(location.hostname)) { let lm = null; setInterval(() => fetch(location.pathname, { method: 'HEAD', cache: 'no-store' }).then(r => { const v = r.headers.get('Last-Modified'); if (lm && v && v !== lm) location.reload(); lm = v; }).catch(() => {}), 2500); }
 </script>
+<script defer src="/demo/fullscreen.js" data-scroll="page"></script>
 </body>
 </html>

@@ -61,6 +61,11 @@ body.hot #c{cursor:pointer}
 html.ofs-on .brand{margin-left:44px}
 .olg{position:fixed;right:var(--ml);bottom:max(22px,2.4vh);z-index:6;display:block}.olg img{display:block;width:112px;height:auto;opacity:.9;filter:drop-shadow(0 1px 8px rgba(0,0,0,.5))}
 html.ofs-on .brand{margin-left:44px}html.ofs-on .olg{margin-left:44px}body:has(.modal:not([hidden])) .oc{display:none!important}body:has(.modal:not([hidden])) .olg{opacity:0}
+/* 2/1/2027 (Nico): who made the interiors, with the way to reach them; our logo in the middle of the first picture too (the others have it inside) */
+.brand .mod{position:absolute;left:0;top:calc(100% + 12px);display:inline-flex;align-items:center;gap:6px;height:38px;padding:0 14px;border-radius:13px;background:rgba(20,15,11,.42);-webkit-backdrop-filter:blur(18px) saturate(140%);backdrop-filter:blur(18px) saturate(140%);box-shadow:inset 0 0 0 1px rgba(255,255,255,.22);color:#fff;font-weight:600;font-size:15px;letter-spacing:-.01em;text-decoration:none;white-space:nowrap}.brand .mod::after{content:"";position:absolute;inset:-4px}.brand .mod small{font-size:15px;font-weight:400;opacity:.78}.brand .mod svg{width:11px;height:11px;margin-left:1px}.brand .mod:active{transform:scale(.97)}html.ofs-on .brand .mod{left:44px}
+@media(hover:hover){.brand .mod:hover{background:rgba(20,15,11,.66)}}
+.centro{position:fixed;inset:0;z-index:1;display:grid;place-items:center;pointer-events:none;opacity:0;transition:opacity .5s}.centro img{width:34vw;height:auto;opacity:.12;filter:drop-shadow(0 0 10px rgba(0,0,0,.35))}body[data-stop=hero] .centro{opacity:1}
+html.ofs-on .olg{display:none}
 /* hero */
 .hero{left:var(--ml);bottom:max(80px,8vh);max-width:640px}
 .hero h1{margin:0;font-weight:600;font-size:clamp(44px,4.4vw,72px);letter-spacing:-.02em;line-height:1}
@@ -211,10 +216,11 @@ html.ofs-on .brand{margin-left:44px}html.ofs-on .olg{margin-left:44px}body:has(.
 <body data-stop="hero">
 <script src="/demo/start.js"></script>
 <canvas id="c" aria-label="Burj Al Waha, a glass tower over the golf of Dubai Hills"></canvas>
+<div class="centro" aria-hidden="true"><img src="/brand/OmnyaLab_Logo_White.svg" width="831" height="175" alt=""></div>
 <div class="shade t"></div><div class="shade b"></div>
 
 <header class="ui top" id="top">
-  <div class="brand"><a class="olg" href="/" aria-label="Omnya Lab"><img src="/brand/OmnyaLab_Logo_White.svg" width="831" height="175" alt="Omnya Lab"></a><b>BURJ AL WAHA</b><span>DUBAI HILLS · 86 M</span></div>
+  <div class="brand"><a class="olg" href="/" aria-label="Omnya Lab"><img src="/brand/OmnyaLab_Logo_White.svg" width="831" height="175" alt="Omnya Lab"></a><b>BURJ AL WAHA</b><span>DUBAI HILLS · 86 M</span><a class="mod" href="https://www.modusinteriors.com/" target="_blank" rel="noopener"><small>Contact</small> Modus Interiors<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 9 9 3M4 3h5v5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a></div>
   <nav class="tabs" id="tabs"><button data-go="tower">RESIDENCES</button><button data-go="pent">PENTHOUSE</button><button data-go="arr">ARRIVAL</button></nav>
   <button class="pill fill" data-book>BOOK A VIEWING</button>
 </header>

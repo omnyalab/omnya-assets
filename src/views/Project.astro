@@ -11,11 +11,13 @@ import { projects, slug, pad, isFilm, deliverables, href, type Project, type Sti
 import { t, langFromPath, localize, arOf } from '../i18n';
 import { alt } from '../lib/alts';
 import { srcset, sizes as dims } from '../lib/media';
+import { insieme, conChi } from './sito27/testi-lavori';
 
 interface Props {
   p: Project;
 }
 const { p } = Astro.props;
+const chi = conChi[p.id]; // who we made it with, and the way to reach them (2/1/2027, Nico)
 const lang = langFromPath(Astro.url.pathname);
 const T = t(lang);
 const P = T.project;
@@ -111,9 +113,10 @@ const cropSizes: Record<string, string> = {
     </div>
   </section>
 
-  {desc && (
+  {(desc || chi) && (
     <section class="pinfo wrap">
-      <p class="pinfo__desc t-sub" data-fade>{desc}</p>
+      {desc && <p class="pinfo__desc t-sub" data-fade>{desc}</p>}
+      {chi && <p class="pinfo__con" data-fade>{insieme[lang]} {chi.url ? <a href={chi.url} target="_blank" rel="noopener">{lang === 'ar' && chi.ar ? chi.ar : chi.name}<Arrow diag class="pinfo__arr" /></a> : <b>{chi.name}</b>}</p>}
     </section>
   )}
 
@@ -160,3 +163,8 @@ const cropSizes: Record<string, string> = {
     </div>
   </a>
 </Base>
+
+<style is:global>
+/* the page of a work: who we made it with (2/1/2027, Nico) */
+.pinfo__desc + .pinfo__con { margin-top: clamp(20px, 2.2vw, 32px); } .pinfo__con { font-size: clamp(1.0625rem, 1.3vw, 1.3125rem); letter-spacing: -.02em; color: var(--mute); } .pinfo__con :is(a, b) { font-weight: 500; color: var(--ink); white-space: nowrap; } .pinfo__con a { display: inline-flex; align-items: center; gap: .35em; margin-block: -12px; padding-block: 12px; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .22em; } .pinfo__arr { width: .62em; height: .62em; } @media (hover: hover) { .pinfo__con a:hover { color: #b8613c; } }
+</style>

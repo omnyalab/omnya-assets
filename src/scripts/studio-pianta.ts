@@ -97,13 +97,14 @@ const OFF = [[1.24, 1.5], [2.5, 2.7], [3.98, 4.16], [4.94, 5.1]]; // the room is
 const FILM = [0.327, 0.6], DUR = 13, END = 0.7797, morning = (t: number) => 1 - sm(0.38, 0.7, t);
 // phones: one swipe is one step, and the animation runs by itself at its own pace up to the next stop. So it never depends on
 // how long the swipe is or how often the phone tells us it scrolled. WAIT: what has to be loaded before going further
-const STOP = [0, 1.2, 2.47, 3.85, 4.6, 5.14, 5.52, 5.92, 6], TIME = [1.8, 2.7, 2.3, 1.4, 1.2, 2, 2, 0.8];
-// one tap, one step on phones: on with ?tocca in the address. When Nico says yes this becomes «true»
-const TAP = () => /[?&]tocca\b/.test(location.search);
+// The last one goes from the living room out to the terrace and, there, the way to contact us comes by itself (Nico, 2/1/2027)
+const STOP = [0, 1.2, 2.47, 3.85, 4.6, 5.14, 5.52, 6], TIME = [1.8, 2.7, 2.3, 1.4, 1.2, 2, 2.3];
 const DOLL = { p: new Vector3(10.868, 16.201, 23.306), l: new Vector3(0, 0.75, 0), f: 20 }, TOP = { p: new Vector3(0, 34, 0.3), l: new Vector3(0, 0, 0), f: 18 };
 
 function init() {
   const root = document.querySelector<HTMLElement>('[data-sp]'); if (!root || root.dataset.on) return; root.dataset.on = '1';
+  // it always starts from the plan, also coming back with the arrow of the browser (Nico, 2/1/2027)
+  if (!location.hash) { if (lenis) lenis.scrollTo(0, { immediate: true, force: true }); scrollTo({ top: 0, behavior: 'instant' }); }
   const $ = <T extends HTMLElement>(s: string) => root.querySelector<T>(s)!, $$ = <T extends HTMLElement>(s: string) => Array.from(root.querySelectorAll<T>(s));
   const ac = new AbortController(), opt = { signal: ac.signal };
   const dia = document.querySelector<HTMLDialogElement>('[data-sp-dialog]')!; $$('[data-sp-open-sheet]').forEach((b) => b.addEventListener('click', () => { dia.showModal(); lenis?.stop(); }, opt)); dia.addEventListener('close', () => lenis?.start(), opt); dia.addEventListener('click', (e) => { if (e.target === dia || (e.target as Element).closest('[data-sp-close]')) dia.close(); }, opt);
@@ -134,7 +135,7 @@ function init() {
     const s = scene.getBoundingClientRect(); W = s.width; H = s.height; house.gl.setPixelRatio(Math.min(devicePixelRatio, phone() ? ratio : 1.75)); house.gl.setSize(W, H, false);
     const L = layer.getBoundingClientRect(), of = (at: string) => { const was = root.dataset.at; root.dataset.at = at; const r = room.getBoundingClientRect(); root.dataset.at = was; return { x: r.left - L.left, y: r.top - L.top, w: r.width, h: r.height }; }; RQ = ['0', '1', '2', '3', '4'].map(of);
     // phones: the plan stands in the middle of the free space, between the words and the scroll line (Nico, 1/1/2027)
-    if (phone()) { const b = openH.offsetTop + openH.offsetHeight + (innerHeight < 660 ? 14 : 30), c = (root.classList.contains('is-tap') ? bar.offsetTop : cue.offsetTop) - (innerHeight < 660 ? 12 : 22); if (c - b > 70) RQ[0] = { x: 2, y: b, w: W - 4, h: c - b }; } F = RQ[4]; const was = root.dataset.at; root.dataset.at = '3'; cells = cellE.map((c) => { const r = c.getBoundingClientRect(); return { x: r.left - L.left, y: r.top - L.top, w: r.width, h: r.height }; }); root.dataset.at = was; x = keep; rooms.length; kick();
+    if (phone()) { const b = openH.offsetTop + openH.offsetHeight + (innerHeight < 660 ? 14 : 30), c = cue.offsetTop - (innerHeight < 660 ? 12 : 22); if (c - b > 70) RQ[0] = { x: 2, y: b, w: W - 4, h: c - b }; } F = RQ[4]; const was = root.dataset.at; root.dataset.at = '3'; cells = cellE.map((c) => { const r = c.getBoundingClientRect(); return { x: r.left - L.left, y: r.top - L.top, w: r.width, h: r.height }; }); root.dataset.at = was; x = keep; rooms.length; kick();
   };
   const put = (i: number) => { const s = String(i); if (root.dataset.at === s) return; root.dataset.at = s;  };
   /* ---- looking around, in the interactive part ---- */
@@ -144,13 +145,13 @@ function init() {
   const v3 = new Vector3(), v4 = new Vector3(), px = (p: number[]) => { v3.fromArray(p).project(house.cam); return [(v3.x * 0.5 + 0.5) * W, (-v3.y * 0.5 + 0.5) * H]; };
   const frame = (now: number) => {
     raf = 0; if (dead || V < 2 || W < 2) return; /* the page is still behind the curtain: size() calls back */ const dt = Math.min(0.05, (now - last) / 1000 || 0.016); last = now; const steps = phone(); let g: number;
-    if (steps) { if (!(x >= 0)) { sv = 0; cur = Math.round(clamp((scrollY - top0) / V, 0, STOP.length - 1)); s = cur; lastRaw = cur; x = along(s); } step(); tell(); x = run(dt); g = s === Math.min(cur, 9) ? x : x + 1; }
+    if (steps) { if (!(x >= 0)) { sv = 0; cur = Math.round(clamp((scrollY - top0) / V, 0, STOP.length - 1)); s = cur; lastRaw = cur; x = along(s); } step(); x = run(dt); g = s === Math.min(cur, 9) ? x : x + 1; }
     else { g = want(); if (!(x >= 0)) x = g; x += (g - x) * (1 - Math.exp(-dt * 9)); if (Math.abs(g - x) < 0.0004) x = g; }
     // a phone that cannot keep up gets a slightly lighter picture, never a slower one
     if (steps && (g !== x || play)) { const ms = now - prev; if (ms < 120) { slow += (ms - slow) * 0.06; if (slow > 21 && ratio > 1.2 && now - cut > 900) { ratio -= 0.25; cut = now; slow = 16; house.gl.setPixelRatio(Math.min(devicePixelRatio, ratio)); house.gl.setSize(W, H, false); } } } prev = now;
-    const ins = x > 4.3, small = phone(), h = house; put(x < 0.45 ? 0 : x < 1.45 ? 1 : x < 2.6 ? 2 : x < 4.1 ? 3 : x < 5.08 ? 4 : x < 5.965 ? 5 : 6);
+    const ins = x > 4.3, small = phone(), h = house; const fine = x > 5.94 && Math.abs(pt - END) < 0.02; put(x < 0.45 ? 0 : x < 1.45 ? 1 : x < 2.6 ? 2 : x < 4.1 ? 3 : x < 5.08 ? 4 : !fine ? 5 : 6);
     says.forEach((e) => e.classList.toggle('is-on', e.dataset.spSay === root.dataset.at && !OFF.some((o) => x > o[0] && x < o[1])));
-    openH.style.setProperty('--o', String(1 - sm(0.12, 0.4, x))); openH.style.setProperty('--y', `${-sm(0.05, 0.45, x) * 70}px`); openH.classList.toggle('is-away', x > 0.41); cueAt(steps ? Math.abs(cur - s) > 0.25 || drift : Math.abs(g - x) > 0.02 || drift); end.classList.toggle('is-on', x > 5.965);
+    openH.style.setProperty('--o', String(1 - sm(0.12, 0.4, x))); openH.style.setProperty('--y', `${-sm(0.05, 0.45, x) * 70}px`); openH.classList.toggle('is-away', x > 0.41); cueAt(steps ? Math.abs(cur - s) > 0.25 || drift : Math.abs(g - x) > 0.02 || drift); end.classList.toggle('is-on', fine);
     /* where the camera is, and which part of the screen it looks through */
     const full: R4 = { x: 0, y: 0, w: W, h: H }, opened = sm(4.93, 5.14, x), q = ins ? mixR(F, full, opened) : mixR(mixR(mixR(RQ[0], RQ[1], sm(0.1, 0.7, x)), RQ[2], sm(1.24, 1.54, x)), RQ[3], sm(2.48, 2.76, x)), a = q.w / q.h; let half: number, day = 0, moving = false, drift0 = false;
     playing(x > 4.34 && x < 5.0);
@@ -183,8 +184,8 @@ function init() {
     const cl = ins ? 1 - opened : sm(4.02, 4.28, x); view.style.clipPath = cl > 0.001 ? `inset(${F.y * cl}px ${(W - F.x - F.w) * cl}px ${(H - F.y - F.h) * cl}px ${F.x * cl}px round ${28 * Math.min(1, cl * 4)}px)` : 'none';
     view.style.opacity = String(ins ? 1 : 1 - sm(3.5, 3.72, x));
     const tm = sm(4.36, 4.46, x) * (1 - sm(4.9, 4.95, x)); time.style.opacity = String(tm); time.style.transform = `translate(${F.x + 20}px,${F.y + F.h - 50}px)`; time.style.width = `${F.w - 40}px`; (time.firstElementChild as HTMLElement).style.setProperty('--p', String(film / DUR)); time.lastElementChild!.textContent = `0:${String(Math.floor((film / DUR) * 30)).padStart(2, '0')}`;
-    if (x > 4.9) { const w = pt, k = w < 0.35 ? 0 : w < 0.43 ? 1 : w < 0.72 ? 2 : 3; rooms.forEach((b, i) => b.classList.toggle('is-on', i === k)); } drag.classList.toggle('is-on', x > 5.13 && x < 5.9); logo.classList.toggle('is-on', x > 5.12 && x < 5.97);
-    layer.classList.toggle('is-walk', x > 5.05 && x < 5.965); document.documentElement.classList.toggle('fab-away', x > 0.3);
+    if (x > 4.9) { const w = pt, k = w < 0.35 ? 0 : w < 0.43 ? 1 : w < 0.72 ? 2 : 3; rooms.forEach((b, i) => b.classList.toggle('is-on', i === k)); } drag.classList.toggle('is-on', x > 5.13 && x < 5.9); logo.classList.toggle('is-on', x > 5.12 && !fine);
+    layer.classList.toggle('is-walk', x > 5.05 && !fine); document.documentElement.classList.toggle('fab-away', x > 0.3);
     const tvOn = ins && x > 4.3 && x < 5.97; if (h.tv) { if (tvOn && h.tv.paused) h.tv.play().catch(() => {}); else if (!tvOn && !h.tv.paused) h.tv.pause(); }
     h.gl.render(h.scene, h.cam); root.classList.add('is-3d');
     if (seen && (Math.abs(g - x) > 0 || play || moving || tvOn || Math.abs(vy - yaw) + Math.abs(vp - pit) > 0.0005 || held)) kick();
@@ -198,37 +199,14 @@ function init() {
     if (!ok) { clearTimeout(cueT); cueT = 0; if (cueOn) { cueOn = false; cue.classList.remove('is-on'); } }
     else if (!cueOn && !cueT) cueT = window.setTimeout(() => { cueT = 0; cueOn = true; cue.classList.add('is-on'); }, 60);
   }
-  /* ---- phones: one tap, one step. The page is already at the next stop, the animation gets there by itself (run) ---- */
-  const bar = $('[data-sp-tap]'), ago = $('[data-sp-prev]'), next = $('[data-sp-next]'), word = next.querySelector('span')!, WORDS: string[] = JSON.parse(word.dataset.spWords!), dots = [...bar.querySelectorAll('i')];
-  let told = -1;
-  const tell = () => {
-    if (told === cur) return; told = cur;
-    dots.forEach((d, i) => d.classList.toggle('is-on', i < cur));
-    ago.toggleAttribute('disabled', cur === 0); bar.classList.toggle('is-end', cur >= STOP.length - 1);
-    const t = WORDS[Math.min(WORDS.length - 1, cur)]; if (word.textContent !== t) { word.textContent = t; if (word.animate) word.animate([{ opacity: 0, transform: 'translateY(9px)' }, { opacity: 1, transform: 'none' }], { duration: 380, easing: 'cubic-bezier(.16,1,.3,1)' }); }
-  };
-  const jump = (i: number) => {
-    i = Math.max(0, Math.min(STOP.length - 1, i)); if (i === cur && Math.round((scrollY - top0) / V) === i) return;
-    if (roam !== null) { const k = clamp((x - 5.12) / 0.8); if (k < 0.95) from = clamp((pt - END * k) / (1 - k), FILM[0], END); roam = null; }
-    cur = i; lastRaw = i; tell(); const y = top0 + i * V;
-    if (lenis) lenis.scrollTo(y, { immediate: true, force: true }); else scrollTo({ top: y, behavior: 'instant' });
-    kick();
-  };
-  if (TAP()) {
-    root.classList.add('is-tap');
-    let down: { x: number; y: number; t: number; d: number } | null = null, did = 0;
-    // where a touch leads: the two buttons, and the picture itself while there is nothing to drag
-    const way = (t: EventTarget | null) => { const e = t as Element | null; return e?.closest('[data-sp-next]') ? 1 : e?.closest('[data-sp-prev]') ? -1 : !e?.closest('button,a,dialog') && e?.closest('[data-sp-layer]') && x < 4.9 ? 1 : 0; };
-    layer.addEventListener('touchstart', (e) => { const f = e.touches[0], d = phone() && e.touches.length === 1 ? way(e.target) : 0; down = d ? { x: f.clientX, y: f.clientY, t: e.timeStamp, d } : null; }, { ...opt, passive: true });
-    layer.addEventListener('touchend', (e) => { const f = e.changedTouches[0], k = down; down = null; if (!k || Math.hypot(f.clientX - k.x, f.clientY - k.y) > 14 || e.timeStamp - k.t > 700) return; if (e.cancelable) e.preventDefault(); did = e.timeStamp; jump(cur + k.d); }, { ...opt, passive: false });
-    layer.addEventListener('click', (e) => { const d = phone() ? way(e.target) : 0; if (d && e.timeStamp - did > 600) jump(cur + d); }, opt);
-    tell();
-  }
   const SRC: number[][] = [[0, 0], [0, 0], [0, 0]], playing = (on: boolean) => { if (on && !play) film = 0; play = on; };
   const go = (k: number) => { const y = scrollOf(k); lenis ? lenis.scrollTo(y, { duration: 1.6 }) : scrollTo({ top: y, behavior: 'smooth' }); };
   $$('[data-sp-go]').forEach((b) => b.addEventListener('click', () => { const k = Number(b.dataset.spGo); go(k === 1 ? 1.2 : k === 2 ? 2.1 : k === 3 ? 3.75 : k === 4 ? 4.6 : k); }, opt));
+  const last1 = () => { roam = null; from = pt > END - 0.02 ? FILM[1] : clamp((pt - END * clamp((x - 5.12) / 0.8, 0, 0.95)) / (1 - clamp((x - 5.12) / 0.8, 0, 0.95)), FILM[0], END); cur = STOP.length - 1; lastRaw = cur; const y = top0 + cur * V; if (lenis) lenis.scrollTo(y, { immediate: true, force: true }); else scrollTo({ top: y, behavior: 'instant' }); kick(); };
   // a room of the interactive 3D: the page goes to that point of the walk; going back, the walk starts again from the kitchen
-  rooms.forEach((b) => b.addEventListener('click', () => { const w = Number(b.dataset.spRoom); if (phone()) { roam = w; return kick(); } if (w < from + 0.01) from = FILM[0]; go(Math.max(5.13, 5.12 + (0.8 * (w - from)) / (END - from))); }, opt));
+  rooms.forEach((b) => b.addEventListener('click', () => { const w = Number(b.dataset.spRoom);
+    if (w > 0.77) return phone() ? last1() : go(6); // the terrace is where the walk ends: from there the contacts come by themselves
+    if (phone()) { roam = w; return kick(); } if (w < from + 0.01) from = FILM[0]; go(Math.max(5.13, 5.12 + (0.8 * (w - from)) / (END - from))); }, opt));
   addEventListener('scroll', kick, { passive: true, signal: ac.signal }); const ro = new ResizeObserver(size); ro.observe(layer); const io = new IntersectionObserver((e) => { seen = e[0].isIntersecting; kick(); }); io.observe(root); size();
   house.load().catch((e) => { console.warn(e); }); (window as any).__sp = { go: (k: number) => { if (phone()) { s = back(k); cur = Math.round(s); lastRaw = cur; sv = 0; if (Math.abs(s - cur) > 0.001) { cur = s; } scrollTo(0, top0 + Math.round(s) * V); return kick(); } const y = scrollOf(k); lenis ? lenis.scrollTo(y, { immediate: true }) : scrollTo(0, y); }, x: () => x, house };
   onDestroy(() => { document.documentElement.classList.remove('fab-away'); dead = true; clearTimeout(cueT); cancelAnimationFrame(raf); ro.disconnect(); io.disconnect(); house.destroy(); });

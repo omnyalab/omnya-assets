@@ -68,3 +68,7 @@
 }
 @media (max-width:345px),(max-width:760px) and (max-height:520px) and (orientation:landscape){.kv .kv__img{width:104px}.kv .kv__in-btn.on{width:118px;font-size:13px;gap:5px;padding:0 6px}.kv__sel p b.lungo{max-width:150px}}
 @media (prefers-reduced-motion:reduce){.kv *{transition:none!important;animation:none!important}}
+
+/* iPhone on its side: fullscreen.js makes the page taller so the bars of Safari fold away, the tower stays still on the screen */
+@media (orientation:landscape){html.ofs-ios .kv{position:fixed;inset:0;height:auto}}
+html.ofs-on [data-hdr] .logo{transform:translateX(44px)}
