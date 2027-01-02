@@ -56,8 +56,11 @@ const still = ['bozza', 'bozza', 'casa', 'salotto', 'cucina'];
       <p class="sp-cue is-on" data-sp-cue aria-hidden="true">{X.cue}<i></i></p>
       <img class="sp-logo" data-sp-logo src="/brand/OmnyaLab_Logo_White.svg" width="831" height="175" alt="Omnya Lab" />
       <p class="sp-drag" data-sp-drag aria-hidden="true">{X.drag}</p>
+      {/* the sunset gets warmer and the page ends with who to write to (Nico, 2/1/2027, n. 4 of the board) */}
+      <i class="sp-dusk" aria-hidden="true"></i>
       <section class="sp-end" data-sp-end>
-        <h2 class="sp-num">{X.numA} <span>{X.numB}</span></h2>
+        <h2 class="sp-num">{X.endA} <span>{X.endB}</span></h2>
+        <div class="sp-team"><img src="/studio27/pagina/nico-m.webp" width="112" height="112" alt="" loading="lazy" /><p><b>{X.team}</b>{X.numA} {X.numB}</p></div>
         <div class="sp-btns"><button type="button" class="btn btn--fill" data-sp-open-sheet>{X.start} <Fragment set:html={chev} /></button><a class="btn sp-plain" href={demoHref(lang)} data-astro-reload>{X.demo}</a></div>
       </section>
     </div>

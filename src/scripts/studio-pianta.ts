@@ -11,7 +11,7 @@ type R4 = { x: number; y: number; w: number; h: number };
 const clamp = (x: number, a = 0, b = 1) => Math.min(b, Math.max(a, x)), mix = (a: number, b: number, t: number) => a + (b - a) * t;
 const sm = (a: number, b: number, x: number) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); }, out = (a: number, b: number, x: number) => 1 - Math.pow(1 - clamp((x - a) / (b - a)), 3);
 const mixR = (a: R4, b: R4, t: number): R4 => ({ x: mix(a.x, b.x, t), y: mix(a.y, b.y, t), w: mix(a.w, b.w, t), h: mix(a.h, b.h, t) });
-const LEN = [1.15, 1.42, 1.3, 1.45, 1.42, 3.9]; // screens of scroll for each step
+const LEN = [1.15, 1.42, 1.3, 1.45, 1.42, 5]; // screens of scroll for each step
 const VERT = /* glsl */ `varying vec2 vUv; varying vec3 vW;
 void main(){ vUv = uv; vec4 w = modelMatrix * vec4(position, 1.); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }`;
 const FRAG = /* glsl */ `precision highp float; uniform sampler2D tA, tFine; uniform float uW, uD, uFine, uNear, uAlpha; varying vec2 vUv; varying vec3 vW;
@@ -89,16 +89,22 @@ class House {
     v.addEventListener('playing', () => { const t = new VideoTexture(v); t.flipY = false; t.colorSpace = NoColorSpace; t.minFilter = LinearFilter; tv.uniforms.tA.value = t; }, { once: true });
   }
   at(t: number) { const P = this.path; if (P.length < 2) return { p: new Vector3(-2.05, 1.56, 2.95), l: new Vector3(-4.2, 1.14, 0.92), f: 50, m: 70 }; /* not loaded yet */ let i = 0; while (i < P.length - 2 && P[i + 1].t < t) i++; const a = P[i], b = P[i + 1], k = clamp((t - a.t) / (b.t - a.t || 1)), L = (q: 'posizione' | 'guarda') => new Vector3().fromArray(a[q]).lerp(new Vector3().fromArray(b[q]), k); return { p: L('posizione'), l: L('guarda'), f: mix(a.fov, b.fov, k), m: mix(a.fov_m, b.fov_m, k) }; }
+  /** How far the walk has gone at t, where one is 80 cm or 14 degrees: from the tv to the terrace there are few steps but half a
+   *  turn, and by distance alone it flew past (Nico, 2/1/2027). near() is the way back. */
+  steps: number[] = [];
+  far(t: number) { if (!this.steps.length && this.path.length > 1) { let a = this.at(0), n = 0; const yaw = (q: typeof a) => Math.atan2(q.l.x - q.p.x, q.l.z - q.p.z); for (let i = 0; i <= 400; i++) { const b = this.at(i / 400), d = Math.abs(Math.atan2(Math.sin(yaw(b) - yaw(a)), Math.cos(yaw(b) - yaw(a)))); n += b.p.distanceTo(a.p) / 0.8 + d / 0.24 + 0.0005; this.steps.push(n); a = b; } } const q = clamp(t) * 400, i = Math.min(399, Math.floor(q)); return this.steps.length ? mix(this.steps[i], this.steps[i + 1], q - i) : t; }
+  near(u: number) { const S = this.steps; if (!S.length) return u; let a = 0, b = 400; while (b - a > 1) { const m = (a + b) >> 1; if (S[m] <= u) a = m; else b = m; } return (a + clamp((u - S[a]) / (S[b] - S[a] || 1))) / 400; }
   destroy() { this.tv?.pause(); this.gl.dispose(); this.scene.traverse((o) => { (o as Mesh).geometry?.dispose?.(); }); }
 }
 
 const OFF = [[1.24, 1.5], [2.5, 2.7], [3.98, 4.16], [4.94, 5.1]]; // the room is changing side: the words leave, and come back in the other corner
 // the film is one walk along the same line as the interactive 3D, so the 3D starts from the very frame the film has reached
+const TV = 0.592, PACE = 4; // where you stand in front of the tv, and the fastest you ever walk or turn (House.far)
 const FILM = [0.327, 0.6], DUR = 13, END = 0.7797, morning = (t: number) => 1 - sm(0.38, 0.7, t);
 // phones: one swipe is one step, and the animation runs by itself at its own pace up to the next stop. So it never depends on
 // how long the swipe is or how often the phone tells us it scrolled. WAIT: what has to be loaded before going further
 // The last one goes from the living room out to the terrace and, there, the way to contact us comes by itself (Nico, 2/1/2027)
-const STOP = [0, 1.2, 2.47, 3.85, 4.6, 5.14, 5.52, 6], TIME = [1.8, 2.7, 2.3, 1.4, 1.2, 2, 2.3];
+const STOP = [0, 1.2, 2.47, 3.85, 4.6, 5.14, 5.52, 6], TIME = [1.8, 2.7, 2.3, 1.4, 1.2, 2, 5.4];
 const DOLL = { p: new Vector3(10.868, 16.201, 23.306), l: new Vector3(0, 0.75, 0), f: 20 }, TOP = { p: new Vector3(0, 34, 0.3), l: new Vector3(0, 0, 0), f: 18 };
 
 function init() {
@@ -122,7 +128,7 @@ function init() {
   const step = () => { // the stop this swipe asks for: it answers as soon as the finger has moved a little
     const raw = clamp((scrollY - top0) / V, 0, STOP.length - 1), was = cur;
     if (raw > lastRaw) cur = Math.max(cur, Math.ceil(raw - 0.1)); else if (raw < lastRaw) cur = Math.min(cur, Math.floor(raw + 0.1));
-    lastRaw = raw; if (cur !== was && roam !== null) { const k = clamp((x - 5.12) / 0.8); if (k < 0.95) from = clamp((pt - END * k) / (1 - k), FILM[0], END); roam = null; }
+    lastRaw = raw; if (cur !== was) roam = null;
   };
   const run = (dt: number) => {
     const max = !house.ready ? 0.16 : !house.skin ? 2 : 9, to = Math.min(cur, max), d = to - s, ad = Math.abs(d), v0 = 1.3 / TIME[Math.min(TIME.length - 1, Math.max(0, Math.floor(d > 0 ? s : s - 0.0001)))], vm = v0 * (1 + Math.max(0, ad - 1) * 1.5);
@@ -139,7 +145,7 @@ function init() {
   };
   const put = (i: number) => { const s = String(i); if (root.dataset.at === s) return; root.dataset.at = s;  };
   /* ---- looking around, in the interactive part ---- */
-  let yaw = 0, pit = 0, vy = 0, vp = 0, held: [number, number] | null = null, used = false; layer.addEventListener('pointerdown', (e) => { if (x < 5.05 || x > 5.97 || (e.target as Element).closest('button,a')) return; held = [e.clientX, e.clientY]; layer.setPointerCapture(e.pointerId); layer.classList.add('is-held'); }, opt);
+  let wv = 0, yaw = 0, pit = 0, vy = 0, vp = 0, held: [number, number] | null = null, used = false; layer.addEventListener('pointerdown', (e) => { if (x < 5.05 || x > 5.97 || (e.target as Element).closest('button,a')) return; held = [e.clientX, e.clientY]; layer.setPointerCapture(e.pointerId); layer.classList.add('is-held'); }, opt);
   layer.addEventListener('pointermove', (e) => { if (!held) return; const k = (phone() ? 2.3 : 1.35) / W; vy += (e.clientX - held[0]) * k; vp = clamp(vp + (e.clientY - held[1]) * k * 0.7, -0.5, 0.5); held = [e.clientX, e.clientY]; if (!used) { used = true; drag.classList.add('is-used'); } kick(); }, opt); (['pointerup', 'pointercancel'] as const).forEach((n) => layer.addEventListener(n, () => { held = null; layer.classList.remove('is-held'); }, opt));
   let y0 = scrollY;
   const v3 = new Vector3(), v4 = new Vector3(), px = (p: number[]) => { v3.fromArray(p).project(house.cam); return [(v3.x * 0.5 + 0.5) * W, (-v3.y * 0.5 + 0.5) * H]; };
@@ -159,10 +165,10 @@ function init() {
       const u = sm(0.38, 1.12, x), turn = sm(1.0, 3.3, x) * 0.16 - 0.1 * u; const p = v3.copy(DOLL.p).applyAxisAngle(UP, turn); h.cam.position.copy(TOP.p).lerp(p, u); const r = mix(34, 30.2, u); h.cam.position.setLength(r + Math.sin(u * Math.PI) * 1.5); h.cam.up.set(0, 1 - (1 - u) * 0.999, -(1 - u)).normalize(); h.cam.lookAt(v4.copy(TOP.l).lerp(DOLL.l, u)); half = Math.tan((mix(TOP.f, DOLL.f, u) * Math.PI) / 360) * (small ? 1.02 : 1) * Math.max(1, mix(1.72, 1.5, u) / a) * (small ? mix(0.94, 0.86, u) : mix(0.84, 0.78, u));
     } else {
       const walk = x >= 4.93;
-      if (walk && was < 4.93) { from = pt; } // the film stops here, and from here you walk
+      if (walk && was < 4.93) { from = Math.min(pt, TV); wv = 0; } // the film stops here, and from here you walk
       if (!walk && was >= 4.93) film = clamp((pt - FILM[0]) / (FILM[1] - FILM[0])) * DUR;
-      if (walk) { const to = roam ?? mix(from, END, clamp((x - 5.12) / 0.8)); pt += (to - pt) * (1 - Math.exp(-dt * 5)); drift0 = Math.abs(to - pt) > 0.02; if (Math.abs(to - pt) < 0.0001) pt = to; else moving = true; } else { if (play) film = (film + dt) % DUR; pt = mix(FILM[0], FILM[1], film / DUR); }
-      const o = h.at(pt); h.cam.up.copy(UP); h.cam.position.copy(o.p); if (walk) { if (scrollY !== y0) { vy *= Math.exp(-dt * 2.2); vp *= Math.exp(-dt * 2.2); } yaw += (vy - yaw) * (1 - Math.exp(-dt * 12)); pit += (vp - pit) * (1 - Math.exp(-dt * 12)); const d = v4.copy(o.l).sub(o.p).normalize(), yy = Math.atan2(d.x, d.z) + yaw - sm(5.86, 5.99, x) * (small ? 0.1 : 0.26), pp = clamp(Math.asin(d.y) + pit + (small ? sm(0.72, 0.776, pt) * 0.1 : 0) + sm(5.86, 5.99, x) * 0.05, -0.9, 0.9); h.cam.lookAt(v4.set(Math.sin(yy) * Math.cos(pp), Math.sin(pp), Math.cos(yy) * Math.cos(pp)).add(o.p)); } else { yaw = pit = vy = vp = 0; h.cam.lookAt(o.l); }
+      if (walk) { const k = clamp((x - 5.12) / 0.8), u = h.far(pt), to = roam !== null ? h.far(roam) : k < 0.5 ? h.far(mix(from, TV, k * 2)) : mix(h.far(TV), h.far(END), k * 2 - 1), d = to - u; wv += (clamp(d * 3.2, -PACE, PACE) - wv) * (1 - Math.exp(-dt * 13)); drift0 = Math.abs(d) > 0.5; if (Math.abs(d) < 0.002 && Math.abs(wv) < 0.02) { pt = h.near(to); wv = 0; } else { pt = h.near(u + wv * dt); moving = true; } } else { if (play) film = (film + dt) % DUR; pt = mix(FILM[0], FILM[1], film / DUR); }
+      const o = h.at(pt); h.cam.up.copy(UP); h.cam.position.copy(o.p); if (walk) { if (scrollY !== y0) { vy *= Math.exp(-dt * 2.2); vp *= Math.exp(-dt * 2.2); } yaw += (vy - yaw) * (1 - Math.exp(-dt * 12)); pit += (vp - pit) * (1 - Math.exp(-dt * 12)); const d = v4.copy(o.l).sub(o.p).normalize(), yy = Math.atan2(d.x, d.z) + yaw - sm(0.735, END, pt) * (small ? 0.1 : 0.26), pp = clamp(Math.asin(d.y) + pit + (small ? sm(0.72, 0.776, pt) * 0.1 : 0) + sm(0.735, END, pt) * 0.05, -0.9, 0.9); h.cam.lookAt(v4.set(Math.sin(yy) * Math.cos(pp), Math.sin(pp), Math.cos(yy) * Math.cos(pp)).add(o.p)); } else { yaw = pit = vy = vp = 0; h.cam.lookAt(o.l); }
       half = Math.tan(((W / H < 1 ? mix(50, o.m, opened) : 50) * Math.PI) / 360) * mix(Math.min(1, 1.6 / a), 1, opened); day = morning(pt); if (h.screen) h.screen.uniforms.uA.value = sm(5.06, 5.22, x);
     }
     drift = drift0; was = x; y0 = scrollY; h.U.uD.value = day; h.cam.fov = (Math.atan((half * H) / q.h) * 360) / Math.PI; h.cam.aspect = W / H; h.cam.setViewOffset(W, H, W / 2 - (q.x + q.w / 2), H / 2 - (q.y + q.h / 2), W, H); h.cam.updateProjectionMatrix(); h.cam.updateMatrixWorld();
@@ -202,11 +208,11 @@ function init() {
   const SRC: number[][] = [[0, 0], [0, 0], [0, 0]], playing = (on: boolean) => { if (on && !play) film = 0; play = on; };
   const go = (k: number) => { const y = scrollOf(k); lenis ? lenis.scrollTo(y, { duration: 1.6 }) : scrollTo({ top: y, behavior: 'smooth' }); };
   $$('[data-sp-go]').forEach((b) => b.addEventListener('click', () => { const k = Number(b.dataset.spGo); go(k === 1 ? 1.2 : k === 2 ? 2.1 : k === 3 ? 3.75 : k === 4 ? 4.6 : k); }, opt));
-  const last1 = () => { roam = null; from = pt > END - 0.02 ? FILM[1] : clamp((pt - END * clamp((x - 5.12) / 0.8, 0, 0.95)) / (1 - clamp((x - 5.12) / 0.8, 0, 0.95)), FILM[0], END); cur = STOP.length - 1; lastRaw = cur; const y = top0 + cur * V; if (lenis) lenis.scrollTo(y, { immediate: true, force: true }); else scrollTo({ top: y, behavior: 'instant' }); kick(); };
+  const last1 = () => { roam = null; cur = STOP.length - 1; lastRaw = cur; const y = top0 + cur * V; if (lenis) lenis.scrollTo(y, { immediate: true, force: true }); else scrollTo({ top: y, behavior: 'instant' }); kick(); };
   // a room of the interactive 3D: the page goes to that point of the walk; going back, the walk starts again from the kitchen
   rooms.forEach((b) => b.addEventListener('click', () => { const w = Number(b.dataset.spRoom);
     if (w > 0.77) return phone() ? last1() : go(6); // the terrace is where the walk ends: from there the contacts come by themselves
-    if (phone()) { roam = w; return kick(); } if (w < from + 0.01) from = FILM[0]; go(Math.max(5.13, 5.12 + (0.8 * (w - from)) / (END - from))); }, opt));
+    if (phone()) { roam = w; return kick(); } if (w < from + 0.01) from = FILM[0]; go(Math.max(5.13, 5.12 + (0.4 * (w - from)) / (TV - from))); }, opt));
   addEventListener('scroll', kick, { passive: true, signal: ac.signal }); const ro = new ResizeObserver(size); ro.observe(layer); const io = new IntersectionObserver((e) => { seen = e[0].isIntersecting; kick(); }); io.observe(root); size();
   house.load().catch((e) => { console.warn(e); }); (window as any).__sp = { go: (k: number) => { if (phone()) { s = back(k); cur = Math.round(s); lastRaw = cur; sv = 0; if (Math.abs(s - cur) > 0.001) { cur = s; } scrollTo(0, top0 + Math.round(s) * V); return kick(); } const y = scrollOf(k); lenis ? lenis.scrollTo(y, { immediate: true }) : scrollTo(0, y); }, x: () => x, house };
   onDestroy(() => { document.documentElement.classList.remove('fab-away'); dead = true; clearTimeout(cueT); cancelAnimationFrame(raf); ro.disconnect(); io.disconnect(); house.destroy(); });

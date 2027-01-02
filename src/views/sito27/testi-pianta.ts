@@ -14,7 +14,8 @@ const en = {
   ],
   note: 'Can the sofa face the sea?', done: 'Done',
   rooms: ['Kitchen', 'Dining', 'Living room', 'Terrace'], drag: 'Drag to look around',
-  numA: 'More than 900 customers', numB: 'in over 80 countries', start: 'Send us your plan', demo: 'Try the free demo',
+  endA: 'Write to the team', endB: 'for your next building', team: 'Nico and his team of five',
+  numA: 'More than 900 customers', numB: 'in over 80 countries', start: 'Write to us', demo: 'Try the free demo',
   send: { t: 'Start with your plan', p: 'The message is already written, just add your plan', mail: 'Email', close: 'Close' },
   alts: ['The kitchen, with oak fronts and a travertine island', 'The dining table, with the kitchen behind it', 'The living room at sunset'],
 };
@@ -32,7 +33,8 @@ const it: Testi = {
   ],
   note: 'Il divano può guardare il mare?', done: 'Fatto',
   rooms: ['Cucina', 'Pranzo', 'Salotto', 'Terrazza'], drag: 'Trascina per guardarti attorno',
-  numA: 'Più di 900 clienti', numB: 'in oltre 80 paesi', start: 'Mandaci la tua pianta', demo: 'Prova la demo gratis',
+  endA: 'Scrivi al team', endB: 'per il tuo prossimo edificio', team: 'Nico e il suo team di cinque',
+  numA: 'Più di 900 clienti', numB: 'in oltre 80 paesi', start: 'Scrivici', demo: 'Prova la demo gratis',
   send: { t: 'Partiamo dalla tua pianta', p: 'Il messaggio è già scritto, aggiungi solo la pianta', mail: 'Email', close: 'Chiudi' },
   alts: ['La cucina, con ante in rovere e isola in travertino', 'Il tavolo da pranzo, con la cucina dietro', 'Il salotto al tramonto'],
 };
@@ -49,7 +51,8 @@ const ar: Testi = {
   ],
   note: 'هل يمكن أن تواجه الأريكة البحر؟', done: 'تم',
   rooms: ['المطبخ', 'الطعام', 'المعيشة', 'الشرفة'], drag: 'اسحب لتنظر من حولك',
-  numA: 'أكثر من 900 عميل', numB: 'في أكثر من 80 دولة', start: 'أرسل لنا مخططك', demo: 'جرّب العرض مجانًا',
+  endA: 'اكتب إلى الفريق', endB: 'من أجل مبناك القادم', team: 'نيكو وفريقه المكوّن من خمسة أشخاص',
+  numA: 'أكثر من 900 عميل', numB: 'في أكثر من 80 دولة', start: 'راسلنا', demo: 'جرّب العرض مجانًا',
   send: { t: 'لنبدأ من مخططك', p: 'الرسالة مكتوبة مسبقًا، أضف مخططك فقط', mail: 'البريد الإلكتروني', close: 'إغلاق' },
   alts: ['المطبخ بواجهات من البلوط وجزيرة من الترافرتين', 'طاولة الطعام وخلفها المطبخ', 'غرفة المعيشة عند الغروب'],
 };
