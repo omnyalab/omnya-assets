@@ -2,7 +2,7 @@ import type { TransitionBeforePreparationEvent, TransitionBeforeSwapEvent } from
 import { gsap, ScrollTrigger, fine, initLenis, lenis, preloaderExit, startScroll, stopScroll, wait } from './core';
 import { initPage, destroyPage } from './anim';
 import { leave, enter, type Mode } from './transition';
-import { initCursor, initSheet, initMenu, initHeaderLoop, initScrollbar, initScrollLinks, collectHeaderZones, initClocks, closeSheet, closeMenu } from './ui';
+import { initCursor, initSheet, initMenu, initHeaderLoop, initScrollbar, initScrollLinks, collectHeaderZones, headerBack, initClocks, closeSheet, closeMenu } from './ui';
 import { home, work, project, contactPage, playOnView, hbars, lazyVideos, priceInfo, priceZone, fabAway, bfClock, applySale } from './pages';
 import { studio } from './studio';
 import { learn, thanksPage } from './learn';
@@ -31,6 +31,43 @@ initScrollLinks();
 let booted = false;
 let mode: Mode = 'none';
 let navType = 'push';
+
+/* 2/1/2027 (Nico: «se entro in un 3D e poi torno indietro su Work sparisce il titolo, All, Images and films e l'header»).
+   Going back from a 3D, Safari does not load the page again: it takes out the one it had frozen, at the top instead of where
+   you were and sometimes without the pieces that had moved. So the page is put in order by us: title, filters and header are
+   there and drawn again, the curtain is away, and you are at the card you came from. The same check runs once after every
+   start: whatever happens to the entrance, nothing stays hidden. */
+function settle(force: boolean) {
+  const els = Array.from(document.querySelectorAll<HTMLElement>('[data-split="intro"], [data-fade][data-intro]'));
+  const lost = els.filter((el) => { const c = getComputedStyle(el), l = el.querySelector<HTMLElement>('.line'); return force || c.visibility === 'hidden' || +c.opacity < 0.5 || (!!l && getComputedStyle(l).transform !== 'none'); });
+  lost.forEach((el) => {
+    gsap.killTweensOf([el, ...Array.from(el.querySelectorAll('.line'))]);
+    if (el.hasAttribute('data-split')) { el.classList.add('is-split'); el.dataset.played = '1'; gsap.set(el.querySelectorAll('.line'), { yPercent: 0, clearProps: 'transform' }); }
+    if (el.hasAttribute('data-fade')) gsap.set(el, { opacity: 1, y: 0, clearProps: 'transform' });
+  });
+  return lost;
+}
+let leftAt = 0;
+window.addEventListener('pagehide', () => { leftAt = window.scrollY; });
+window.addEventListener('pageshow', (e) => {
+  if (!e.persisted) return;
+  // Studio and Learn always start again from the beginning
+  if (html.dataset.page === 'studio' || html.dataset.page === 'learn') return location.reload();
+  const again = () => {
+    html.classList.remove('is-veiled');
+    const c = document.querySelector<HTMLElement>('[data-curtain]');
+    if (c) gsap.set(c, { yPercent: 100 });
+    startScroll();
+    const hdr = document.querySelector<HTMLElement>('[data-hdr]');
+    [...settle(true), ...(hdr ? [hdr] : [])].forEach((el) => { const d = el.style.display; el.style.display = 'none'; void el.offsetHeight; el.style.display = d; }); // drawn again
+    lenis?.resize();
+    if (Math.abs(window.scrollY - leftAt) > 2) { if (lenis) lenis.scrollTo(leftAt, { immediate: true, force: true }); window.scrollTo(0, leftAt); }
+    headerBack();
+    ScrollTrigger.refresh();
+  };
+  again();
+  requestAnimationFrame(() => requestAnimationFrame(again));
+});
 
 document.addEventListener('astro:before-preparation', (e) => {
   const ev = e as TransitionBeforePreparationEvent;
@@ -87,6 +124,8 @@ document.addEventListener('astro:page-load', () => {
   if (mode !== 'curtain') html.classList.remove('is-veiled');
   mode = 'none';
   intro.then(startScroll);
+  const here = location.pathname;
+  intro.then(() => wait(2600)).then(() => { if (here === location.pathname && !html.classList.contains('is-veiled')) settle(false); });
 
   initPage(intro);
   initMenu();

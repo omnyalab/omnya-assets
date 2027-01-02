@@ -84,7 +84,7 @@ export async function initPage(intro: Promise<void>) {
     splits.forEach(({ el, split }) => {
       const play = (delay = 0) => {
         el.dataset.played = '1';
-        gsap.to(split.lines, { yPercent: 0, duration: D, stagger: 0.08, delay, ease: EASE });
+        gsap.to(split.lines, { yPercent: 0, duration: D, stagger: 0.08, delay, ease: EASE, clearProps: 'transform' }); // at rest it is plain text, not a layer: Safari loses layers when it brings a page back
       };
       if (el.dataset.split === 'intro') play(Number(el.dataset.delay || 0));
       else ScrollTrigger.create({ trigger: el, start: 'top 88%', once: true, onEnter: () => play() });
@@ -103,7 +103,7 @@ export async function initPage(intro: Promise<void>) {
 
     const fades = gsap.utils.toArray<HTMLElement>('[data-fade]', scope);
     fades.filter((el) => el.hasAttribute('data-intro')).forEach((el) => {
-      gsap.fromTo(el, { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.8, delay: Number(el.dataset.fade || 0), ease: EASE });
+      gsap.fromTo(el, { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.8, delay: Number(el.dataset.fade || 0), ease: EASE, clearProps: 'transform' });
     });
     const later = fades.filter((el) => !el.hasAttribute('data-intro'));
     if (later.length) {

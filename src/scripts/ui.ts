@@ -164,6 +164,7 @@ export function collectHeaderZones() {
     desktop reel) stops counting where the content sliding over it begins. */
 function darkAt(y: number): HTMLElement | null {
   for (const el of lightEls) {
+    if (el.hasAttribute('data-header-off')) continue; // dark only at times: the end of Studio
     const r = el.getBoundingClientRect();
     let bottom = r.bottom;
     const until = el.dataset.headerUntil && document.querySelector(el.dataset.headerUntil);
@@ -189,6 +190,7 @@ function updateHeader(force = false) {
   }
   lastY = y;
   const zone = darkAt(hdr.offsetHeight / 2);
+  if (zone?.hasAttribute('data-header-keep')) hdr.classList.remove('is-hidden'); // a last page shows the menu by itself (Nico, 2/1/2027)
   const set = (cls: string, on: boolean) => {
     if (force || hdr.classList.contains(cls) !== on) hdr.classList.toggle(cls, on);
   };
@@ -226,7 +228,10 @@ export function initHeaderLoop() {
   window.addEventListener('scroll', onScroll, { passive: true });
   window.addEventListener('resize', request, { passive: true });
   document.addEventListener('astro:page-load', request);
+  window.addEventListener('om:header', request);
 }
+/** A page brought back by the browser: the header forgets the scroll of before. */
+export function headerBack() { lastY = window.scrollY; document.querySelector('[data-hdr]')?.classList.remove('is-hidden'); updateHeader(true); }
 
 /* ---------- Clocks in the footer ---------- */
 export function initClocks() {
