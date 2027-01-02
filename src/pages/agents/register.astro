@@ -10,8 +10,8 @@ import Arrow from '../../components/Arrow.astro';
 <Base page="agents-register" title="Register a developer" description="Private page for Omnya Lab agents." onlyLang="en" noindex>
   <section class="rg wrap">
     <h1 class="t-h3 rg-h"><span data-rg-hi>Register a developer</span> <span class="mute">We confirm it in writing within 5 working days</span></h1>
-    <p class="rg-lead">Send us the company and the person you know, then introduce us by email, copying info@omnyalab.com, or in a meeting. From the day you send this, the developer is registered to you for 12 months, unless we show you within 5 working days that we already talked to them.</p>
-    <p class="rg-off" data-rg-off hidden>This link is not active. Write to us at <a class="u" href="mailto:info@omnyalab.com">info@omnyalab.com</a> and we’ll send you yours.</p>
+    <p class="rg-lead">Send us the company and the person you know, then introduce us by email, copying info@omnyalab.com, or in a meeting, and from the day you send this the developer is registered to you for 12 months, unless we show you within 5 working days that we already talked to them</p>
+    <p class="rg-off" data-rg-off hidden>This link is not active, so write to us at <a class="u" href="mailto:info@omnyalab.com">info@omnyalab.com</a> and we’ll send you yours</p>
     <form class="rg-form" data-rg-form novalidate>
       <label>Developer’s company<input name="company" type="text" required /><span class="rg-err" data-err="company"></span></label>
       <label>The person you know there, with their role<input name="contact" type="text" placeholder="Name, Head of Sales" required /><span class="rg-err" data-err="contact"></span></label>
@@ -33,7 +33,7 @@ import Arrow from '../../components/Arrow.astro';
     </form>
     <div class="rg-done" data-rg-done hidden>
       <p class="t-h3 rg-h">Registered <span class="mute" data-rg-until></span></p>
-      <p class="rg-lead">We check our records and write to you by email. You can register another developer below.</p>
+      <p class="rg-lead">We check our records and write to you by email, and you can register another developer below</p>
       <button class="btn" type="button" data-rg-again>Register another one <Arrow /></button>
     </div>
   </section>
@@ -104,9 +104,9 @@ import Arrow from '../../components/Arrow.astro';
         }
         const errs = (j && j.errors) || {};
         for (const [k, v] of Object.entries(errs)) say(k, String(v));
-        if (!Object.keys(errs).length) say('c', 'Something went wrong on our side. Write to us at info@omnyalab.com.');
+        if (!Object.keys(errs).length) say('c', 'Something went wrong on our side, write to us at info@omnyalab.com');
       } catch {
-        say('c', 'No connection. Try again in a moment.');
+        say('c', 'No connection, try again in a moment');
       } finally {
         if (btn) btn.disabled = false;
       }
